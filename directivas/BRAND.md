@@ -11,22 +11,37 @@
 
 | Bloque | Respuesta |
 |---|---|
-| **Categoría** | Estudio de diseño web + IA para negocios en crecimiento (Medellín / LATAM) |
-| **Enemigo** | La página bonita que no vende: plantillas genéricas, agencias que entregan y desaparecen, y el "eso lo hago después" del negocio que sigue vendiendo solo por WhatsApp |
-| **Audiencia** | Dueños de negocio y emprendedores en LATAM que ya venden, pero saben que su presencia digital no está a la altura de lo que venden |
-| **Promesa** | Un sistema digital que vende y opera solo — no una página, un vendedor que no duerme |
-| **Mecanismo** | Diseño premium + agentes IA construidos a medida. La prueba está en casa: nuestro propio sitio te atiende con un agente IA real, en vivo |
-| **Prueba** | +30 proyectos reales: Lilika Shop, LicitaAI, WorkPilot, AdminIA, Diamond Inmobiliaria, Sentir Studio, Colibrí IT. Dirección inicial en 24h. Soporte 30 días |
+| **Categoría** | Firma de transformación empresarial mediante IA, automatización y software (Medellín / LATAM) |
+| **Enemigo** | La tecnología comprada sin diagnóstico: la página bonita que no resuelve nada, el chatbot por moda, la agencia que entrega herramientas y desaparece |
+| **Audiencia** | Dueños y gerentes de empresas en LATAM que ya venden, pero cuya fricción operativa —mensajes sin responder, procesos manuales, información dispersa— les cuesta ventas, tiempo y control |
+| **Promesa** | Eliminamos los cuellos de botella que frenan el crecimiento de tu empresa. Vendemos resultados, nunca herramientas |
+| **Mecanismo** | Diagnóstico primero, tecnología después: Vértice AI Opportunity Scan → Radiografía Empresarial Vértice → Blueprint de Transformación → implementación medible. La prueba está en casa: nuestro propio sitio te diagnostica con el Scan, en vivo |
+| **Prueba** | +30 proyectos ejecutados: Lilika Shop, LicitaAI, WorkPilot, AdminIA, Diamond Inmobiliaria, Sentir Studio, Colibrí IT. Diagnóstico inicial en 24h. 30 días de acompañamiento |
 
 ### Statement de posicionamiento
 
-> **Para dueños de negocio en LATAM que venden bien pero se ven mal en digital, Vértice Studio es el estudio de diseño web + IA que convierte tu presencia en un sistema que vende solo, gracias a diseño premium y agentes de IA hechos a medida. A diferencia de las agencias de plantilla, nosotros no te lo contamos: lo pruebas en vivo en nuestro propio sitio.**
+> **Para dueños y gerentes de empresas en LATAM que pierden ventas, tiempo y control por fricción operativa, Vértice Studio es la firma de transformación empresarial que diagnostica el negocio y elimina sus cuellos de botella con IA, automatización y software a medida. A diferencia de las agencias que venden herramientas, nosotros vendemos resultados — y el diagnóstico lo pruebas en vivo en nuestro propio sitio.**
+
+### Filtro maestro de posicionamiento
+
+> "Si elimino la palabra IA de esta página, ¿seguiría siendo una empresa extremadamente valiosa?" — la respuesta debe ser **sí** en cada sección. El valor de Vértice está en resolver problemas de negocio; la IA es una de las herramientas con las que lo consigue.
 
 ### Tagline (jerarquía de uso)
 
-1. **"Páginas y sistemas que venden."** — principal (hero, OG, bio). Ya establecido, se conserva.
-2. "El estudio que se atreve a demostrarlo en vivo." — secundario, para campañas del agente IA.
-3. "Diseño premium. IA real. Resultados medibles." — terciario, para piezas B2B/propuestas.
+1. **"Eliminamos los cuellos de botella que frenan tu crecimiento."** — principal (hero, OG, bio).
+2. "Diagnóstico primero. Tecnología después." — secundario, para framework y campañas del Scan.
+3. "No vendemos herramientas. Eliminamos fricción." — terciario, para piezas B2B/propuestas.
+
+### Nomenclatura propietaria (usar de forma consistente en landing, widget, backend, correos y documentos)
+
+| Nivel | Nombre | Qué es |
+|---|---|---|
+| Motor | **Vértice AI Opportunity Scan** | La herramienta propietaria que analiza el negocio y guía la conversación de diagnóstico |
+| Interfaz visible | **Diagnóstico Estratégico Vértice** | El nombre del chat de cara al visitante ("Impulsado por nuestro motor Vértice AI Opportunity Scan") |
+| Entregable | **Radiografía Empresarial Vértice** | El informe que recibe el cliente al finalizar el diagnóstico (cubre ventas, marketing, servicio, procesos, tecnología e IA — por eso no es "Operativa") |
+| Plan | **Blueprint de Transformación** | El plan de acción: procesos rediseñados, alcance, prioridades e inversión |
+
+Secuencia comercial: **Scan → oportunidades → Radiografía Empresarial → Blueprint de Transformación → implementación medible.**
 
 ### El nombre
 
@@ -36,13 +51,13 @@
 
 ## 2. Misión, visión, valores
 
-- **Misión:** que ningún buen negocio de LATAM pierda ventas por una presencia digital mediocre.
-- **Visión:** ser el estudio de referencia en LATAM en la categoría "web + agentes IA" — la primera marca que viene a la mente cuando un negocio quiere que su web trabaje sola.
+- **Misión:** que ninguna buena empresa de LATAM pierda ventas, tiempo y control por fricción operativa.
+- **Visión:** ser la firma de referencia en LATAM en transformación empresarial mediante IA — la primera marca que viene a la mente cuando una empresa quiere eliminar sus cuellos de botella.
 - **Valores operativos** (no decorativos — cada uno tiene una conducta verificable):
-  1. **Demostrar, no prometer.** El agente del sitio es la demo. Cada caso se cuenta con resultado concreto, en pasado.
-  2. **Dirección antes que cotización.** Al lead se le da valor real (una dirección estratégica) antes de pedirle nada.
-  3. **Precio claro, sin humo.** Precios desde, públicos: Landing $1.000.000 COP · Sitio profesional $2.000.000 · E-commerce $3.500.000 · IA a medida cotizada. 30 días de soporte siempre.
-  4. **Velocidad con oficio.** 24h para la primera dirección; 2–7 días para entregar según alcance.
+  1. **Demostrar, no prometer.** El Scan del sitio es la demo. Cada caso se cuenta como problema → solución → resultado, en pasado.
+  2. **Diagnóstico antes que cotización.** Al lead se le da valor real (Radiografía Empresarial + dirección) antes de pedirle nada.
+  3. **Inversión, nunca precio.** Prohibidas las palabras "precio", "desde" y "paquete". Referencia por niveles: proyectos de entrada COP $1.5M–$4M · de crecimiento $4M–$12M · de transformación $12M–$30M+ / a medida. El alcance definitivo se define después del diagnóstico. 30 días de acompañamiento siempre.
+  4. **Velocidad con oficio.** 24h para el diagnóstico inicial; entrada en días, crecimiento en semanas, transformación por fases medibles.
 
 ---
 
@@ -83,8 +98,8 @@ Regla extra: **cero emojis** en marca (web, agente, propuestas). Excepción úni
 ### Antes vs. Después
 
 **Landing (hero)**
-- ❌ Antes: "Creamos experiencias digitales innovadoras que transforman tu negocio."
-- ✅ Después: "Páginas y sistemas que venden. Pruébalo abajo: es el mismo tipo de agente que construimos para negocios como el tuyo."
+- ❌ Antes: "Creamos experiencias digitales innovadoras que transforman tu negocio." / "Páginas y sistemas que venden."
+- ✅ Después: "Eliminamos los cuellos de botella que frenan tu crecimiento. Empieza abajo: nuestro Diagnóstico Estratégico analiza tu empresa en minutos."
 
 ### Hashtags en redes
 
@@ -182,13 +197,13 @@ Escala (ratio 1.25 — mayor contraste jerárquico, ya implícita en el sitio):
 
 ## 5. La firma de marca: el agente en vivo
 
-El diferenciador de Vértice no es visual, es **conductual**: el sitio demuestra el producto atendiéndote con IA real. Reglas de marca del agente:
+El diferenciador de Vértice no es visual, es **conductual**: el sitio demuestra el método diagnosticándote con IA real. El widget se llama **Diagnóstico Estratégico Vértice** y su motor es el **Vértice AI Opportunity Scan**. Reglas de marca del agente:
 
-1. Se presenta como "el agente de Vértice Studio" — nunca finge ser humano.
-2. Habla exactamente con la voz de este brandbook (sección 3): tuteo, 2 líneas, una pregunta a la vez, cero emojis.
-3. Da dirección real antes de pedir datos (valor primero, captura después).
-4. Cita máximo UN caso del portafolio por respuesta, el más parecido al negocio del visitante, en pasado y con resultado.
-5. Cierra siempre hacia WhatsApp (+57 301 698 1200) con un primer paso concreto.
+1. Se presenta como consultor senior del Diagnóstico Estratégico Vértice; si le preguntan, dice con naturalidad que es el motor AI Opportunity Scan — nunca finge ser humano.
+2. Habla exactamente con la voz de este brandbook (sección 3): tuteo, 2 líneas, una pregunta a la vez, cero emojis. Criterio, nunca urgencia ni presión de venta.
+3. Descubre el problema antes de hablar de soluciones (valor primero, captura después). Nunca empieza preguntando qué producto necesita el visitante.
+4. Cita máximo UN caso del portafolio por conversación, el más parecido al negocio del visitante, en pasado y como problema → solución → resultado.
+5. Cierra entregando la Radiografía Empresarial Vértice e invitando al Blueprint de Transformación; el respaldo humano es WhatsApp (+57 301 698 1200).
 
 Todo canal nuevo (Instagram, propuestas PDF, email) hereda estas mismas cinco reglas adaptadas al medio.
 
@@ -236,6 +251,7 @@ Todo canal nuevo (Instagram, propuestas PDF, email) hereda estas mismas cinco re
 - [ ] ¿Dorado ≤10% de la vista y nunca en párrafos?
 - [ ] ¿Máximo 2 familias tipográficas (Playfair + DM Sans)?
 - [ ] ¿Iconos solo Phosphor?
-- [ ] ¿CTA con verbo de acción y beneficio ("Recibir dirección inicial"), no genérico ("Enviar")?
+- [ ] ¿CTA con verbo de acción y beneficio ("Iniciar diagnóstico"), no genérico ("Enviar")?
 - [ ] ¿El texto pasaría el filtro "socio senior, no vendedor con afán"?
-- [ ] ¿Precios citados = los oficiales de la sección 2?
+- [ ] ¿Habla de inversión por niveles (nunca "precio", "desde" ni "paquete") según la sección 2?
+- [ ] ¿Vende un resultado empresarial (la tecnología solo como medio)? ¿Pasa el filtro maestro: sin la palabra IA, ¿sigue siendo valioso?

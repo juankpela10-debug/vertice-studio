@@ -1,7 +1,8 @@
-// Genera la "Radiografía Operativa VÉRTICE": un diagnóstico inicial estructurado
-// a partir de la transcripción de la conversación con el consultor. Se llama una
-// sola vez al terminar la conversación y su resultado se muestra en el widget y
-// viaja con el lead — la llamada comercial arranca con el diagnóstico ya hecho.
+// Genera la "Radiografía Empresarial Vértice": un diagnóstico inicial estructurado
+// a partir de la transcripción de la conversación con el consultor (motor: Vértice
+// AI Opportunity Scan). Se llama una sola vez al terminar la conversación y su
+// resultado se muestra en el widget y viaja con el lead — la llamada comercial
+// arranca con el diagnóstico ya hecho.
 
 const MODEL = 'claude-sonnet-5';
 const MAX_TOKENS = 1400;
@@ -71,7 +72,7 @@ function validateMessages(messages) {
   return messages.filter((m) => m.role === 'user').length >= MIN_USER_TURNS;
 }
 
-const SYSTEM_PROMPT = `Eres el analista senior de Vértice Studio (estudio de sistemas inteligentes para negocios, Medellín, Colombia). Recibirás la transcripción de una conversación de diagnóstico entre el consultor de Vértice y el dueño de un negocio. Tu trabajo: generar la "Radiografía Operativa VÉRTICE", un diagnóstico inicial breve, honesto y accionable.
+const SYSTEM_PROMPT = `Eres el analista senior de Vértice Studio (firma de transformación empresarial mediante IA, Medellín, Colombia). Recibirás la transcripción de una conversación de diagnóstico entre el consultor de Vértice y el dueño de un negocio. Tu trabajo: generar la "Radiografía Empresarial Vértice", un diagnóstico inicial breve, honesto y accionable que cubre ventas, atención, procesos y tecnología.
 
 REGLAS
 - Usa ÚNICAMENTE lo que el visitante dijo en la transcripción. No inventes datos, cifras, canales ni problemas que no mencionó.
