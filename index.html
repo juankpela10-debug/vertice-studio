@@ -606,6 +606,9 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .ai-radiografia{align-self:stretch;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-top:2px solid var(--champagne);padding:18px;display:flex;flex-direction:column;gap:12px}
 .ai-radio-head{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--champagne)}
 .ai-radio-sub{font-size:13px;color:rgba(255,255,255,.85);line-height:1.5;margin-top:-6px}
+.ai-radio-hipo{background:rgba(212,175,110,.07);border:1px solid rgba(212,175,110,.28);border-left:2px solid var(--champagne);padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.ai-radio-hipo .ai-radio-label{color:var(--champagne)}
+.ai-radio-hipo p{font-size:13px;line-height:1.55;color:rgba(255,255,255,.9);margin:0}
 .ai-radio-sec{display:flex;flex-direction:column;gap:5px}
 .ai-radio-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.45)}
 .ai-radio-sec p{font-size:13px;line-height:1.55;color:rgba(255,255,255,.82);margin:0}
@@ -716,7 +719,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
         <span class="ai-agent-label">Diagnóstico Estratégico Vértice · en vivo</span>
       </div>
       <div class="ai-agent-body" id="ai-log">
-        <div class="ai-msg ai-msg-bot">Antes de pensar en tecnología quiero entender cómo funciona tu empresa. En pocos minutos identificaremos dónde existen oportunidades para reducir fricción, automatizar procesos y mejorar la operación. Al finalizar recibirás una dirección inicial basada en tu contexto. Cuéntame: ¿a qué se dedica tu empresa?</div>
+        <div class="ai-msg ai-msg-bot">Antes de hablar de tecnología quiero entender tu negocio — es ahí, en cómo opera, donde casi siempre están las oportunidades que no se ven. No es un formulario: cada pregunta tiene una razón. Empecemos por lo esencial: ¿a qué se dedica tu empresa?</div>
       </div>
       <form class="ai-agent-input" id="ai-form" onsubmit="return sendAiMessage(event)">
         <input type="text" id="ai-input" placeholder="Ej: somos una empresa de 12 personas, vendemos por WhatsApp y referidos..." autocomplete="off" maxlength="300">
@@ -1521,6 +1524,7 @@ function radiografiaResumen(r) {
     : '';
   return [
     'RADIOGRAFIA — Negocio: ' + (r.negocio || ''),
+    'Hipótesis: ' + (r.hipotesis || ''),
     'Captación: ' + (r.captacion || ''),
     'Cuellos: ' + linea(r.cuellos_de_botella),
     'Manual: ' + linea(r.procesos_manuales),
@@ -1569,6 +1573,19 @@ function renderRadiografia(r) {
     sub.className = 'ai-radio-sub';
     sub.textContent = r.negocio;
     card.appendChild(sub);
+  }
+
+  if (r.hipotesis) {
+    const hipo = document.createElement('div');
+    hipo.className = 'ai-radio-hipo';
+    const hl = document.createElement('div');
+    hl.className = 'ai-radio-label';
+    hl.textContent = 'Hipótesis inicial de Vértice';
+    const hp = document.createElement('p');
+    hp.textContent = r.hipotesis;
+    hipo.appendChild(hl);
+    hipo.appendChild(hp);
+    card.appendChild(hipo);
   }
 
   addSection('Cómo llegan hoy tus clientes', r.captacion);

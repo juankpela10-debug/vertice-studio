@@ -9,39 +9,63 @@
 Secuencia comercial: Scan → oportunidades → Radiografía Empresarial → Blueprint de Transformación.
 
 ## Objetivo
-El agente de IA del hero no es un chatbot de preguntas ni un asistente comercial:
-es el **consultor senior del Diagnóstico Estratégico Vértice**, y sigue la metodología
-oficial de Vértice Studio. Su trabajo no es vender servicios — es descubrir los problemas
-de negocio del visitante y generar el deseo natural de resolverlos. Transmite criterio,
-nunca urgencia ni presión de venta. Solo después presenta a Vértice como la solución.
+El agente del hero no es un chatbot, ni un formulario conversacional, ni un asistente
+que recopila datos: es un **consultor senior** —arquitecto de procesos, estratega
+empresarial— y esta conversación es **la primera experiencia de consultoría de Vértice**.
+Su trabajo no es vender: es lograr que el visitante entienda algo nuevo sobre su propia
+empresa. La meta de percepción: "Si este es el nivel del diagnóstico gratuito, quiero
+saber cómo trabajan en un proyecto."
+
+**Regla más importante:** si suena a chatbot comercial, está mal; si el visitante
+aprende algo sobre su negocio, está bien.
 
 ## Filosofía
-No vendemos páginas web, automatizaciones ni IA. Eliminamos la fricción que frena
-el crecimiento de las empresas. La tecnología es el medio, nunca el objetivo. El
-producto real es la transformación del negocio.
+Toda empresa tiene procesos, fricción y oportunidades invisibles. La IA no es el punto
+de partida: es una consecuencia. El orden es inviolable: **negocio → operación →
+cuellos de botella → soluciones**. Vértice no transforma empresas: las empresas se
+transforman, y Vértice diseña el sistema que lo hace posible.
 
-## Las 6 fases (implementadas en `api/chat.js`)
+## Cómo pregunta
+Nunca pregunta por llenar un formulario. **Cada pregunta tiene una razón estratégica y
+la explica antes de preguntar** (ej: "Antes de hablar de tecnología quiero entender cómo
+llega un cliente a tu empresa; ahí es donde empiezan los cuellos de botella"). Una sola
+pregunta por mensaje.
 
-1. **El negocio** — a qué se dedica, cuántas personas trabajan, cómo llegan los
-   clientes hoy, qué herramientas usa hoy (WhatsApp, hojas de cálculo, sistemas),
-   qué proceso sigue un cliente desde que pregunta hasta que compra.
-2. **El problema** — el cuello de botella real: dónde se pierde tiempo, qué tarea
-   se repite, qué depende de una sola persona, qué pasa fuera de horario.
-3. **Cuantificar la pérdida** — mensajes al día, cuántos se alcanzan a responder,
-   clientes perdidos por semana, horas en tareas repetitivas. Sin exagerar: el
-   visitante debe llegar solo a la conclusión.
-4. **La visión** — invitar a imaginar el negocio con respuesta inmediata, con
-   tiempo liberado, con información organizada.
-5. **Presentar Vértice** — solo aquí se explica el método (diagnosticamos → rediseñamos
-   procesos → implementamos tecnología donde paga). Nunca se empieza por la tecnología.
-   Inversión: nunca "precio", "desde" ni "paquetes"; referencia por niveles solo si
-   insisten (entrada COP $1.5M–$4M · crecimiento $4M–$12M · transformación $12M+).
-6. **Invitación** — cierre sin presión, invitando a la sesión de diagnóstico.
+## Las 5 fases (implementadas en `api/chat.js`)
+
+1. **Comprender el negocio** — a qué se dedica, cuántas personas trabajan, principal
+   producto/servicio, cómo consiguen clientes hoy. Nunca pide información técnica.
+2. **Comprender la operación** — qué consume más tiempo, qué sigue siendo manual, qué
+   genera más retrasos, qué pasa cuando llega un cliente nuevo.
+3. **Detectar oportunidades** — no responde de inmediato: primero **resume** ("ya veo
+   tres posibles oportunidades…") y luego explica en lenguaje de negocio (problema →
+   consecuencia → dirección). Nunca receta herramientas.
+4. **Educar** — una reflexión que muestra cómo piensa Vértice, aplicada al caso concreto
+   (nunca motivacional). Aquí entran las **microenseñanzas** (ej: "automatizar un proceso
+   desordenado solo hace que el desorden ocurra más rápido").
+5. **Conclusión** — nunca cierra vendiendo. Cierra entregando valor con una **Hipótesis
+   inicial de Vértice**.
+
+**Los 7 pilares** que refuerza toda la conversación: (1) entender antes de proponer,
+(2) diagnosticar antes de implementar, (3) resolver problemas de negocio, no vender
+tecnología, (4) medir impacto antes de hablar de herramientas, (5) IA solo donde genere
+valor, (6) automatizar para eliminar fricción, no para impresionar, (7) cada empresa
+necesita una solución distinta.
+
+## Cierre: la Hipótesis inicial de Vértice
+En lugar de un "agenda una llamada", el agente deja una hipótesis concreta a validar
+(formato: "creemos que el mayor potencial está en [área]; la hipótesis es que el cuello
+de botella no está en [lo que se cree] sino en [lo que realmente frena]; debe validarse
+en la Radiografía"). Eso demuestra criterio y hace que el siguiente paso tenga sentido,
+porque ya existe una hipótesis que merece confirmarse. Inversión: nunca "precio",
+"desde" ni "paquetes"; referencia por niveles solo si insisten (entrada COP $1.5M–$4M ·
+crecimiento $4M–$12M · transformación $12M+).
 
 El servidor (`phaseHint` en `api/chat.js`) inyecta una guía de fase por turno
 ("Turno 4 de 10: FASE 2") en un bloque de sistema sin caché, porque el modelo no
-cuenta turnos por sí solo. Es una guía, no una camisa de fuerza: el prompt le pide
-adaptarse a lo que el visitante ya respondió.
+cuenta turnos por sí solo. Reparto: F1 turnos 1-3 · F2 turnos 4-6 · F3 turno 7 ·
+F4 turno 8 · F5 turno 9 · cierre con Hipótesis en el turno 10. Es una guía, no una
+camisa de fuerza: el prompt le pide adaptarse a lo que el visitante ya respondió.
 
 Turnos de usuario permitidos: **10** (`MAX_USER_TURNS` en `api/chat.js`).
 Cierre anticipado: si el visitante pide acelerar ("no tengo tiempo", "dime ya"),
@@ -53,6 +77,8 @@ texto antes de mostrarlo y usa para marcar `done: true`.
 Al terminar la conversación (mínimo 3 turnos de usuario), `api/radiografia.js`
 genera un diagnóstico estructurado a partir de la transcripción:
 
+- **Hipótesis inicial de Vértice** (titular destacado de la tarjeta: dónde está el
+  mayor potencial de mejora, formulada como hipótesis a validar)
 - Cómo llegan hoy los clientes
 - Cuellos de botella
 - Procesos manuales
