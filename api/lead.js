@@ -101,15 +101,20 @@ module.exports = async (req, res) => {
   // Funnel visibility — visible en los logs de la función en Vercel.
   console.log('[lead_capturado]', JSON.stringify({ origen: payload.origen, negocio: payload.negocio }));
 
+  // Dual-write a la Consola Vértice (Supabase): la fuente de verdad operativa.
+  // Sheets se mantiene como respaldo — si Supabase falla, el lead no se pierde.
+  const consolePromise = forwardToConsole(b, payload);
+
   try {
     const sheetRes = await fetch(SHEET_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (sheetRes.status >= 400) {
-      // No pudimos guardar en Sheets — respondemos "degraded" para que el
-      // navegador igual muestre el WhatsApp de respaldo, pero sin mentir.
+    const consoleSaved = await consolePromise;
+    if (sheetRes.status >= 400 && !consoleSaved) {
+      // No pudimos guardar en ningún destino — respondemos "degraded" para que
+      // el navegador igual muestre el WhatsApp de respaldo, pero sin mentir.
       console.error('[lead_sheet_error]', sheetRes.status);
       res.status(200).json({ ok: false, saved: false });
       return;
@@ -117,6 +122,66 @@ module.exports = async (req, res) => {
     res.status(200).json({ ok: true, saved: true });
   } catch (err) {
     console.error('[lead_forward_error]', err && err.message);
-    res.status(200).json({ ok: false, saved: false });
+    const consoleSaved = await consolePromise;
+    res.status(200).json({ ok: consoleSaved, saved: consoleSaved });
   }
 };
+
+// Extrae la hipótesis del resumen de radiografía ("... || Hipótesis: xxx || ...").
+function parseHipotesis(resumen) {
+  if (typeof resumen !== 'string') return null;
+  const match = resumen.split(' || ').find((s) => s.startsWith('Hipótesis: '));
+  const value = match ? match.slice('Hipótesis: '.length).trim() : '';
+  return value || null;
+}
+
+// Inserta el diagnóstico en la tabla `diagnosticos` de la Consola (Supabase
+// REST, service role — bypassa RLS). Nunca lanza: el respaldo es Sheets.
+async function forwardToConsole(body, payload) {
+  const url = process.env.CONSOLE_SUPABASE_URL;
+  const key = process.env.CONSOLE_SUPABASE_SERVICE_KEY;
+  if (!url || !key) return false;
+
+  // La radiografía viaja dentro de `descripcion` como
+  // "RADIOGRAFIA — ... || Hipótesis: ... ||| CHAT: <transcripción>".
+  const desc = payload.descripcion || '';
+  const resumen = desc.includes('RADIOGRAFIA')
+    ? desc.split(' ||| CHAT: ')[0]
+    : null;
+  // `fecha` del frontend llega en formato locale (es-CO), no ISO: solo se envía
+  // si parsea como fecha válida; si no, Postgres pone now() por default.
+  const fechaMs = Date.parse(payload.fecha);
+  try {
+    const insertRes = await fetch(url.replace(/\/$/, '') + '/rest/v1/diagnosticos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: key,
+        Authorization: 'Bearer ' + key,
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
+        ...(Number.isFinite(fechaMs) ? { fecha: new Date(fechaMs).toISOString() } : {}),
+        nombre: payload.nombre,
+        telefono: payload.telefono,
+        email: payload.email || null,
+        empresa_texto: payload.negocio || null,
+        tipo: payload.tipo || null,
+        presupuesto: payload.presupuesto || null,
+        descripcion: payload.descripcion || null,
+        radiografia_resumen: resumen || null,
+        hipotesis: parseHipotesis(resumen),
+        origen: payload.origen,
+      }),
+    });
+    if (insertRes.status >= 400) {
+      console.error('[lead_console_error]', insertRes.status);
+      return false;
+    }
+    console.log('[lead_console_saved]');
+    return true;
+  } catch (err) {
+    console.error('[lead_console_error]', err && err.message);
+    return false;
+  }
+}

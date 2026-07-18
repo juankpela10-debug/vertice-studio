@@ -201,16 +201,8 @@ nav:not(.scrolled) .nav-burger span{background:#fff}
 .s-h2{font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,60px);font-weight:900;line-height:.95;letter-spacing:-2px;color:var(--ink);margin-bottom:48px}
 .s-h2 em{font-style:italic;color:var(--gold)}
 
-/* ─── PROCESO ───────────────────────────────────────────── */
+/* ─── PROCESO (El Método Vértice — espina de 7 pasos, ver CSS junto a #friccion) ── */
 #proceso{background:var(--bg3);padding:80px 48px}
-.steps-wrap{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:start;gap:0}
-.step{padding:32px 28px;background:#fff;border:1px solid var(--border2);position:relative}
-.step-arrow{display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:18px;padding-top:40px}
-.step-num{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:20px}
-.step-icon{font-size:0;margin-bottom:16px}.step-icon i{font-size:28px;color:var(--gold)}
-.step-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.2;color:var(--ink)}
-.step-desc{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:16px}
-.step-badge{display:inline-block;background:var(--gold-lt);border:1px solid rgba(184,145,58,0.25);color:var(--gold);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:4px 12px}
 
 /* ─── PAQUETE ESENCIAL ──────────────────────────────────── */
 .srv-featured{background:var(--ink);padding:48px;margin-bottom:1px;display:grid;grid-template-columns:220px 1fr auto;gap:48px;align-items:start}
@@ -401,8 +393,6 @@ footer{padding:32px 48px;border-top:1px solid rgba(255,255,255,0.07);display:fle
 
 /* ─── RESPONSIVE ────────────────────────────────────────── */
 @media(max-width:1100px){
-  .steps-wrap{grid-template-columns:1fr;gap:2px}
-  .step-arrow{display:none}
   .cta-inner{grid-template-columns:1fr;gap:48px}
   .srv-featured{grid-template-columns:1fr;gap:32px}
 }
@@ -548,6 +538,42 @@ body{position:relative}
 .founder-note p{font-size:14px;line-height:1.75;color:var(--muted);max-width:760px}
 @media(max-width:900px){.auto-head,.founder-note{grid-template-columns:1fr}.auto-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){#automatizaciones,#friccion{padding:70px 18px}.auto-head{gap:22px;margin-bottom:34px}.auto-grid{grid-template-columns:1fr}.auto-card{min-height:auto;padding:28px 22px}.auto-num{margin-bottom:26px}.founder-note{gap:14px;margin-top:34px}.founder-note strong{font-size:22px}}
+
+/* ─── ESCENA DE FRICCIÓN (scroll storytelling #1) ───────────
+   Nodos sueltos que se organizan y conectan mientras se hace scroll.
+   Explica visualmente lo que el copy ya dice: el problema no es falta
+   de tecnología, es falta de sistema. Sin canvas: DOM + SVG bastan. */
+.friccion-scene{position:relative;margin-top:56px;height:420px}
+.friccion-scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.friccion-scene svg path{fill:none;stroke:var(--gold);stroke-width:1.5;opacity:0;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1}
+.friccion-node{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border:1px solid var(--border2);font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.05)}
+.friccion-node i{font-size:16px;color:var(--gold)}
+.friccion-node.friccion-center{background:var(--ink);color:#fff;border-color:var(--ink);font-family:'Playfair Display',serif;font-style:italic;font-size:15px}
+.friccion-node.friccion-center i{color:var(--gold-300)}
+.friccion-caption{margin-top:28px;text-align:center;font-family:'Playfair Display',serif;font-size:clamp(18px,2.2vw,26px);font-style:italic;color:var(--ink)}
+/* Estados iniciales de la animación: los aplica JS solo si GSAP carga —
+   si el CDN falla, todo queda visible por defecto (degradación segura). */
+.gsap-ready .friccion-node.friccion-center,.gsap-ready .friccion-caption{opacity:0}
+@media(max-width:600px){.friccion-scene{height:340px}.friccion-node{padding:8px 12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.friccion-node,.friccion-caption{opacity:1!important;transform:none!important}.friccion-scene svg path{opacity:1!important;stroke-dashoffset:0!important}}
+
+/* ─── MÉTODO VÉRTICE — espina de 7 pasos (scroll storytelling #2) ───
+   Reemplaza el grid fijo de 3 columnas: no escala a 7 momentos del
+   método real. Progreso vertical + activación secuencial por scroll. */
+.metodo-wrap{position:relative;max-width:760px;margin:0 auto;padding-left:32px}
+.metodo-track{position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--border2)}
+.metodo-fill{position:absolute;left:5px;top:6px;width:2px;height:0;background:var(--gold);transform-origin:top}
+.metodo-step{position:relative;padding:0 0 56px 36px;transition:opacity .4s}
+.gsap-ready .metodo-step{opacity:.35!important}
+.metodo-step:last-child{padding-bottom:0}
+.gsap-ready .metodo-step.is-active{opacity:1!important}
+.metodo-dot{position:absolute;left:-32px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);transition:background .3s,border-color .3s,transform .3s}
+.metodo-step.is-active .metodo-dot{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+.metodo-num{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:8px}
+.metodo-title{font-family:'Playfair Display',serif;font-size:clamp(19px,2.4vw,26px);font-weight:700;color:var(--ink);margin-bottom:8px;line-height:1.15}
+.metodo-desc{font-size:13px;color:var(--muted);line-height:1.7;max-width:520px}
+@media(max-width:600px){.metodo-wrap{padding-left:26px}.metodo-track,.metodo-fill{left:3px}.metodo-dot{left:-26px;width:10px;height:10px}.metodo-step{padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){.metodo-step{opacity:1}.metodo-fill{height:100%!important}}
 
 /* --- VIDEO HERO + SHINY + BOTTOM NAV --- */
 .brand-showcase.has-video::before,.brand-showcase.has-video::after{display:none}
@@ -757,6 +783,26 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
         <p style="margin-top:18px">La inteligencia artificial no es el producto: es el medio. Vértice existe para diseñar el sistema que elimina esos cuellos de botella. Las empresas no crecen por comprar tecnología; crecen cuando su operación se lo permite.</p>
       </div>
     </div>
+
+    <!-- Escena de scroll: fragmentos sueltos que se organizan y conectan. -->
+    <div class="friccion-scene" id="friccion-scene" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path class="fl-line" pathLength="1" d="M50,50 L14,18"></path>
+        <path class="fl-line" pathLength="1" d="M50,50 L83,14"></path>
+        <path class="fl-line" pathLength="1" d="M50,50 L6,68"></path>
+        <path class="fl-line" pathLength="1" d="M50,50 L90,66"></path>
+        <path class="fl-line" pathLength="1" d="M50,50 L40,6"></path>
+        <path class="fl-line" pathLength="1" d="M50,50 L58,88"></path>
+      </svg>
+      <div class="friccion-node" id="fn-1" style="left:14%;top:18%"><i class="ph ph-chat-circle-text"></i>WhatsApp</div>
+      <div class="friccion-node" id="fn-2" style="left:83%;top:14%"><i class="ph ph-table"></i>Excel</div>
+      <div class="friccion-node" id="fn-3" style="left:6%;top:68%"><i class="ph ph-envelope-simple"></i>Correo</div>
+      <div class="friccion-node" id="fn-4" style="left:90%;top:66%"><i class="ph ph-phone-call"></i>Llamadas</div>
+      <div class="friccion-node" id="fn-5" style="left:40%;top:6%"><i class="ph ph-file-text"></i>Documentos</div>
+      <div class="friccion-node" id="fn-6" style="left:58%;top:88%"><i class="ph ph-gear-six"></i>Procesos manuales</div>
+      <div class="friccion-node friccion-center" id="fn-center" style="left:calc(50% - 48px);top:calc(50% - 19px)"><i class="ph ph-compass"></i>Vértice</div>
+    </div>
+    <p class="friccion-caption" id="friccion-caption">El problema no era la falta de tecnología.<br>Era la falta de un sistema.</p>
   </div>
 </section>
 
@@ -765,12 +811,12 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   <div class="brands-eye reveal">Empresas que ya operan con Vértice</div>
   <div class="brands-row reveal reveal-delay-1">
     <div class="brand">
-      <img src="assets/brands/lilika.png" alt="Lilika Shop">
+      <img src="assets/brands/lilika.png" alt="Lilika Shop" loading="lazy">
       <span class="brand-name">Lilika Shop</span>
       <span class="brand-tag">Ventas atendidas 24/7</span>
     </div>
     <div class="brand">
-      <img src="assets/brands/diamond.png" alt="Diamond Inmobiliaria" class="brand-sq">
+      <img src="assets/brands/diamond.png" alt="Diamond Inmobiliaria" class="brand-sq" loading="lazy">
       <span class="brand-name">Diamond Inmobiliaria</span>
       <span class="brand-tag">Captación automatizada</span>
     </div>
@@ -785,7 +831,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       <span class="brand-tag">Agenda sin fricción</span>
     </div>
     <div class="brand">
-      <img src="assets/brands/colibriit.png" alt="Colibrí IT" class="brand-light">
+      <img src="assets/brands/colibriit.png" alt="Colibrí IT" class="brand-light" loading="lazy">
       <span class="brand-name">Colibrí IT</span>
       <span class="brand-tag">IA enterprise · Agentforce</span>
     </div>
@@ -794,25 +840,53 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 
 <!-- ── PROCESO ───────────────────────────────────────────── -->
 <section id="proceso">
-  <div class="s-eye reveal">El framework</div>
+  <div class="s-eye reveal">El método Vértice</div>
   <h2 class="s-h2 reveal reveal-delay-1">Diagnóstico primero.<br><em>Tecnología después.</em></h2>
-  <div class="steps-wrap">
-    <div class="step reveal">
-      <div class="step-num">01</div>
-      <div class="step-icon"><i class="ph ph-chat-circle-dots"></i></div>
-      <div class="step-title">Diagnóstico</div><div class="step-desc">Analizamos cómo opera tu empresa con el Vértice AI Opportunity Scan: cómo vendes, cómo atiendes, dónde se pierde tiempo y dinero. El resultado es tu Radiografía Empresarial.</div><div class="step-badge">Radiografía</div>
+  <div class="metodo-wrap" id="metodo-wrap">
+    <div class="metodo-track"></div>
+    <div class="metodo-fill" id="metodo-fill"></div>
+
+    <div class="metodo-step">
+      <div class="metodo-dot"></div>
+      <div class="metodo-num">01</div>
+      <div class="metodo-title">Primer contacto</div>
+      <div class="metodo-desc">Antes de hablar de tecnología queremos entender tu negocio — es ahí, en cómo opera, donde casi siempre están las oportunidades que no se ven.</div>
     </div>
-    <div class="step-arrow reveal reveal-delay-1">→</div>
-    <div class="step reveal reveal-delay-1">
-      <div class="step-num">02</div>
-      <div class="step-icon"><i class="ph ph-note-pencil"></i></div>
-      <div class="step-title">Blueprint de Transformación</div><div class="step-desc">Rediseñamos los procesos que frenan el negocio y priorizamos las oportunidades: qué resolver primero, con qué alcance y con qué inversión.</div><div class="step-badge">24 horas</div>
+    <div class="metodo-step">
+      <div class="metodo-dot"></div>
+      <div class="metodo-num">02</div>
+      <div class="metodo-title">Diagnóstico</div>
+      <div class="metodo-desc">Analizamos cómo opera tu empresa con el Vértice AI Opportunity Scan: cómo vendes, cómo atiendes, dónde se pierde tiempo y dinero.</div>
     </div>
-    <div class="step-arrow reveal reveal-delay-2">→</div>
-    <div class="step reveal reveal-delay-2">
-      <div class="step-num">03</div>
-      <div class="step-icon"><i class="ph ph-rocket-launch"></i></div>
-      <div class="step-title">Implementación y medición</div><div class="step-desc">Construimos e integramos la solución —IA, automatización o software— y medimos el resultado en ventas, tiempo y control. La tecnología solo entra donde paga.</div><div class="step-badge">Resultados</div>
+    <div class="metodo-step">
+      <div class="metodo-dot"></div>
+      <div class="metodo-num">03</div>
+      <div class="metodo-title">Radiografía Empresarial</div>
+      <div class="metodo-desc">El diagnóstico se convierte en un informe: cuellos de botella detectados, impacto estimado y oportunidades priorizadas de tu negocio.</div>
+    </div>
+    <div class="metodo-step">
+      <div class="metodo-dot"></div>
+      <div class="metodo-num">04</div>
+      <div class="metodo-title">Hipótesis</div>
+      <div class="metodo-desc">Con lo conversado formulamos una idea concreta sobre dónde está el mayor potencial de mejora — una hipótesis que se valida, no una promesa.</div>
+    </div>
+    <div class="metodo-step">
+      <div class="metodo-dot"></div>
+      <div class="metodo-num">05</div>
+      <div class="metodo-title">Blueprint de Transformación</div>
+      <div class="metodo-desc">Rediseñamos los procesos que frenan el negocio y priorizamos las oportunidades: qué resolver primero, con qué alcance y con qué inversión.</div>
+    </div>
+    <div class="metodo-step">
+      <div class="metodo-dot"></div>
+      <div class="metodo-num">06</div>
+      <div class="metodo-title">Implementación</div>
+      <div class="metodo-desc">Construimos e integramos la solución —IA, automatización o software— solo donde el diagnóstico demuestra que paga.</div>
+    </div>
+    <div class="metodo-step">
+      <div class="metodo-dot"></div>
+      <div class="metodo-num">07</div>
+      <div class="metodo-title">Resultados</div>
+      <div class="metodo-desc">Medimos el resultado en ventas, tiempo y control. Por fases medibles y con criterio: resultados visibles rápido, sin consultorías eternas.</div>
     </div>
   </div>
 </section>
@@ -928,7 +1002,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   <div class="proj-gallery" id="proj-gallery">
     <div class="proj-card reveal">
       <div class="proj-mock">
-        <img src="assets/projects/sentir_studio.png" alt="Sentir Studio">
+        <img src="assets/projects/sentir_studio.png" alt="Sentir Studio" loading="lazy">
         <div class="proj-result">Agenda online</div>
       </div>
       <div class="proj-info">
@@ -939,7 +1013,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     </div>
     <div class="proj-card reveal reveal-delay-1">
       <div class="proj-mock">
-        <img src="assets/projects/limita_app.png" alt="Limita App">
+        <img src="assets/projects/limita_app.png" alt="Limita App" loading="lazy">
         <div class="proj-result">App con IA</div>
       </div>
       <div class="proj-info">
@@ -950,7 +1024,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     </div>
     <div class="proj-card reveal reveal-delay-2">
       <div class="proj-mock">
-        <img src="assets/projects/admin_ia.png" alt="Admin IA">
+        <img src="assets/projects/admin_ia.png" alt="Admin IA" loading="lazy">
         <div class="proj-result">PropTech IA</div>
       </div>
       <div class="proj-info">
@@ -961,7 +1035,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     </div>
     <div class="proj-card reveal">
       <div class="proj-mock">
-        <img src="assets/projects/coach_ejecutivo.png" alt="Coach Ejecutivo">
+        <img src="assets/projects/coach_ejecutivo.png" alt="Coach Ejecutivo" loading="lazy">
         <div class="proj-result">Marca personal</div>
       </div>
       <div class="proj-info">
@@ -972,7 +1046,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     </div>
     <div class="proj-card reveal reveal-delay-1">
       <div class="proj-mock">
-        <img src="assets/projects/lilika_shop.png" alt="Lilika Shop">
+        <img src="assets/projects/lilika_shop.png" alt="Lilika Shop" loading="lazy">
         <div class="proj-result">Agente 24/7</div>
       </div>
       <div class="proj-info">
@@ -983,7 +1057,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     </div>
     <div class="proj-card reveal reveal-delay-2">
       <div class="proj-mock">
-        <img src="assets/projects/licita_ai.png" alt="LicitaAI">
+        <img src="assets/projects/licita_ai.png" alt="LicitaAI" loading="lazy">
         <div class="proj-result">GovTech IA</div>
       </div>
       <div class="proj-info">
@@ -1209,6 +1283,12 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   <div class="f-links"><a href="#proceso">Framework</a><a href="#automatizaciones">Transformaciones</a><a href="#sectores">Sectores</a><a href="#proyectos">Casos</a><a href="#cta-final">Diagnóstico</a></div><div class="f-copy">© 2026 Vértice Studio · Firma de transformación empresarial · Medellín, Colombia</div>
 </footer>
 
+<!-- GSAP + ScrollTrigger: cargados al final del body (después de todo el
+     contenido visible) para no afectar LCP/render inicial. Únicas 2
+     experiencias de scroll storytelling — nada más usa esta librería. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/ScrollTrigger.min.js"></script>
+
 <script>
 /* ── CURSOR ─────────────────────────────────────── */
 const cur = document.getElementById('cursor');
@@ -1331,6 +1411,69 @@ const obs = new IntersectionObserver(
   { threshold: .08 }
 );
 document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ── SCROLL STORYTELLING (GSAP) ─────────────────────
+   Únicas 2 experiencias de motion con scrub. Si el CDN de GSAP falla, no
+   se ejecuta nada de esto: el CSS base ya deja todo visible por defecto
+   (ver reglas .gsap-ready en el <style>) — degradación segura. */
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add('gsap-ready');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduceMotion) {
+    // Experiencia 1 — "Toda empresa tiene fricción": nodos sueltos que se
+    // organizan y conectan mientras se hace scroll. Sin pin, scrub corto.
+    const friccionScene = document.getElementById('friccion-scene');
+    if (friccionScene) {
+      const nodes = friccionScene.querySelectorAll('.friccion-node:not(.friccion-center)');
+      const center = friccionScene.querySelector('.friccion-center');
+      const lines = friccionScene.querySelectorAll('.fl-line');
+      const caption = document.getElementById('friccion-caption');
+
+      gsap.set(nodes, {
+        x: () => gsap.utils.random(-70, 70),
+        y: () => gsap.utils.random(-50, 50),
+        rotation: () => gsap.utils.random(-14, 14),
+        opacity: 0
+      });
+      gsap.set(center, { opacity: 0, scale: .8 });
+      gsap.set(caption, { opacity: 0, y: 10 });
+
+      gsap.timeline({
+        scrollTrigger: { trigger: friccionScene, start: 'top 75%', end: 'bottom 45%', scrub: .6 }
+      })
+        .to(nodes, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1, stagger: .08, ease: 'power2.out' })
+        .to(lines, { strokeDashoffset: 0, opacity: .55, duration: .6, stagger: .05 }, '-=.4')
+        .to(center, { opacity: 1, scale: 1, duration: .5 }, '-=.3')
+        .to(caption, { opacity: 1, y: 0, duration: .5 }, '-=.2');
+    }
+
+    // Experiencia 2 — "El Método Vértice": espina de progreso vertical,
+    // los 7 pasos se activan en secuencia a medida que la línea los alcanza.
+    const metodoWrap = document.getElementById('metodo-wrap');
+    if (metodoWrap) {
+      const fill = document.getElementById('metodo-fill');
+      const steps = metodoWrap.querySelectorAll('.metodo-step');
+
+      gsap.to(fill, {
+        height: '100%',
+        ease: 'none',
+        scrollTrigger: { trigger: metodoWrap, start: 'top 60%', end: 'bottom 60%', scrub: .4 }
+      });
+
+      steps.forEach(step => {
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top 70%',
+          onEnter: () => step.classList.add('is-active'),
+          onEnterBack: () => step.classList.add('is-active'),
+          onLeaveBack: () => step.classList.remove('is-active')
+        });
+      });
+    }
+  }
+}
 
 /* ── FORM HELPERS ───────────────────────────────── */
 /* Los leads ahora van a /api/lead (servidor), que confirma entrega y reenvía a Sheets. */
