@@ -722,6 +722,40 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .brand-mark-serif{font-weight:700;font-style:italic;letter-spacing:0}
 .brand-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
 .brand-tag{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.35)}
+/* --- CASOS: controles de scroll + tarjetas destacadas --- */
+.proj-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.proj-nav{display:flex;gap:8px;flex-shrink:0;padding-bottom:6px}
+.proj-nav button{width:46px;height:46px;border:1px solid var(--border2);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:background .2s,color .2s,border-color .2s,opacity .2s}
+.proj-nav button:hover:not(:disabled){background:var(--ink);color:#fff;border-color:var(--ink)}
+.proj-nav button:disabled{opacity:.2;cursor:not-allowed}
+.proj-card{display:flex;flex-direction:column}
+.proj-info{display:flex;flex-direction:column;flex:1}
+/* Historia en tres actos: solo los casos insignia la usan */
+.proj-story{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+.proj-story>div{font-size:12.5px;line-height:1.6;color:var(--muted)}
+.proj-story b{display:block;font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:3px}
+.proj-story strong{color:var(--ink2);font-weight:600}
+.proj-link{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink);text-decoration:none;transition:color .2s}
+.proj-link:hover{color:var(--gold)}
+.proj-link i{font-size:13px;transition:transform .25s}
+.proj-link:hover i{transform:translate(2px,-2px)}
+.proj-note{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted2);font-weight:600}
+.proj-card-feat{border-top:2px solid var(--gold)}
+.proj-feat-badge{position:absolute;top:12px;left:12px;background:var(--gold);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;padding:5px 10px;z-index:2}
+/* Con la historia en tres actos la tarjeta crece: bajo el alto de la imagen
+   para que el caso entre completo en pantalla. */
+@media(min-width:901px){.proj-gallery .proj-mock{height:250px}}
+@media(max-width:600px){
+  .proj-gallery .proj-mock{height:190px}
+  .proj-story>div{font-size:12px;line-height:1.55}
+  .proj-story{gap:8px}
+}
+.proj-progress{margin-top:24px;height:2px;background:var(--border);position:relative}
+.proj-progress span{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .12s linear}
+@media(max-width:900px){
+  .proj-nav{display:none} /* en táctil se arrastra: los botones estorban */
+}
+
 @media(max-width:600px){
   #marcas{padding:54px 18px}
   .brands-row{gap:28px}
@@ -1038,62 +1072,50 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 <!-- ── PROYECTOS ─────────────────────────────────────────── -->
 <section id="proyectos">
   <span class="s-deco-num" aria-hidden="true">02</span>
-  <div class="s-eye reveal">Casos</div>
-  <h2 class="s-h2 reveal reveal-delay-1">Problema, solución<br>y <em>resultado.</em></h2>
+  <div class="proj-head">
+    <div>
+      <div class="s-eye reveal">Casos</div>
+      <h2 class="s-h2 reveal reveal-delay-1">Problema, solución<br>y <em>resultado.</em></h2>
+    </div>
+    <div class="proj-nav reveal reveal-delay-1">
+      <button type="button" id="proj-prev" onclick="scrollProjects(-1)" aria-label="Caso anterior"><i class="ph ph-arrow-left"></i></button>
+      <button type="button" id="proj-next" onclick="scrollProjects(1)" aria-label="Caso siguiente"><i class="ph ph-arrow-right"></i></button>
+    </div>
+  </div>
   <div class="proj-gallery" id="proj-gallery">
-    <div class="proj-card reveal">
+    <!-- Los dos casos insignia abren la vista: historia en tres actos y link al sitio real. -->
+    <div class="proj-card proj-card-feat reveal">
       <div class="proj-mock">
-        <img src="assets/projects/sentir_studio.png" alt="Sentir Studio" loading="lazy">
-        <div class="proj-result">Agenda online</div>
+        <span class="proj-feat-badge">Caso destacado</span>
+        <img src="assets/projects/diamond_inmobiliaria.jpg" alt="Diamond Inmobiliaria" loading="lazy">
+        <div class="proj-result">Captación 24/7</div>
       </div>
       <div class="proj-info">
-        <div class="proj-type">Psicología · Servicios profesionales</div>
-        <div class="proj-name">Sentir Studio</div>
-        <div class="proj-desc">Pacientes que escribían a medianoche y una agenda desordenada. Rediseñamos el flujo de reserva y hoy las consultas llegan agendadas y organizadas, sin fricción para la profesional.</div>
+        <div class="proj-type">Inmobiliario · Captación y ventas</div>
+        <div class="proj-name">Diamond Inmobiliaria</div>
+        <div class="proj-story">
+          <div><b>El problema</b>Su captación vivía alquilada en portales de terceros: pagaban por cada contacto y los interesados llegaban sin filtrar. Las preguntas repetidas —parqueadero, administración, disponibilidad— las respondía un asesor a mano, y el prospecto se enfriaba esperando.</div>
+          <div><b>Lo que construimos</b>Un ecosistema propio: sitio con catálogo y ficha por inmueble, y campañas que llevan al interesado a un <strong>agente de IA en WhatsApp</strong> que asesora, califica presupuesto, zona y urgencia, y lo pasa al asesor con un resumen solo cuando el interés es real. Cada lead queda en su propio CRM.</div>
+          <div><b>El resultado</b>Captación 24/7 sobre un activo propio, no arrendado. Los asesores dejaron de filtrar curiosos: hablan solo con leads calificados.</div>
+        </div>
+        <a class="proj-link" href="https://diamondinmobiliaria.com" target="_blank" rel="noopener" onclick="track('caso_visitado',{caso:'diamond'})">Ver el sitio <i class="ph ph-arrow-up-right"></i></a>
       </div>
     </div>
-    <div class="proj-card reveal reveal-delay-1">
+    <div class="proj-card proj-card-feat reveal reveal-delay-1">
       <div class="proj-mock">
-        <img src="assets/projects/limita_app.png" alt="Limita App" loading="lazy">
-        <div class="proj-result">App con IA</div>
-      </div>
-      <div class="proj-info">
-        <div class="proj-type">Bienestar · Concepto en diseño</div>
-        <div class="proj-name">Limita App</div>
-        <div class="proj-desc">El problema: los hábitos se abandonan sin acompañamiento. La dirección: seguimiento personalizado con IA que se adapta a cada persona. Concepto en fase de diseño.</div>
-      </div>
-    </div>
-    <div class="proj-card reveal reveal-delay-2">
-      <div class="proj-mock">
-        <img src="assets/projects/admin_ia.png" alt="Admin IA" loading="lazy">
-        <div class="proj-result">PropTech IA</div>
-      </div>
-      <div class="proj-info">
-        <div class="proj-type">SaaS · PropTech</div>
-        <div class="proj-name">Admin IA</div>
-        <div class="proj-desc">Administradores ahogados en PQRS, pagos y comunicación manual. La solución: una plataforma que organiza la operación completa de propiedad horizontal y automatiza lo repetitivo.</div>
-      </div>
-    </div>
-    <div class="proj-card reveal">
-      <div class="proj-mock">
-        <img src="assets/projects/coach_ejecutivo.png" alt="Coach Ejecutivo" loading="lazy">
-        <div class="proj-result">Marca personal</div>
-      </div>
-      <div class="proj-info">
-        <div class="proj-type">Consultoría · Servicios profesionales</div>
-        <div class="proj-name">Coach Ejecutivo</div>
-        <div class="proj-desc">Experiencia de sobra, pero prospectos dispersos y mal filtrados. Ordenamos servicios, casos y contacto en un solo sistema — y las conversaciones ahora llegan calificadas.</div>
-      </div>
-    </div>
-    <div class="proj-card reveal reveal-delay-1">
-      <div class="proj-mock">
+        <span class="proj-feat-badge">Caso destacado</span>
         <img src="assets/projects/lilika_shop.png" alt="Lilika Shop" loading="lazy">
         <div class="proj-result">Agente 24/7</div>
       </div>
       <div class="proj-info">
         <div class="proj-type">Moda · Comercio</div>
         <div class="proj-name">Lilika Shop</div>
-        <div class="proj-desc">Pedidos nocturnos que se perdían por depender de responder a mano. Implementamos un agente de IA que asesora y cierra ventas por WhatsApp. Resultado: atención 24/7 y ventas fuera de horario recuperadas.</div>
+        <div class="proj-story">
+          <div><b>El problema</b>Los pedidos llegaban de noche por Instagram y WhatsApp, y se perdían por depender de que alguien estuviera despierto para responder.</div>
+          <div><b>Lo que construimos</b>Tienda propia con catálogo y un <strong>agente de IA</strong> que asesora diseños y tallas, arma el pedido y cierra la venta por WhatsApp a cualquier hora, con relevo al equipo humano cuando amerita.</div>
+          <div><b>El resultado</b>Atención 24/7 y ventas fuera de horario recuperadas. El agente sigue en producción.</div>
+        </div>
+        <a class="proj-link" href="https://lilika-showroom.vercel.app" target="_blank" rel="noopener" onclick="track('caso_visitado',{caso:'lilika'})">Ver la tienda <i class="ph ph-arrow-up-right"></i></a>
       </div>
     </div>
     <div class="proj-card reveal reveal-delay-2">
@@ -1105,10 +1127,60 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
         <div class="proj-type">GovTech · Sector público</div>
         <div class="proj-name">LicitaAI</div>
         <div class="proj-desc">Analizar un pliego SECOP a mano toma días y los riesgos pasan desapercibidos. Construimos 7 motores de IA que lo hacen en minutos. Resultado: riesgos de corrupción detectados a escala, en producción.</div>
+        <a class="proj-link" href="https://licitaai-eta.vercel.app" target="_blank" rel="noopener" onclick="track('caso_visitado',{caso:'licitaai'})">Ver el producto <i class="ph ph-arrow-up-right"></i></a>
+      </div>
+    </div>
+    <div class="proj-card reveal">
+      <div class="proj-mock">
+        <img src="assets/projects/admin_ia.png" alt="Admin IA" loading="lazy">
+        <div class="proj-result">PropTech IA</div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-type">SaaS · PropTech</div>
+        <div class="proj-name">Admin IA</div>
+        <div class="proj-desc">Administradores ahogados en PQRS, pagos y comunicación manual. La solución: una plataforma que organiza la operación completa de propiedad horizontal y automatiza lo repetitivo.</div>
+        <a class="proj-link" href="https://adminia-green.vercel.app" target="_blank" rel="noopener" onclick="track('caso_visitado',{caso:'adminia'})">Ver el producto <i class="ph ph-arrow-up-right"></i></a>
+      </div>
+    </div>
+    <div class="proj-card reveal reveal-delay-1">
+      <div class="proj-mock">
+        <img src="assets/projects/sentir_studio.png" alt="Sentir Studio" loading="lazy">
+        <div class="proj-result">Agenda online</div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-type">Psicología · Servicios profesionales</div>
+        <div class="proj-name">Sentir Studio</div>
+        <div class="proj-desc">Pacientes que escribían a medianoche y una agenda desordenada. Rediseñamos el flujo de reserva y hoy las consultas llegan agendadas y organizadas, sin fricción para la profesional.</div>
+        <a class="proj-link" href="https://sentir-nine-two.vercel.app" target="_blank" rel="noopener" onclick="track('caso_visitado',{caso:'sentir'})">Ver el sitio <i class="ph ph-arrow-up-right"></i></a>
+      </div>
+    </div>
+    <div class="proj-card reveal reveal-delay-2">
+      <div class="proj-mock">
+        <img src="assets/projects/coach_ejecutivo.png" alt="Coach Ejecutivo" loading="lazy">
+        <div class="proj-result">Marca personal</div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-type">Consultoría · Servicios profesionales</div>
+        <div class="proj-name">Coach Ejecutivo</div>
+        <div class="proj-desc">Experiencia de sobra, pero prospectos dispersos y mal filtrados. Ordenamos servicios, casos y contacto en un solo sistema — y las conversaciones ahora llegan calificadas.</div>
+        <div class="proj-note">Proyecto privado</div>
+      </div>
+    </div>
+    <div class="proj-card reveal">
+      <div class="proj-mock">
+        <img src="assets/projects/limita_app.png" alt="Limita App" loading="lazy">
+        <div class="proj-result">App con IA</div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-type">Bienestar · Concepto en diseño</div>
+        <div class="proj-name">Limita App</div>
+        <div class="proj-desc">El problema: los hábitos se abandonan sin acompañamiento. La dirección: seguimiento personalizado con IA que se adapta a cada persona. Concepto en fase de diseño.</div>
+        <div class="proj-note">Concepto en diseño</div>
       </div>
     </div>
   </div>
-  <div class="gallery-hint reveal">← Arrastra para explorar →</div>
+  <div class="proj-progress" aria-hidden="true"><span id="proj-progress-fill"></span></div>
+  <div class="gallery-hint reveal">← Arrastra o usa las flechas para ver los 7 casos →</div>
 </section>
 
 <!-- ── SECTORES ──────────────────────────────────────────── -->
@@ -1415,10 +1487,48 @@ document.querySelectorAll('.proj-gallery .proj-card').forEach(card => {
 /* ── DRAG SCROLL GALLERY ────────────────────────── */
 const gallery = document.getElementById('proj-gallery');
 if (gallery) {
-  let isDown = false, startX, scrollLeft;
-  gallery.addEventListener('mousedown', e => { isDown = true; gallery.classList.add('grabbing'); startX = e.pageX - gallery.offsetLeft; scrollLeft = gallery.scrollLeft; });
+  let isDown = false, startX, scrollLeft, moved = 0;
+  gallery.addEventListener('mousedown', e => { isDown = true; moved = 0; gallery.classList.add('grabbing'); startX = e.pageX - gallery.offsetLeft; scrollLeft = gallery.scrollLeft; });
   document.addEventListener('mouseup', () => { isDown = false; gallery.classList.remove('grabbing'); });
-  gallery.addEventListener('mousemove', e => { if (!isDown) return; e.preventDefault(); gallery.scrollLeft = scrollLeft - (e.pageX - gallery.offsetLeft - startX) * 1.6; });
+  gallery.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    e.preventDefault();
+    const delta = e.pageX - gallery.offsetLeft - startX;
+    moved = Math.abs(delta);
+    gallery.scrollLeft = scrollLeft - delta * 1.6;
+  });
+  // Arrastrar sobre una tarjeta no debe abrir el sitio del caso.
+  gallery.addEventListener('click', e => { if (moved > 8 && e.target.closest('.proj-link')) { e.preventDefault(); moved = 0; } }, true);
+
+  const fill = document.getElementById('proj-progress-fill');
+  const prev = document.getElementById('proj-prev');
+  const next = document.getElementById('proj-next');
+  function syncProjNav() {
+    // El scroll-snap deja el reposo en scrollLeft = padding-left, no en 0.
+    const inicio = Math.min(parseFloat(getComputedStyle(gallery).paddingLeft) || 0, 60);
+    const max = gallery.scrollWidth - gallery.clientWidth;
+    const pos = Math.max(0, gallery.scrollLeft - inicio);
+    const span = Math.max(1, max - inicio);
+    if (fill) fill.style.width = Math.min(100, (pos / span) * 100) + '%';
+    if (prev) prev.disabled = gallery.scrollLeft <= inicio + 4;
+    if (next) next.disabled = gallery.scrollLeft >= max - 4;
+  }
+  window.scrollProjects = function (dir) {
+    const card = gallery.querySelector('.proj-card');
+    const gap = parseFloat(getComputedStyle(gallery).gap) || 24;
+    const paso = card ? card.getBoundingClientRect().width + gap : gallery.clientWidth * 0.8;
+    const desde = gallery.scrollLeft;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gallery.scrollBy({ left: dir * paso, behavior: suave ? 'smooth' : 'auto' });
+    setTimeout(() => {
+      // Si el navegador ignora el scroll suave, la flecha no puede quedar muerta.
+      if (Math.abs(gallery.scrollLeft - desde) < 2) gallery.scrollLeft = desde + dir * paso;
+      syncProjNav();
+    }, 450);
+  };
+  gallery.addEventListener('scroll', syncProjNav, { passive: true });
+  window.addEventListener('resize', syncProjNav);
+  syncProjNav();
 }
 
 /* ── MAGNETIC BUTTONS ───────────────────────────── */
