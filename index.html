@@ -655,6 +655,35 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .wa-cta-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;background:#25D366;color:#fff;text-decoration:none;padding:13px 22px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:50px;transition:background .2s,transform .2s}
 .wa-cta-link:hover{background:#1ebe5d;transform:translateY(-2px)}
 
+/* --- AGENTE COMO PRIMER PASO: SEÑAL VISUAL --- */
+/* El agente es el punto de entrada del embudo, no el formulario: tiene que
+   leerse como el siguiente movimiento natural después del titular. */
+.ai-cue{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 auto 20px}
+.ai-cue-txt{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--champagne);font-weight:600}
+.ai-cue i{font-size:15px;color:rgba(216,192,138,.65);animation:cueBob 2.4s ease-in-out infinite}
+@keyframes cueBob{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
+
+.ai-agent{position:relative;border-color:rgba(216,192,138,.5);border-top:2px solid var(--champagne);background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 60px rgba(216,192,138,.07)}
+.ai-agent::before{content:'';position:absolute;inset:-16px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(216,192,138,.20),rgba(216,192,138,0) 72%);opacity:.35}
+.ai-agent.idle::before{animation:aiHalo 3.6s ease-in-out infinite}
+@keyframes aiHalo{0%,100%{opacity:.3}50%{opacity:.95}}
+/* Anillo respirando en el input hasta que el visitante engancha */
+.ai-agent.idle .ai-agent-input input{border-color:rgba(216,192,138,.42);animation:aiRing 2.9s ease-out infinite}
+@keyframes aiRing{0%{box-shadow:0 0 0 0 rgba(216,192,138,.28)}70%{box-shadow:0 0 0 8px rgba(216,192,138,0)}100%{box-shadow:0 0 0 0 rgba(216,192,138,0)}}
+/* Flash al llegar desde un CTA "Iniciar diagnóstico" */
+.ai-agent.attn{animation:aiAttn 1.4s ease-out 2}
+@keyframes aiAttn{0%,100%{box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 0 0 rgba(216,192,138,0)}40%{box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 0 9px rgba(216,192,138,.22)}}
+.ai-agent-badge{margin-left:auto;flex-shrink:0;font-size:9px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--champagne);border:1px solid rgba(216,192,138,.4);padding:4px 9px;white-space:nowrap}
+/* Qué se lleva el visitante antes de escribir a WhatsApp */
+.ai-next{display:flex;flex-direction:column;gap:7px;margin-top:4px;padding:12px 14px;background:rgba(216,192,138,.06);border:1px solid rgba(216,192,138,.22);border-left:2px solid var(--champagne)}
+.ai-next-l{font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--champagne)}
+.ai-next ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
+.ai-next li{font-size:12px;line-height:1.5;color:rgba(255,255,255,.75)}
+.ai-next li::marker{color:var(--champagne)}
+@media(prefers-reduced-motion:reduce){
+  .ai-cue i,.ai-agent.idle::before,.ai-agent.idle .ai-agent-input input,.ai-agent.attn{animation:none}
+}
+
 @media(max-width:900px){
   #hero{padding:130px 20px 70px}
 }
@@ -664,8 +693,14 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   .hero-full .avail-tag{margin-bottom:16px}
   .hero-full .hero-h1{font-size:clamp(36px,10.5vw,48px);line-height:.92;letter-spacing:-1px;margin-bottom:16px}
   .hero-full .hero-h1 .line{padding:2px 0 6px}
-  .hero-full .hero-sub{font-size:14px;line-height:1.7;margin-bottom:22px}
+  .hero-full .hero-sub{font-size:14px;line-height:1.7;margin-bottom:18px}
+  .ai-cue{margin-bottom:13px;gap:5px}
+  .ai-cue-txt{font-size:9px;letter-spacing:2px}
+  .ai-agent::before{inset:-10px}
   .ai-agent-body{max-height:200px;min-height:92px}
+  .ai-agent-head{padding:14px 16px;gap:8px}
+  .ai-agent-label{font-size:9px;letter-spacing:1.4px}
+  .ai-agent-badge{font-size:8px;padding:3px 7px;letter-spacing:1.2px}
   .ai-msg{max-width:92%;font-size:13px}
   .hero-full .hero-stats{margin-top:28px}
   .ai-capture-row{flex-direction:column}
@@ -712,7 +747,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     <li><a href="#sectores">Sectores</a></li>
     <li><a href="#faq">FAQ</a></li>
   </ul>
-  <a href="#cta-final" class="nav-cta">Iniciar diagnóstico</a>
+  <a href="#ai-agent" class="nav-cta" onclick="return startDiagnostico(event)">Iniciar diagnóstico</a>
   <button class="nav-burger" id="burger" aria-label="Menú">
     <span></span><span></span><span></span>
   </button>
@@ -723,7 +758,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   <a href="#sectores" onclick="closeMobileMenu()">Sectores</a>
   <a href="#proyectos" onclick="closeMobileMenu()">Casos</a>
   <a href="#faq" onclick="closeMobileMenu()">FAQ</a>
-  <a href="#cta-final" class="m-cta" onclick="closeMobileMenu()">Iniciar diagnóstico →</a>
+  <a href="#ai-agent" class="m-cta" onclick="closeMobileMenu(); return startDiagnostico(event)">Iniciar diagnóstico →</a>
 </div>
 
 <!-- ── HERO ──────────────────────────────────────────────── -->
@@ -737,12 +772,18 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       <span>Transformación empresarial con IA · Medellín / LATAM</span>
     </div>
     <h1 class="hero-h1"><span class="line"><span>Eliminamos los</span></span><span class="line"><span>cuellos de botella</span></span><span class="line"><span>que frenan tu</span></span><span class="line"><span><em class="shiny">crecimiento.</em></span></span></h1>
-    <p class="hero-sub">Ayudamos a empresas a vender más, operar mejor y crecer. Diseñamos el sistema —IA, automatización y software alrededor de tu negocio— que elimina lo que hoy te cuesta ventas, tiempo y control. <strong>Empieza abajo: el Diagnóstico Estratégico analiza tu empresa en minutos.</strong></p>
+    <p class="hero-sub">Ayudamos a empresas a vender más, operar mejor y crecer. Diseñamos el sistema —IA, automatización y software alrededor de tu negocio— que elimina lo que hoy te cuesta ventas, tiempo y control. <strong>Empieza aquí abajo: nuestro agente te hace las preguntas correctas y te entrega tu diagnóstico en minutos.</strong></p>
 
-    <div class="ai-agent" id="ai-agent">
+    <div class="ai-cue" aria-hidden="true">
+      <span class="ai-cue-txt">Empieza aquí · el agente te guía</span>
+      <i class="ph ph-arrow-down"></i>
+    </div>
+
+    <div class="ai-agent idle" id="ai-agent">
       <div class="ai-agent-head">
         <span class="ai-agent-dot"></span>
         <span class="ai-agent-label">Diagnóstico Estratégico Vértice · en vivo</span>
+        <span class="ai-agent-badge">2 min</span>
       </div>
       <div class="ai-agent-body" id="ai-log">
         <div class="ai-msg ai-msg-bot">Antes de hablar de tecnología quiero entender tu negocio — es ahí, en cómo opera, donde casi siempre están las oportunidades que no se ven. No es un formulario: cada pregunta tiene una razón. Empecemos por lo esencial: ¿a qué se dedica tu empresa?</div>
@@ -953,7 +994,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       </div>
     </div>
     <div class="srv-feat-cta">
-      <a href="#cta-final" class="srv-feat-btn">Iniciar diagnóstico →</a><span class="srv-feat-time">→ Respuesta en 24h</span>
+      <a href="#ai-agent" class="srv-feat-btn" onclick="return startDiagnostico(event)">Iniciar diagnóstico →</a><span class="srv-feat-time">→ Toma 2 minutos</span>
     </div>
   </div>
 
@@ -1210,7 +1251,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 <section id="cta-final">
   <div class="cta-inner">
     <div class="cta-left reveal">
-      <div class="s-eye">Primer paso</div><h2 class="s-h2">Hablemos del problema<br>que quieres<br><em>resolver.</em></h2><p class="cta-sub">Cuéntame cómo opera tu empresa y qué te está frenando. Te respondo con una dirección inicial: el diagnóstico de tu situación, las oportunidades priorizadas y el alcance recomendado para resolverlas.</p>
+      <div class="s-eye">Si prefieres escribirlo</div><h2 class="s-h2">Hablemos del problema<br>que quieres<br><em>resolver.</em></h2><p class="cta-sub">El camino corto es el <a href="#ai-agent" onclick="return startDiagnostico(event)" style="color:var(--champagne);text-decoration:none;border-bottom:1px solid rgba(216,192,138,.45)">Diagnóstico Estratégico de arriba</a>: toma dos minutos y sales con tu Radiografía Empresarial. Si prefieres dejarlo por escrito, cuéntame cómo opera tu empresa y qué te está frenando — te respondo con el diagnóstico de tu situación y el alcance recomendado.</p>
       <div class="trust-row">
         <div class="trust-item">Radiografía Empresarial inicial</div>
         <div class="trust-item">Respuesta en menos de 24 horas</div>
@@ -1265,7 +1306,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 </section>
 
 <!-- ── WHATSAPP FLOTANTE ──────────────────────────────────── -->
-<a href="https://wa.me/573016981200?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20V%C3%A9rtice%20Studio%20y%20quiero%20un%20diagn%C3%B3stico%20de%20mi%20empresa" target="_blank" id="wa-btn" rel="noopener">
+<a href="https://wa.me/573016981200?text=Hola%2C%20estoy%20en%20la%20p%C3%A1gina%20de%20V%C3%A9rtice%20Studio%20y%20quiero%20hablar%20de%20mi%20empresa.%20A%C3%BAn%20no%20he%20hecho%20el%20Diagn%C3%B3stico%20Estrat%C3%A9gico%20de%20la%20web." target="_blank" id="wa-btn" rel="noopener">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
   <span>Conversemos</span>
 </a>
@@ -1274,13 +1315,13 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 <div id="bottom-nav">
   <a href="#hero" class="bn-logo">vértice<em>.</em></a>
   <span class="bn-dot"></span>
-  <a href="#cta-final" class="bn-cta">Iniciar diagnóstico →</a>
+  <a href="#ai-agent" class="bn-cta" onclick="return startDiagnostico(event)">Iniciar diagnóstico →</a>
 </div>
 
 <!-- ── FOOTER ────────────────────────────────────────────── -->
 <footer>
   <a href="#" class="f-logo">vértice<em>.</em>studio</a>
-  <div class="f-links"><a href="#proceso">Framework</a><a href="#automatizaciones">Transformaciones</a><a href="#sectores">Sectores</a><a href="#proyectos">Casos</a><a href="#cta-final">Diagnóstico</a></div><div class="f-copy">© 2026 Vértice Studio · Firma de transformación empresarial · Medellín, Colombia</div>
+  <div class="f-links"><a href="#proceso">Framework</a><a href="#automatizaciones">Transformaciones</a><a href="#sectores">Sectores</a><a href="#proyectos">Casos</a><a href="#ai-agent" onclick="return startDiagnostico(event)">Diagnóstico</a></div><div class="f-copy">© 2026 Vértice Studio · Firma de transformación empresarial · Medellín, Colombia</div>
 </footer>
 
 <!-- GSAP + ScrollTrigger: cargados al final del body (después de todo el
@@ -1500,14 +1541,46 @@ function buildWAMsg(p) {
   );
 }
 
-function injectWaCta(el, payload) {
+function waTrim(s, n) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  return s.length > n ? s.slice(0, n - 1).trim() + '…' : s;
+}
+
+/* Mensaje que el visitante envía DESPUÉS del diagnóstico. No es "quiero un
+   diagnóstico": es un brief con lo que ya tiene. Así el cliente llega a
+   WhatsApp sabiendo qué tiene en la mano y nosotros llegamos con contexto
+   — la conversación arranca en el siguiente paso, no en el interrogatorio. */
+function buildWAMsgDiagnostico(nombre, r) {
+  const L = [];
+  L.push('Hola, soy ' + (nombre || 'un visitante de la web') + '.');
+  L.push('');
+  if (r) {
+    L.push('Acabo de completar el Diagnóstico Estratégico en la página de Vértice Studio y ya tengo mi Radiografía Empresarial. Este es el resumen:');
+    L.push('');
+    if (r.negocio) L.push('*Mi empresa:* ' + waTrim(r.negocio, 180));
+    if (r.hipotesis) L.push('*Diagnóstico inicial:* ' + waTrim(r.hipotesis, 280));
+    const cuellos = Array.isArray(r.cuellos_de_botella) ? r.cuellos_de_botella.slice(0, 3) : [];
+    if (cuellos.length) L.push('*Cuellos de botella detectados:* ' + waTrim(cuellos.join(' · '), 280));
+    const paso = Array.isArray(r.hoja_de_ruta) && r.hoja_de_ruta.length ? (r.hoja_de_ruta[0].accion || '') : '';
+    if (paso) L.push('*Prioridad #1 de la hoja de ruta:* ' + waTrim(paso, 200));
+    L.push('');
+    L.push('Quiero avanzar al siguiente paso: el Blueprint de Transformación — la asesoría que convierte esto en un plan con alcance, tiempos e inversión. ¿Cómo continuamos?');
+  } else {
+    L.push('Acabo de hacer el Diagnóstico Estratégico en la página de Vértice Studio y quiero continuar con la asesoría para revisar mi operación a fondo. ¿Cómo continuamos?');
+  }
+  return encodeURIComponent(L.join('\n'));
+}
+
+function injectWaCta(el, payload, opts) {
   if (!el || el.querySelector('.wa-cta-link')) return;
+  opts = opts || {};
   const a = document.createElement('a');
   a.className = 'wa-cta-link';
-  a.href = 'https://wa.me/573016981200?text=' + buildWAMsg(payload);
+  a.href = 'https://wa.me/573016981200?text=' + (opts.text || buildWAMsg(payload));
   a.target = '_blank';
   a.rel = 'noopener';
-  a.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Continuar por WhatsApp';
+  a.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> ' + (opts.label || 'Continuar por WhatsApp');
+  if (opts.event) a.addEventListener('click', () => track(opts.event, {}));
   el.appendChild(a);
 }
 
@@ -1550,6 +1623,43 @@ const aiState = { history: [], turns: 0, done: false, sending: false, radiografi
 
 function aiLog() { return document.getElementById('ai-log'); }
 
+/* Todos los CTA "Iniciar diagnóstico" llevan al agente, no al formulario:
+   el diagnóstico se hace conversando. */
+function startDiagnostico(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const agent = document.getElementById('ai-agent');
+  if (!agent) return true;
+  track('cta_diagnostico', { destino: 'agente' });
+  const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  agent.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
+  // Si el navegador ignora el scroll suave, el CTA no puede quedarse sin efecto.
+  setTimeout(() => {
+    const r = agent.getBoundingClientRect();
+    if (r.bottom < 40 || r.top > window.innerHeight - 40) agent.scrollIntoView({ behavior: 'auto', block: 'center' });
+  }, 700);
+  agent.classList.remove('attn');
+  void agent.offsetWidth; // reinicia la animación si se pulsa dos veces
+  agent.classList.add('attn');
+  setTimeout(() => {
+    const target = document.getElementById('ai-nombre') || document.getElementById('ai-input');
+    if (target && window.matchMedia('(min-width:701px)').matches) {
+      try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+      stopAiIdle(); // el cursor ya está en el input: el latido cumplió su función
+    }
+  }, 650);
+  setTimeout(() => agent.classList.remove('attn'), 4200);
+  return false;
+}
+
+function stopAiIdle() {
+  const a = document.getElementById('ai-agent');
+  if (a) a.classList.remove('idle');
+}
+(function () {
+  const inp = document.getElementById('ai-input');
+  if (inp) inp.addEventListener('focus', stopAiIdle, { once: true });
+})();
+
 function appendAiMsg(role, text) {
   const log = aiLog();
   const div = document.createElement('div');
@@ -1582,6 +1692,7 @@ async function sendAiMessage(e) {
   appendAiMsg('user', text);
   aiState.history.push({ role: 'user', content: text });
   aiState.turns++;
+  stopAiIdle();
   if (aiState.turns === 1) track('agente_iniciado', {});
 
   aiState.sending = true;
@@ -1806,11 +1917,26 @@ async function submitAiCapture() {
   if (radiografia) {
     track('radiografia_entregada', {});
     renderRadiografia(radiografia);
-    wrap.querySelector('p').textContent = 'Ahí la tienes, ' + nombre.split(' ')[0] + '. Te escribo en menos de 24h para profundizar en estos puntos y construir tu Blueprint de Transformación.';
+    wrap.querySelector('p').textContent = 'Ahí la tienes, ' + nombre.split(' ')[0] + '. Este es tu diagnóstico inicial — ya sabes dónde está el problema y en qué orden atacarlo.';
+    // El visitante debe saber exactamente qué tiene y qué sigue ANTES de
+    // escribir: llega a WhatsApp con criterio, no a preguntar "¿y ahora qué?".
+    const next = document.createElement('div');
+    next.className = 'ai-next';
+    next.innerHTML = '<div class="ai-next-l">Lo que ya tienes · lo que sigue</div>'
+      + '<ul>'
+      + '<li>Tu Radiografía Empresarial: cuellos de botella, fugas y hoja de ruta priorizada.</li>'
+      + '<li>El siguiente paso es el <strong>Blueprint de Transformación</strong>: alcance, tiempos e inversión del primer proyecto.</li>'
+      + '<li>Escríbeme por WhatsApp y llega con tu resumen ya cargado — arrancamos donde quedó el diagnóstico.</li>'
+      + '</ul>';
+    wrap.appendChild(next);
   } else {
     wrap.querySelector('p').textContent = 'Recibido. Te escribo en menos de 24h con tu diagnóstico inicial.';
   }
-  injectWaCta(wrap, payload);
+  injectWaCta(wrap, payload, {
+    text: buildWAMsgDiagnostico(nombre, radiografia),
+    label: radiografia ? 'Quiero mi asesoría →' : 'Continuar por WhatsApp',
+    event: 'wa_post_diagnostico'
+  });
 }
 </script>
 </body>
