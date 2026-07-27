@@ -11,6 +11,8 @@ const MAX_CONTENT_LEN = 1200;
 const MIN_USER_TURNS = 3;
 
 const ALLOWED_ORIGINS = [
+  'https://verticestudioweb.com',
+  'https://www.verticestudioweb.com',
   'https://vertice-studio-mu.vercel.app',
   'https://vertice-studio-jpelaezcolibris-projects.vercel.app',
 ];

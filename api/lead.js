@@ -7,6 +7,8 @@ const SHEET_URL =
   'https://script.google.com/macros/s/AKfycbwvTAX1zt1VVCdcNddOqY0v2tWwO7AQ4Mu5NEexQNEA6KTwVEqFWuIKvkQxFfChCWOXLg/exec';
 
 const ALLOWED_ORIGINS = [
+  'https://verticestudioweb.com',
+  'https://www.verticestudioweb.com',
   'https://vertice-studio-mu.vercel.app',
   'https://vertice-studio-jpelaezcolibris-projects.vercel.app',
 ];
