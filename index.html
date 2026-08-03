@@ -651,6 +651,17 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .ai-capture button{background:var(--champagne);color:#111;border:none;padding:0 20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .ai-capture button:hover{background:#fff}
 .ai-capture-note{font-size:10px;color:rgba(255,255,255,.3);margin-top:2px}
+/* La captura vive DENTRO del hilo, como un mensaje del agente: borde suave y
+   margen propio para que se lea como parte de la conversación y no como un
+   formulario pegado al final. El chat sigue activo debajo. */
+#ai-captura{border-top:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);margin:14px 0 4px;padding:16px 18px}
+#ai-captura.ai-capture-min{padding:10px 12px;border-style:dashed}
+#ai-captura.ai-capture-ok{border-color:rgba(200,169,110,.35)}
+.ai-entendido{display:flex;flex-direction:column;gap:8px;margin:4px 0 2px}
+.ai-entendido>div{font-size:13px;line-height:1.5;color:rgba(255,255,255,.82)}
+.ai-entendido span{display:block;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.34);margin-bottom:1px}
+.ai-btn-suave{background:transparent!important;color:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.16)!important;font-weight:600!important}
+.ai-btn-suave:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
 /* Botón WhatsApp en estados de éxito (reemplaza el popup auto que bloqueaban) */
 .wa-cta-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;background:#25D366;color:#fff;text-decoration:none;padding:13px 22px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:50px;transition:background .2s,transform .2s}
 .wa-cta-link:hover{background:#1ebe5d;transform:translateY(-2px)}
@@ -1728,8 +1739,74 @@ function submitCtaForm() {
 }
 
 /* ── DIAGNÓSTICO ESTRATÉGICO VÉRTICE (motor: AI Opportunity Scan) ── */
+/* AI_MAX_TURNS ya NO dispara la captura: es el tope duro de la conversación.
+   El disparador es una condición de negocio que decide el agente y valida el
+   servidor (ver la regla CAPTURA en api/chat.js). AI_FALLBACK_TURN es la red de
+   seguridad: si el agente nunca reconoce el momento, no perdemos el lead. */
 const AI_MAX_TURNS = 10;
-const aiState = { history: [], turns: 0, done: false, sending: false, radiografiaPromise: null };
+const AI_FALLBACK_TURN = 7;
+const AI_MAX_OFERTAS = 2;
+const AI_TURNOS_ENTRE_OFERTAS = 3;
+
+const aiState = {
+  history: [], turns: 0, done: false, sending: false, radiografiaPromise: null,
+  /* Captura: vive aparte del cierre. */
+  entendido: null,        // {empresa, problema, impacto, hipotesis} validado por el servidor
+  ofertas: 0,             // cuántas veces se anunció la tarjeta (techo AI_MAX_OFERTAS)
+  turnoOferta: null,      // turno de la última oferta, para exigir turnos nuevos
+  capturaVisible: false,
+  pospuesta: false,
+  leadEnviado: false,
+  turnoLead: null,
+};
+
+/* Reoferta: solo cuando hay un momento de valor NUEVO. Nunca por insistencia,
+   nunca cada X mensajes. */
+function puedeOfrecerCaptura() {
+  if (aiState.leadEnviado) return false;                      // ya lo dejó: no se vuelve a pedir
+  if (aiState.ofertas >= AI_MAX_OFERTAS) return false;        // techo absoluto
+  if (aiState.capturaVisible && !aiState.pospuesta) return false; // ya está a la vista, callado
+  if (aiState.turnoOferta !== null &&
+      aiState.turns - aiState.turnoOferta < AI_TURNOS_ENTRE_OFERTAS) return false;
+  return true;
+}
+
+/* ABANDONO — el escalón que no se puede medir con eventos normales, porque
+   ocurre cuando el visitante cierra la pestaña. Sin esto no se puede responder
+   "¿dónde se pierde la conversión?" sin hacer arqueología de logs. */
+let abandonoEmitido = false;
+function registrarAbandono() {
+  if (abandonoEmitido || aiState.turns === 0) return;
+  abandonoEmitido = true;
+  var fase;
+  if (aiState.leadEnviado) fase = 'tras_captura';
+  else if (aiState.ofertas > 0) fase = 'tras_oferta';
+  else fase = 'antes_captura';
+  track('abandono', {
+    fase: fase,
+    turno: aiState.turns,
+    ofertas: aiState.ofertas,
+    transport_type: 'beacon'
+  });
+  if (aiState.leadEnviado && aiState.turnoLead !== null) {
+    track('conversacion_continuo', {
+      turnosTrasCaptura: aiState.turns - aiState.turnoLead,
+      transport_type: 'beacon'
+    });
+  }
+}
+window.addEventListener('pagehide', registrarAbandono);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') registrarAbandono();
+});
+
+/* El cierre real: aquí sí se retira el input. */
+function cerrarConversacion() {
+  const form = document.getElementById('ai-form');
+  const nota = document.querySelector('.ai-agent-note');
+  if (form) form.style.display = 'none';
+  if (nota) nota.style.display = 'none';
+}
 
 function aiLog() { return document.getElementById('ai-log'); }
 
@@ -1803,7 +1880,10 @@ async function sendAiMessage(e) {
   aiState.history.push({ role: 'user', content: text });
   aiState.turns++;
   stopAiIdle();
-  if (aiState.turns === 1) track('agente_iniciado', {});
+  if (aiState.turns === 1) {
+    track('agente_iniciado', {});
+    track('conversacion_iniciada', {});
+  }
 
   aiState.sending = true;
   document.querySelector('.ai-send').disabled = true;
@@ -1813,7 +1893,7 @@ async function sendAiMessage(e) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: aiState.history })
+      body: JSON.stringify({ messages: aiState.history, yaOfrecio: aiState.ofertas > 0 })
     });
     const data = await res.json();
     hideAiTyping();
@@ -1822,18 +1902,43 @@ async function sendAiMessage(e) {
     appendAiMsg('bot', data.reply);
     aiState.history.push({ role: 'assistant', content: data.reply });
 
+    /* CAPTURA — independiente del cierre.
+       El agente decidió que ya entiende el negocio y el servidor lo validó.
+       Ofrecer la radiografía NO termina la conversación: la tarjeta entra en el
+       hilo como un mensaje más y el chat sigue vivo debajo. */
+    if (data.ofrecerCaptura && data.entendido) {
+      aiState.entendido = data.entendido;
+      track('contexto_suficiente', { turno: aiState.turns });
+      if (puedeOfrecerCaptura()) {
+        startRadiografia();
+        mostrarCaptura('agente');
+      }
+    }
+
+    /* FALLBACK — red de seguridad, no flujo principal.
+       Si el agente nunca reconoció el momento, no perdemos la oportunidad. Se
+       marca como 'fallback' para poder medir cuántas veces falla su criterio. */
+    if (!aiState.capturaVisible && !aiState.leadEnviado && aiState.turns >= AI_FALLBACK_TURN) {
+      track('fallback_usado', { turno: aiState.turns });
+      startRadiografia();
+      mostrarCaptura('fallback');
+    }
+
+    /* CIERRE — esto sí termina la conversación. */
     if (data.done || aiState.turns >= AI_MAX_TURNS) {
       aiState.done = true;
       track('agente_completado', {});
       startRadiografia();
-      showAiCapture();
+      if (!aiState.capturaVisible && !aiState.leadEnviado) mostrarCaptura('cierre');
+      cerrarConversacion();
     }
   } catch (err) {
     hideAiTyping();
     appendAiMsg('bot', 'Tuvimos una interrupción técnica justo ahora. Escríbenos directo y seguimos el diagnóstico por WhatsApp.');
     aiState.done = true;
     startRadiografia();
-    showAiCapture();
+    if (!aiState.capturaVisible && !aiState.leadEnviado) mostrarCaptura('error');
+    cerrarConversacion();
   } finally {
     aiState.sending = false;
     document.querySelector('.ai-send').disabled = false;
@@ -1856,24 +1961,116 @@ function startRadiografia() {
     .catch(() => null);
 }
 
-function showAiCapture() {
-  document.getElementById('ai-form').style.display = 'none';
-  document.querySelector('.ai-agent-note').style.display = 'none';
-  const hasRadio = !!aiState.radiografiaPromise;
+/* La captura entra EN EL HILO, como un mensaje más del agente.
+   No oculta el chat, no es un modal, no es una pantalla aparte: la conversación
+   continúa debajo. Que antes reemplazara el input era la razón estructural por
+   la que capturar obligaba a terminar de hablar. */
+function mostrarCaptura(origen) {
+  const previa = document.getElementById('ai-captura');
+  if (previa) previa.remove();
+
+  aiState.ofertas++;
+  aiState.turnoOferta = aiState.turns;
+  aiState.capturaVisible = true;
+  aiState.pospuesta = false;
+  track('captura_mostrada', { turno: aiState.turns, origen: origen, oferta: aiState.ofertas });
+
   const wrap = document.createElement('div');
   wrap.className = 'ai-capture';
+  wrap.id = 'ai-captura';
+  aiLog().appendChild(wrap);
+
+  // Con contexto validado se muestra primero el resumen: pedir el WhatsApp
+  // después de demostrar que entendimos el negocio, no antes. Sin contexto
+  // (fallback o cierre) no hay resumen honesto que mostrar y se va directo.
+  if (aiState.entendido) pasoResumen(wrap);
+  else pasoDatos(wrap);
+
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* Paso 1 — "Lo que entendí hasta ahora". Genera la confianza que justifica
+   pedir el contacto. */
+function pasoResumen(wrap) {
+  const e = aiState.entendido;
   wrap.innerHTML = `
-    <p>${hasRadio
-      ? 'Tu <strong>Radiografía Empresarial Vértice</strong> está lista: el diagnóstico inicial de tu empresa con lo que conversamos. Déjame tu nombre y WhatsApp y te la muestro aquí mismo.'
-      : 'Déjame tu nombre y WhatsApp para retomar el diagnóstico en menos de 24h.'}</p>
-    <div class="ai-capture-row">
-      <input type="text" id="ai-nombre" placeholder="Tu nombre" autocomplete="off">
-      <input type="tel" id="ai-tel" placeholder="+57 300 123 4567" autocomplete="off">
-      <button type="button" onclick="submitAiCapture()">${hasRadio ? 'Ver mi radiografía →' : 'Enviar →'}</button>
+    <p><strong>Lo que entendí hasta ahora:</strong></p>
+    <div class="ai-entendido">
+      <div><span>Empresa</span>${esc(e.empresa)}</div>
+      <div><span>Problema</span>${esc(e.problema)}</div>
+      <div><span>Impacto</span>${esc(e.impacto)}</div>
     </div>
-    <div class="ai-capture-note" id="ai-capture-note"></div>
+    <p>¿Es correcto?</p>
+    <div class="ai-capture-row">
+      <button type="button" onclick="confirmarEntendido()">✓ Sí, es correcto</button>
+      <button type="button" class="ai-btn-suave" onclick="corregirEntendido()">✏️ Quiero corregir algo</button>
+      <button type="button" class="ai-btn-suave" onclick="posponerCaptura()">más tarde</button>
+    </div>
   `;
-  document.getElementById('ai-agent').appendChild(wrap);
+}
+
+/* Paso 2 — los datos. Solo después de confirmar. */
+function pasoDatos(wrap) {
+  const w = wrap || document.getElementById('ai-captura');
+  if (!w) return;
+  w.innerHTML = `
+    <p>${aiState.entendido
+      ? 'Entonces ya puedo prepararte tu <strong>Radiografía Empresarial</strong> con este diagnóstico. Déjame tu nombre y WhatsApp y te la muestro aquí mismo.'
+      : 'Déjame tu nombre y WhatsApp y te preparo tu <strong>Radiografía Empresarial</strong> con lo que hemos conversado.'}</p>
+    <div class="ai-capture-row">
+      <input type="text" id="ai-nombre" placeholder="Tu nombre" autocomplete="name">
+      <input type="tel" id="ai-tel" placeholder="+57 300 123 4567" autocomplete="tel">
+      <button type="button" onclick="submitAiCapture()">Enviármela →</button>
+    </div>
+    <div class="ai-capture-note" id="ai-capture-note">Podemos seguir conversando mientras tanto.</div>
+  `;
+  const n = document.getElementById('ai-nombre');
+  if (n) n.focus();
+}
+
+function confirmarEntendido() {
+  track('entendido_confirmado', { turno: aiState.turns });
+  pasoDatos();
+}
+
+/* Corregir no es rechazar: es información nueva. Se colapsa la tarjeta y se
+   devuelve el foco al chat para que corrija hablando. Eso habilita una segunda
+   oferta cuando el agente vuelva a emitir el marcador, que es exactamente el
+   caso legítimo de "nueva información relevante". */
+function corregirEntendido() {
+  track('captura_pospuesta', { turno: aiState.turns, motivo: 'correccion' });
+  colapsarCaptura('Cuéntame qué corrijo y lo ajusto.');
+  const input = document.getElementById('ai-input');
+  if (input) { input.focus(); input.placeholder = 'Corrígeme aquí...'; }
+}
+
+function posponerCaptura() {
+  track('captura_pospuesta', { turno: aiState.turns, motivo: 'mas_tarde' });
+  colapsarCaptura('Te preparo la radiografía cuando quieras.');
+}
+
+function colapsarCaptura(texto) {
+  const wrap = document.getElementById('ai-captura');
+  if (!wrap) return;
+  aiState.capturaVisible = false;
+  aiState.pospuesta = true;
+  wrap.classList.add('ai-capture-min');
+  wrap.innerHTML = `<button type="button" class="ai-btn-suave" onclick="reabrirCaptura()">${esc(texto)} →</button>`;
+}
+
+function reabrirCaptura() {
+  const wrap = document.getElementById('ai-captura');
+  if (!wrap) return;
+  wrap.classList.remove('ai-capture-min');
+  aiState.capturaVisible = true;
+  aiState.pospuesta = false;
+  if (aiState.entendido) pasoResumen(wrap); else pasoDatos(wrap);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
 }
 
 function aiTranscript(maxLen) {
@@ -1987,66 +2184,106 @@ function renderRadiografia(r) {
   card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+/* EL LEAD TIENE PRIORIDAD ABSOLUTA.
+   Antes esto esperaba la radiografía hasta 25 segundos ANTES de postear el lead:
+   una generación lenta o fallida podía retrasarlo o perderlo. Ahora el lead sale
+   primero con el contexto que ya tenemos validado, y la radiografía se inserta
+   en el hilo cuando esté. Nunca al revés. */
 async function submitAiCapture() {
-  const nombre = document.getElementById('ai-nombre').value.trim();
-  const tel = document.getElementById('ai-tel').value.trim();
+  const nombreEl = document.getElementById('ai-nombre');
+  const telEl = document.getElementById('ai-tel');
+  if (!nombreEl || !telEl) return;
+  const nombre = nombreEl.value.trim();
+  const tel = telEl.value.trim();
   const note = document.getElementById('ai-capture-note');
-  if (!nombre || !tel) { note.textContent = 'Completa nombre y WhatsApp.'; return; }
-  note.textContent = aiState.radiografiaPromise ? 'Generando tu radiografía...' : 'Enviando...';
-  const btn = document.querySelector('.ai-capture button');
+  if (!nombre || !tel) { if (note) note.textContent = 'Completa nombre y WhatsApp.'; return; }
+  if (aiState.leadEnviado) return;
+
+  if (note) note.textContent = 'Enviando...';
+  const btn = document.querySelector('#ai-captura button');
   if (btn) btn.disabled = true;
 
-  // Espera la radiografía que se viene generando en segundo plano (máx 25s).
-  let radiografia = null;
-  if (aiState.radiografiaPromise) {
-    radiografia = await Promise.race([
-      aiState.radiografiaPromise,
-      new Promise(resolve => setTimeout(() => resolve(null), 25000))
-    ]);
-  }
-
-  const resumen = radiografiaResumen(radiografia);
+  const e = aiState.entendido;
   const payload = {
     fecha: new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }),
-    nombre, telefono: tel, email: '', negocio: radiografia && radiografia.negocio ? radiografia.negocio : '',
-    tipo: 'Diagnóstico Estratégico Vértice (AI Opportunity Scan)',
+    nombre, telefono: tel, email: '',
+    negocio: e ? e.empresa : '',
+    // `tipo` era una constante con el nombre del producto. En la ingesta al
+    // dominio es lo que se convierte en los síntomas de la observación, así que
+    // una constante haría que TODAS las observaciones tuvieran los mismos
+    // síntomas inútiles. Aquí va el problema real.
+    tipo: e ? e.problema : 'Diagnóstico Estratégico Vértice',
     presupuesto: '',
-    descripcion: (resumen ? resumen + ' ||| CHAT: ' : '') + aiTranscript(resumen ? 800 : 1200),
-    origen: 'agente-ia'
+    descripcion: aiTranscript(1500),
+    origen: 'agente-ia',
+    // La consola recibe trabajo preparado, no solo datos de formulario.
+    entendido: e || null
   };
-  let saved = false;
+
+  let saved = false, consola = false;
   try {
     const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const d = await r.json().catch(() => ({}));
     saved = !!(d && d.saved);
-  } catch (e) {}
-  track('lead_capturado', { origen: 'agente-ia', saved: saved, radiografia: !!radiografia });
+    consola = !!(d && d.consola);
+  } catch (err) {}
 
-  const wrap = document.querySelector('.ai-capture');
-  wrap.innerHTML = '<p></p>';
-  if (radiografia) {
-    track('radiografia_entregada', {});
-    renderRadiografia(radiografia);
-    wrap.querySelector('p').textContent = 'Ahí la tienes, ' + nombre.split(' ')[0] + '. Este es tu diagnóstico inicial — ya sabes dónde está el problema y en qué orden atacarlo.';
-    // El visitante debe saber exactamente qué tiene y qué sigue ANTES de
-    // escribir: llega a WhatsApp con criterio, no a preguntar "¿y ahora qué?".
-    const next = document.createElement('div');
-    next.className = 'ai-next';
-    next.innerHTML = '<div class="ai-next-l">Lo que ya tienes · lo que sigue</div>'
-      + '<ul>'
-      + '<li>Tu Radiografía Empresarial: cuellos de botella, fugas y hoja de ruta priorizada.</li>'
-      + '<li>El siguiente paso es el <strong>Blueprint de Transformación</strong>: alcance, tiempos e inversión del primer proyecto.</li>'
-      + '<li>Escríbeme por WhatsApp y llega con tu resumen ya cargado — arrancamos donde quedó el diagnóstico.</li>'
-      + '</ul>';
-    wrap.appendChild(next);
-  } else {
-    wrap.querySelector('p').textContent = 'Recibido. Te escribo en menos de 24h con tu diagnóstico inicial.';
+  aiState.leadEnviado = true;
+  aiState.turnoLead = aiState.turns;
+  aiState.capturaVisible = false;
+  track('lead_capturado', { origen: 'agente-ia', saved: saved });
+  track('captura_completada', {
+    turno: aiState.turns,
+    turnosDesdeOferta: aiState.turnoOferta === null ? null : aiState.turns - aiState.turnoOferta,
+    conContexto: !!e
+  });
+  track('lead_enviado', { saved: saved, consola: consola });
+
+  // La conversación NO termina. El input sigue vivo.
+  const wrap = document.getElementById('ai-captura');
+  if (wrap) {
+    wrap.classList.add('ai-capture-ok');
+    wrap.innerHTML = '<p>Listo, ' + esc(nombre.split(' ')[0]) + '. '
+      + (aiState.radiografiaPromise
+          ? 'Estoy preparando tu <strong>Radiografía Empresarial</strong> — aparece aquí mismo en un momento.'
+          : 'Te escribo por WhatsApp con tu diagnóstico inicial.')
+      + '</p><div class="ai-capture-note">Podemos seguir conversando: pregúntame lo que quieras.</div>';
   }
-  injectWaCta(wrap, payload, {
+  const input = document.getElementById('ai-input');
+  if (input && !aiState.done) { input.placeholder = 'Sigue preguntando...'; input.focus(); }
+
+  entregarRadiografia(nombre, payload);
+}
+
+/* La radiografía llega cuando llegue, y se inserta en la conversación. Ya no
+   bloquea nada. */
+async function entregarRadiografia(nombre, payload) {
+  if (!aiState.radiografiaPromise) return;
+  const radiografia = await Promise.race([
+    aiState.radiografiaPromise,
+    new Promise(resolve => setTimeout(() => resolve(null), 40000))
+  ]);
+  if (!radiografia) return;
+
+  track('radiografia_entregada', {});
+  renderRadiografia(radiografia);
+
+  const cierre = document.createElement('div');
+  cierre.className = 'ai-capture ai-capture-ok';
+  cierre.innerHTML = '<p>Ahí la tienes, ' + esc(nombre.split(' ')[0])
+    + '. Este es tu diagnóstico inicial — ya sabes dónde está el problema y en qué orden atacarlo.</p>'
+    + '<div class="ai-next"><div class="ai-next-l">Lo que ya tienes · lo que sigue</div><ul>'
+    + '<li>Tu Radiografía Empresarial: cuellos de botella, fugas y hoja de ruta priorizada.</li>'
+    + '<li>El siguiente paso es el <strong>Blueprint de Transformación</strong>: alcance, tiempos e inversión del primer proyecto.</li>'
+    + '<li>Escríbeme por WhatsApp y llega con tu resumen ya cargado — arrancamos donde quedó el diagnóstico.</li>'
+    + '</ul></div>';
+  aiLog().appendChild(cierre);
+  injectWaCta(cierre, payload, {
     text: buildWAMsgDiagnostico(nombre, radiografia),
-    label: radiografia ? 'Quiero mi asesoría →' : 'Continuar por WhatsApp',
+    label: 'Quiero mi asesoría →',
     event: 'wa_post_diagnostico'
   });
+  cierre.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 </script>
 </body>

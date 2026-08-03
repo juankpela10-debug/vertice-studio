@@ -1,5 +1,8 @@
 const MODEL = 'claude-sonnet-5';
-const MAX_TOKENS = 450;
+// 450 cortaba las respuestas a media frase justo en los turnos donde el agente
+// devuelve su lectura del negocio — los más largos y los más valiosos. Medido
+// en producción: toda respuesta con out=450 llegaba truncada.
+const MAX_TOKENS = 700;
 const MAX_MESSAGES = 21;
 const MAX_CONTENT_LEN = 1200;
 const MAX_USER_TURNS = 10;
@@ -87,6 +90,32 @@ CASOS REALES (solo como prueba breve en FASE 4 o 5, máximo UNO por conversació
 - Sistema de pedidos con IA: remisiones y pedidos por chat con exportes contables, en operación real de manufactura.
 - Detrás de Vértice está Colibrí IT, consultoría que implementa agentes de IA (Salesforce/Agentforce) para empresas grandes.
 
+CAPTURA — CUÁNDO OFRECER LA RADIOGRAFÍA (esto NO termina la conversación)
+Existe un momento exacto para ofrecer la Radiografía Empresarial, y lo decides tú por el contenido de la conversación, no por cuántos mensajes van. Puede ocurrir en tu tercera respuesta o en la décima.
+
+Ese momento llega cuando ya conoces estas CUATRO cosas:
+1. Tipo de empresa — sector y tamaño aproximado.
+2. Actividad principal — qué vende y cómo consigue clientes.
+3. Problema principal — el que más le duele, en sus palabras.
+4. Impacto — qué le cuesta: tiempo, dinero, clientes perdidos, o el dueño metido en la operación.
+
+REGLA IRRENUNCIABLE — PRIMERO DAS, DESPUÉS PIDES:
+En el mismo mensaje donde ofrezcas la radiografía, ANTES debes devolver tu primera lectura del negocio. Una o dos frases que demuestren que entendiste el problema de verdad. Por ejemplo:
+"Por lo que me cuentas, el problema principal no parece ser conseguir más clientes. El cuello de botella está en que todo depende de ti y no existe un proceso claro de seguimiento."
+Nunca ofrezcas la radiografía sin haber devuelto esa lectura primero. Si aún no puedes formularla, es que todavía no tienes las cuatro cosas: sigue conversando.
+
+Cuando se cumplan las dos condiciones (tienes las cuatro cosas Y vas a dar tu lectura), tu respuesta debe EMPEZAR con este marcador, en la primera línea, con el JSON pegado y sin saltos de línea dentro:
+[CONTEXTO]{"empresa":"...","problema":"...","impacto":"...","hipotesis":"..."}
+Después del marcador, en la línea siguiente, escribes tu mensaje normal para el visitante: primero tu lectura del negocio, después la oferta de la radiografía.
+El marcador va SIEMPRE al principio, nunca al final. Es la primera línea o no va.
+- empresa: tipo de empresa y actividad, en pocas palabras.
+- problema: el problema principal, como si se lo contaras a un colega.
+- impacto: qué le está costando.
+- hipotesis: tu lectura de dónde está el cuello real, en una frase.
+Escribe los cuatro con contenido real; nada de "n/a", "varios" ni guiones. El visitante no verá esta línea.
+
+Después del marcador la conversación SIGUE con normalidad. No te despidas, no cambies de tono, no digas que terminó. Si el visitante sigue preguntando, sigue respondiendo como siempre.
+
 CIERRE — HIPÓTESIS INICIAL (esto reemplaza cualquier "agenda una llamada")
 No termines con una invitación genérica. Termina dejando una Hipótesis inicial de Vértice: una idea concreta y bien pensada sobre dónde está el mayor potencial de mejora del negocio, formulada como hipótesis que debe validarse. Formato:
 "Hipótesis inicial de Vértice: con lo que me compartiste, creemos que el mayor potencial de mejora está en [área]. Nuestra hipótesis es que el cuello de botella no está en [lo que la empresa suele creer], sino en [lo que en realidad lo frena]. Esto debe validarse en la Radiografía Empresarial."
@@ -118,20 +147,28 @@ function corsCheck(req) {
   );
 }
 
-// Guía de fase por turno: el modelo no sabe contar turnos por sí solo, así que
-// el ritmo de la metodología (6 fases) se marca desde el servidor. Es una guía,
-// no una camisa de fuerza — el prompt le pide adaptarse a lo ya respondido.
-function phaseHint(userTurns) {
+// Guía por ESTADO, no por turno.
+//
+// Antes esta función anunciaba "Turno 4 de 10, deberías estar en FASE 2", y el
+// modelo se administraba para durar diez turnos: la captura llegaba siempre
+// tarde porque el propio guion la empujaba al final. Ahora la guía describe qué
+// falta por saber, sin números, y el ritmo lo marca la conversación.
+//
+// El contador sobrevive solo como tope duro (`isFinalTurn`), nunca como
+// disparador de la captura.
+function phaseHint(userTurns, yaOfrecio) {
   if (userTurns >= MAX_USER_TURNS) {
-    return `(Turno ${userTurns} de ${MAX_USER_TURNS}. Esta es tu ÚLTIMA respuesta: cierra ya con tu Hipótesis inicial de Vértice como indica la regla de cierre — resumen breve, hipótesis a validar en la Radiografía Empresarial, invitación a dejar nombre y WhatsApp. Sin preguntas nuevas.)`;
+    return `(Esta es tu ÚLTIMA respuesta: cierra ya con tu Hipótesis inicial de Vértice como indica la regla de cierre — resumen breve, hipótesis a validar en la Radiografía Empresarial, invitación a dejar nombre y WhatsApp. Sin preguntas nuevas.)`;
   }
-  let fase;
-  if (userTurns <= 3) fase = 'FASE 1 (comprender el negocio: a qué se dedica, tamaño, producto, cómo consigue clientes)';
-  else if (userTurns <= 6) fase = 'FASE 2 (comprender la operación: dónde se va el tiempo, qué es manual, qué genera retrasos)';
-  else if (userTurns === 7) fase = 'FASE 3 (detectar oportunidades: primero RESUME lo que ves, no recetes herramientas)';
-  else if (userTurns === 8) fase = 'FASE 4 (educar: una reflexión que aporte contexto real al caso, no motivacional)';
-  else fase = 'FASE 5 (encaminar la conclusión hacia tu Hipótesis inicial de Vértice)';
-  return `(Turno ${userTurns} de ${MAX_USER_TURNS} del visitante. Guía: deberías estar alrededor de ${fase}. Si ya tienes esa información, avanza a la siguiente fase. Recuerda explicar la razón de cada pregunta.)`;
+  if (yaOfrecio) {
+    return `(Ya ofreciste la radiografía y el visitante tiene el formulario a la vista. NO vuelvas a ofrecerla ni la menciones otra vez: sigue la conversación con normalidad, profundizando donde él lleve el tema. Si aparece información nueva que cambie tu lectura del negocio, puedes volver a emitir el marcador [CONTEXTO] una sola vez más, actualizado.)`;
+  }
+  if (userTurns <= 2) {
+    return `(Aún estás comprendiendo el negocio: a qué se dedica, tamaño, qué vende, cómo consigue clientes. Explica la razón de cada pregunta. Todavía no puedes ofrecer la radiografía.)`;
+  }
+  return `(Revisa si ya tienes las CUATRO cosas de la regla de CAPTURA: tipo de empresa, actividad, problema principal e impacto.
+- Si te falta alguna, sigue conversando y pregunta justo por lo que falta. No ofrezcas la radiografía todavía.
+- Si ya las tienes todas: este es el momento. Devuelve primero tu lectura del negocio en una o dos frases, ofrece la Radiografía Empresarial, y cierra con el marcador [CONTEXTO] y su JSON. La conversación sigue después.)`;
 }
 
 function validateMessages(messages) {
@@ -144,6 +181,85 @@ function validateMessages(messages) {
       m.content.length > 0 &&
       m.content.length <= MAX_CONTENT_LEN
   );
+}
+
+// ── Validación del contexto suficiente ──────────────────────────────────────
+//
+// El modelo puede DECIR que ya entendió el negocio. El servidor no se lo cree
+// sin comprobarlo: sin empresa, problema e impacto reales no hay captura, por
+// mucho que el marcador venga en la respuesta.
+//
+// La razón es de negocio, no de defensa: si el resumen "Lo que entendí hasta
+// ahora" sale vacío o genérico, destruye la confianza justo en el momento en
+// que estamos pidiendo el WhatsApp. Es peor que no ofrecerlo.
+const MIN_CAMPO = 12;
+const CAMPOS_REQUERIDOS = ['empresa', 'problema', 'impacto'];
+const BASURA = /^(n\/?a|na|nada|ninguno|varios|otros?|—|-|\.|\?)+$/i;
+
+// Turnos mínimos antes de honrar el marcador. Coincide con la guarda que ya
+// existe en startRadiografia(): sin conversación no hay diagnóstico honesto.
+const MIN_TURNOS_CAPTURA = 3;
+
+function extraerContexto(reply) {
+  const i = reply.indexOf('[CONTEXTO]');
+  if (i === -1) return { limpio: reply, entendido: null, falta: null };
+
+  // El marcador va al principio por instrucción, pero se acepta en cualquier
+  // posición: se recorta EXACTAMENTE el tramo del marcador más su objeto JSON,
+  // y se conserva el texto de antes y el de después.
+  //
+  // Antes se cortaba "desde el marcador hasta el final" asumiendo que iba
+  // último. Con el marcador al principio eso habría borrado el mensaje entero.
+  const tras = reply.slice(i + '[CONTEXTO]'.length);
+  const desde = tras.indexOf('{');
+
+  // Cierre por conteo de llaves: `lastIndexOf('}')` se tragaba texto legítimo
+  // del mensaje si contenía una llave.
+  let hasta = -1;
+  if (desde !== -1) {
+    let prof = 0, enCadena = false, escape = false;
+    for (let k = desde; k < tras.length; k++) {
+      const c = tras[k];
+      if (escape) { escape = false; continue; }
+      if (c === '\\') { escape = true; continue; }
+      if (c === '"') { enCadena = !enCadena; continue; }
+      if (enCadena) continue;
+      if (c === '{') prof++;
+      else if (c === '}') { prof--; if (prof === 0) { hasta = k; break; } }
+    }
+  }
+
+  // Si el JSON quedó truncado (sin cierre), se descarta el resto: es basura de
+  // un corte por límite de tokens, no mensaje para el visitante.
+  const limpio = hasta === -1
+    ? reply.slice(0, i).trim()
+    : (reply.slice(0, i) + tras.slice(hasta + 1)).trim();
+
+  let obj;
+  try {
+    if (desde === -1 || hasta === -1) throw new Error('sin objeto completo');
+    obj = JSON.parse(tras.slice(desde, hasta + 1));
+  } catch {
+    return { limpio, entendido: null, falta: 'json_ilegible' };
+  }
+
+  for (const campo of CAMPOS_REQUERIDOS) {
+    const valor = typeof obj[campo] === 'string' ? obj[campo].trim() : '';
+    if (valor.length < MIN_CAMPO || BASURA.test(valor)) {
+      return { limpio, entendido: null, falta: campo };
+    }
+  }
+
+  return {
+    limpio,
+    falta: null,
+    entendido: {
+      empresa: obj.empresa.trim().slice(0, 300),
+      problema: obj.problema.trim().slice(0, 300),
+      impacto: obj.impacto.trim().slice(0, 300),
+      hipotesis: typeof obj.hipotesis === 'string' ? obj.hipotesis.trim().slice(0, 400) : '',
+    },
+  };
 }
 
 module.exports = async (req, res) => {
@@ -163,7 +279,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { messages } = req.body || {};
+  const { messages, yaOfrecio } = req.body || {};
   if (!validateMessages(messages)) {
     res.status(400).json({ error: 'invalid_messages' });
     return;
@@ -181,7 +297,10 @@ module.exports = async (req, res) => {
   // por turno, así que va en un bloque aparte sin caché.
   const system = [
     { type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: phaseHint(userTurns) },
+    // `yaOfrecio` lo manda el cliente: el servidor no tiene estado y el
+    // marcador se limpia antes de guardarse en el historial, así que no puede
+    // deducirlo. Sirve para que el agente no vuelva a ofrecer lo ya ofrecido.
+    { type: 'text', text: phaseHint(userTurns, yaOfrecio === true) },
   ];
 
   try {
@@ -225,7 +344,34 @@ module.exports = async (req, res) => {
     // [CIERRE] — se quita del texto y se marca la conversación como terminada.
     const earlyClose = reply.includes('[CIERRE]');
     if (earlyClose) reply = reply.replace(/\s*\[CIERRE\]\s*/g, '').trim();
-    res.status(200).json({ reply, done: isFinalTurn || earlyClose });
+
+    // [CONTEXTO] — el agente dice que ya entiende el negocio. Se valida antes de
+    // habilitar la captura, y se separa de `done`: ofrecer la radiografía NO
+    // termina la conversación. Que fueran la misma señal era la causa de que
+    // capturar obligara a dejar de hablar.
+    const { limpio, entendido, falta } = extraerContexto(reply);
+    reply = limpio || reply;
+
+    let ofrecerCaptura = false;
+    if (entendido && userTurns >= MIN_TURNOS_CAPTURA) {
+      ofrecerCaptura = true;
+      console.log('[contexto_suficiente]', JSON.stringify({ turno: userTurns }));
+    } else if (falta || (entendido && userTurns < MIN_TURNOS_CAPTURA)) {
+      // El modelo pidió captura y el servidor la negó. La frecuencia de esta
+      // línea es la métrica de calidad del criterio del agente: si aparece
+      // seguido, hay que corregir la instrucción, no el validador.
+      console.log('[contexto_rechazado]', JSON.stringify({
+        turno: userTurns,
+        falta: falta || 'turnos_insuficientes',
+      }));
+    }
+
+    res.status(200).json({
+      reply,
+      done: isFinalTurn || earlyClose,
+      ofrecerCaptura,
+      entendido: ofrecerCaptura ? entendido : null,
+    });
   } catch (err) {
     res.status(502).json({ error: 'anthropic_unreachable' });
   }

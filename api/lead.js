@@ -118,14 +118,18 @@ module.exports = async (req, res) => {
       // No pudimos guardar en ningún destino — respondemos "degraded" para que
       // el navegador igual muestre el WhatsApp de respaldo, pero sin mentir.
       console.error('[lead_sheet_error]', sheetRes.status);
-      res.status(200).json({ ok: false, saved: false });
+      res.status(200).json({ ok: false, saved: false, consola: false });
       return;
     }
-    res.status(200).json({ ok: true, saved: true });
+    // `consola` va aparte de `saved` a propósito: antes, un lead guardado en
+    // Sheets pero perdido para la Consola se reportaba como éxito total. El
+    // tubo de entrada del negocio no puede fallar en silencio.
+    if (!consoleSaved) console.error('[lead_console_no_guardado]');
+    res.status(200).json({ ok: true, saved: true, consola: consoleSaved });
   } catch (err) {
     console.error('[lead_forward_error]', err && err.message);
     const consoleSaved = await consolePromise;
-    res.status(200).json({ ok: consoleSaved, saved: consoleSaved });
+    res.status(200).json({ ok: consoleSaved, saved: consoleSaved, consola: consoleSaved });
   }
 };
 
@@ -137,19 +141,56 @@ function parseHipotesis(resumen) {
   return value || null;
 }
 
+// El contexto validado por api/chat.js llega del cliente, así que se vuelve a
+// limpiar aquí: nunca se confía en lo que manda el navegador.
+function sanitizarEntendido(v) {
+  if (!v || typeof v !== 'object') return null;
+  const campo = (x) => (typeof x === 'string' ? x.trim().slice(0, 400) : '');
+  const empresa = campo(v.empresa);
+  const problema = campo(v.problema);
+  const impacto = campo(v.impacto);
+  if (!empresa || !problema || !impacto) return null;
+  return { empresa, problema, impacto, hipotesis: campo(v.hipotesis) };
+}
+
 // Inserta el diagnóstico en la tabla `diagnosticos` de la Consola (Supabase
 // REST, service role — bypassa RLS). Nunca lanza: el respaldo es Sheets.
 async function forwardToConsole(body, payload) {
   const url = process.env.CONSOLE_SUPABASE_URL;
   const key = process.env.CONSOLE_SUPABASE_SERVICE_KEY;
-  if (!url || !key) return false;
+  if (!url || !key) {
+    // Antes esto devolvía false en silencio, y era la causa más probable de que
+    // la Consola no reciba nada: el lead se guardaba en Sheets, el usuario veía
+    // éxito, y nadie se enteraba de que el buzón quedó vacío.
+    console.error('[lead_console_sin_config]', JSON.stringify({
+      url: Boolean(url),
+      key: Boolean(key),
+    }));
+    return false;
+  }
 
   // La radiografía viaja dentro de `descripcion` como
   // "RADIOGRAFIA — ... || Hipótesis: ... ||| CHAT: <transcripción>".
   const desc = payload.descripcion || '';
-  const resumen = desc.includes('RADIOGRAFIA')
-    ? desc.split(' ||| CHAT: ')[0]
+
+  // La Consola debe recibir trabajo preparado, no solo datos de formulario.
+  // `entendido` llega validado por api/chat.js (empresa, problema, impacto,
+  // hipótesis) y se compone en el formato que parseHipotesis() ya sabe leer.
+  //
+  // Se lee del cuerpo crudo, no del payload: el payload va también a Sheets, y
+  // el Apps Script espera campos planos. Este objeto es solo para la Consola.
+  const e = sanitizarEntendido(body && body.entendido);
+  const resumenContexto = e
+    ? [
+        'RADIOGRAFIA — Negocio: ' + (e.empresa || ''),
+        'Hipótesis: ' + (e.hipotesis || ''),
+        'Problema: ' + (e.problema || ''),
+        'Impacto: ' + (e.impacto || ''),
+      ].join(' || ')
     : null;
+
+  const resumen = resumenContexto
+    || (desc.includes('RADIOGRAFIA') ? desc.split(' ||| CHAT: ')[0] : null);
   // `fecha` del frontend llega en formato locale (es-CO), no ISO: solo se envía
   // si parsea como fecha válida; si no, Postgres pone now() por default.
   const fechaMs = Date.parse(payload.fecha);
@@ -177,7 +218,23 @@ async function forwardToConsole(body, payload) {
       }),
     });
     if (insertRes.status >= 400) {
-      console.error('[lead_console_error]', insertRes.status);
+      // El cuerpo dice QUÉ falla (clave inválida, tabla ausente, columna
+      // desconocida). Solo el código de estado no alcanzaba para diagnosticar.
+      //
+      // Se registra también el HOST de destino y la longitud de la clave: son
+      // las dos incógnitas que no se pueden leer desde fuera porque las
+      // variables están cifradas en Vercel. El host no es secreto (viaja en el
+      // bundle del cliente); de la clave solo se registra su longitud, nunca su
+      // contenido — una clave JWT ronda los 200+ caracteres.
+      const detalle = await insertRes.text().catch(() => '');
+      let host = '(ilegible)';
+      try { host = new URL(url).host; } catch {}
+      console.error('[lead_console_error]', JSON.stringify({
+        status: insertRes.status,
+        host: host,
+        largoClave: key.length,
+        detalle: detalle.slice(0, 300),
+      }));
       return false;
     }
     console.log('[lead_console_saved]');
