@@ -20,6 +20,20 @@
         "3100"
       ],
       "port": 3100
+    },
+    {
+      "name": "consola-validacion",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/JuanPelaez/vertice-console",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3101"
+      ],
+      "port": 3101
     }
   ]
 }
