@@ -5,3 +5,6 @@
 node_modules
 .playwright-mcp
 .claude/worktrees
+
+# Estado local del CLI de Supabase, no es del proyecto
+supabase/.temp/
