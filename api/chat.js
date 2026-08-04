@@ -274,7 +274,7 @@ module.exports = async (req, res) => {
   if (!rateLimitOk(req)) {
     res.status(429).json({
       error: 'rate_limited',
-      reply: 'Vamos con calma — dame unos segundos y seguimos. Si prefieres, escríbeme directo por WhatsApp: +57 301 698 1200.',
+      reply: 'Vamos con calma — dame unos segundos y seguimos. Si prefieres, escríbeme directo por WhatsApp: +57 321 893 9542.',
     });
     return;
   }
@@ -339,7 +339,7 @@ module.exports = async (req, res) => {
     const textBlock = Array.isArray(data.content)
       ? data.content.find((b) => b.type === 'text' && b.text)
       : null;
-    let reply = textBlock?.text?.trim() || 'Se me cruzaron los cables un segundo. Escríbeme directo por WhatsApp y seguimos ahí: +57 301 698 1200.';
+    let reply = textBlock?.text?.trim() || 'Se me cruzaron los cables un segundo. Escríbeme directo por WhatsApp y seguimos ahí: +57 321 893 9542.';
     // Cierre anticipado: si el visitante pidió acelerar, el modelo termina con
     // [CIERRE] — se quita del texto y se marca la conversación como terminada.
     const earlyClose = reply.includes('[CIERRE]');

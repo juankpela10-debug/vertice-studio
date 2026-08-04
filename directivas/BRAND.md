@@ -117,7 +117,7 @@ Regla: no exceder esta estructura ni mezclar hashtags genéricos de alcance (`#v
 
 **Error / fallo del agente**
 - ❌ Antes: "Ups, algo salió mal 😅 Inténtalo de nuevo más tarde."
-- ✅ Después: "Se me cruzaron los cables un segundo. Escríbeme directo por WhatsApp y seguimos ahí: +57 301 698 1200."
+- ✅ Después: "Se me cruzaron los cables un segundo. Escríbeme directo por WhatsApp y seguimos ahí: +57 321 893 9542."
 
 ---
 
@@ -203,7 +203,7 @@ El diferenciador de Vértice no es visual, es **conductual**: el sitio demuestra
 2. Habla exactamente con la voz de este brandbook (sección 3): tuteo, 2 líneas, una pregunta a la vez, cero emojis. Criterio, nunca urgencia ni presión de venta.
 3. Descubre el problema antes de hablar de soluciones (valor primero, captura después). Nunca empieza preguntando qué producto necesita el visitante.
 4. Cita máximo UN caso del portafolio por conversación, el más parecido al negocio del visitante, en pasado y como problema → solución → resultado.
-5. Cierra entregando la Radiografía Empresarial Vértice e invitando al Blueprint de Transformación; el respaldo humano es WhatsApp (+57 301 698 1200).
+5. Cierra entregando la Radiografía Empresarial Vértice e invitando al Blueprint de Transformación; el respaldo humano es WhatsApp (+57 321 893 9542 — el número de Vértice).
 
 Todo canal nuevo (Instagram, propuestas PDF, email) hereda estas mismas cinco reglas adaptadas al medio.
 
