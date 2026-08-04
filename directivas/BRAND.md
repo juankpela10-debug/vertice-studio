@@ -183,9 +183,85 @@ Escala (ratio 1.25 — mayor contraste jerárquico, ya implícita en el sitio):
 
 ### Iconografía e imagen
 
-- **Una sola familia: Phosphor** (ya en uso, peso regular/light). Nunca mezclar.
-- Estilo de imagen: **screenshots reales de proyectos** sobre marcos limpios — nunca mockups genéricos de stock, nunca 3D abstracto. La imagen de marca es el trabajo real.
-- Video: el logo animado (`logo.mp4`) solo en hero; siempre con overlay oscuro ≥55% para legibilidad.
+> Reescrito el 04-08-2026. La regla anterior decía "screenshots reales, nunca
+> otra cosa" y prohibía de hecho la fotografía. Era una regla defensiva: evitaba
+> el stock malo prohibiendo toda imagen. El resultado es que las piezas que de
+> verdad venden —donde el lector se ve a sí mismo— quedaban fuera de la marca.
+> Lo que sigue no abre la puerta: la ordena.
+
+#### La jerarquía de la imagen
+
+No todas las imágenes prueban lo mismo. Se elige por lo que la pieza necesita
+demostrar, no por lo que se vea bonito.
+
+| Nivel | Qué es | Qué consigue | Cuándo |
+|---|---|---|---|
+| 1 | **El trabajo real** — capturas de proyectos, el producto funcionando | Prueba. Es irrefutable | Casos, portafolio, cualquier pieza que afirme un resultado |
+| 2 | **La escena del problema** — fotografía del momento en que duele | Reconocimiento. El lector se ve ahí | Anuncios, captación, la parte alta del embudo |
+| 3 | **Tipografía sola** — el titular ES la imagen | Claridad y silencio | Método, criterio, todo lo que sea una afirmación |
+| ✗ | **Stock genérico** — apretones de manos, equipos sonrientes, engranajes | Nada. Resta | Nunca |
+
+La diferencia entre el nivel 2 y el stock no es el origen de la foto: es si la
+escena es **específica y verdadera**. Un hombre a las once de la noche con la
+mano en la frente frente a su propio sitio web es nivel 2. Ese mismo hombre
+sonriendo a cámara con los brazos cruzados es stock.
+
+#### La fotografía, cuando se usa
+
+La foto no es el fondo: es el **sustrato sobre el que vive el texto**. Se compone
+pensando en dónde va a ir la palabra.
+
+- **Luz baja y una sola fuente cálida.** Sombras profundas, negros que se van a
+  negro de verdad. Es lo que permite que el crema y el dorado se lean encima y
+  lo que separa una pieza cara de un banner.
+- **Aire reservado.** Un tercio de la composición —normalmente el izquierdo—
+  queda deliberadamente vacío o en sombra para el titular. Si la foto está llena,
+  no sirve por buena que sea.
+- **Dentro de la paleta.** Cafés, negros, neutros cálidos, madera. Si la imagen
+  trae azules o verdes fríos, se corrige antes de usarla. La foto obedece a la
+  marca, no al revés.
+- **El sujeto es el lector, no un modelo.** Postura real, ropa real, oficina
+  real. Mirando su problema, nunca a cámara. Nadie sonríe.
+- **El trabajo aparece dentro de la escena.** Un portátil con el sitio de Vértice
+  encendido convierte una foto en prueba: el nivel 2 pasa a llevar nivel 1
+  adentro. Es el recurso más fuerte de la marca y debería usarse siempre que la
+  escena lo permita.
+
+Prohibido en cualquier caso: personas señalando gráficos, pizarras con flechas,
+3D abstracto, degradados de colores, brillos, imágenes con texto generado por IA
+—las letras salen deformes y arruinan la pieza entera.
+
+#### Los iconos
+
+- **Una sola familia: Phosphor**, peso regular o light. Nunca mezclar.
+- Van en dorado y **como estructura, no como adorno**: marcan una lista de
+  síntomas, separan tres columnas de cierre, señalan una advertencia. Un icono
+  que solo decora se borra.
+- Nunca dentro de un círculo relleno, nunca con sombra, nunca a color.
+
+#### La anatomía de un anuncio
+
+La pieza larga —la que se pauta— tiene un orden y no se improvisa:
+
+1. **Marca arriba**, pequeña, sin competir.
+2. **Titular** en Playfair, con el dorado en la palabra que carga el peso —una,
+   no tres— y subrayado fino si hace falta rematar.
+3. **Bajada** de dos líneas que reencuadra: *"No es tu producto. Es tu presencia
+   digital."*
+4. **Antetítulo en dorado y mayúsculas** que abre el desarrollo.
+5. **La lista que duele**: tres a cinco síntomas, cada uno con su marca dorada.
+   Frases cortas, en las palabras del cliente.
+6. **La caja de consecuencia**, con borde fino: lo que pasa si no se hace nada.
+7. **El cierre**, con antetítulo dorado propio y qué hace Vértice.
+8. **Tres columnas** de remate, separadas por líneas finas, con icono y dos
+   palabras. Y debajo, la línea de categoría.
+
+Regla de contención: en toda esa pieza el dorado sigue por debajo del 10%. Si se
+usa en el titular, en las marcas, en los iconos y en el borde de la caja, no se
+usa en nada más.
+
+- **Video:** el logo animado (`logo.mp4`) solo en hero; siempre con overlay
+  oscuro ≥55% para legibilidad.
 
 ### Usos del logo
 
@@ -250,7 +326,9 @@ Todo canal nuevo (Instagram, propuestas PDF, email) hereda estas mismas cinco re
 - [ ] ¿Tuteo colombiano, sin voseo, sin emojis?
 - [ ] ¿Dorado ≤10% de la vista y nunca en párrafos?
 - [ ] ¿Máximo 2 familias tipográficas (Playfair + DM Sans)?
-- [ ] ¿Iconos solo Phosphor?
+- [ ] ¿Iconos solo Phosphor, en dorado y como estructura — no como adorno?
+- [ ] ¿La imagen está en el nivel que la pieza necesita (trabajo real / escena del problema / solo tipografía), y no es stock genérico?
+- [ ] Si lleva foto: ¿luz baja de una sola fuente, un tercio de aire para el titular, dentro de la paleta, y el sujeto mirando su problema y no a cámara?
 - [ ] ¿CTA con verbo de acción y beneficio ("Iniciar diagnóstico"), no genérico ("Enviar")?
 - [ ] ¿El texto pasaría el filtro "socio senior, no vendedor con afán"?
 - [ ] ¿Habla de inversión por niveles (nunca "precio", "desde" ni "paquete") según la sección 2?
