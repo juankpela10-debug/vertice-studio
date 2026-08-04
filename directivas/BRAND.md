@@ -231,6 +231,39 @@ Prohibido en cualquier caso: personas señalando gráficos, pizarras con flechas
 3D abstracto, degradados de colores, brillos, imágenes con texto generado por IA
 —las letras salen deformes y arruinan la pieza entera.
 
+#### La imagen generada con IA
+
+> Agregado el 04-08-2026. La jerarquía de arriba se leía como si el nivel 2
+> exigiera una sesión de fotos, y eso dejaba la marca dependiendo de un
+> presupuesto que hoy no existe. No es cierto: lo que el nivel 2 exige es que
+> la escena sea específica y verdadera, y eso una imagen generada lo puede
+> cumplir.
+
+**Se permite en el nivel 2 y en ningún otro.** La escena del problema puede
+generarse; el trabajo real, no. Generar una captura de un panel que no existe,
+un dato que nadie midió o el resultado de un cliente es fabricar prueba, y
+fabricar prueba es lo único que esta marca no puede permitirse: todo su
+posicionamiento consiste en llegar con la prueba al lado de la promesa.
+
+La regla en una línea: **la IA puede ilustrar lo que se afirma, nunca demostrarlo.**
+
+Las condiciones son las mismas que para cualquier fotografía —luz baja de una
+sola fuente cálida, un tercio en sombra reservado al titular, dentro de la
+paleta, nadie mirando a cámara, nadie sonriendo—. Además:
+
+- **Cero texto dentro de la imagen generada.** Sigue en pie por la razón de
+  siempre: las letras salen deformes. El titular lo pone el editor encima,
+  siempre, en Playfair.
+- **Manos y pantallas, con lupa.** Son los dos sitios donde la generación falla
+  y donde el ojo se va primero. Si la mano tiene seis dedos o la pantalla
+  muestra una interfaz imposible, la pieza se descarta entera: no se retoca.
+- **Nada de estética de IA.** Piel de plástico, brillos irreales, simetría
+  perfecta, esa nitidez de renderizado. Si se nota que es generada, es stock
+  con otro nombre y vuelve al nivel ✗.
+- **Cuando se puede, la real gana.** Entre una foto verdadera regular y una
+  generada impecable, va la verdadera. Lo que esta marca vende es diagnóstico,
+  no producción.
+
 #### Los iconos
 
 - **Una sola familia: Phosphor**, peso regular o light. Nunca mezclar.
@@ -329,6 +362,7 @@ Todo canal nuevo (Instagram, propuestas PDF, email) hereda estas mismas cinco re
 - [ ] ¿Iconos solo Phosphor, en dorado y como estructura — no como adorno?
 - [ ] ¿La imagen está en el nivel que la pieza necesita (trabajo real / escena del problema / solo tipografía), y no es stock genérico?
 - [ ] Si lleva foto: ¿luz baja de una sola fuente, un tercio de aire para el titular, dentro de la paleta, y el sujeto mirando su problema y no a cámara?
+- [ ] Si la imagen es generada con IA: ¿está ilustrando lo que se afirma y no demostrándolo? ¿Sin texto dentro, sin manos raras, sin pantallas imposibles?
 - [ ] ¿CTA con verbo de acción y beneficio ("Iniciar diagnóstico"), no genérico ("Enviar")?
 - [ ] ¿El texto pasaría el filtro "socio senior, no vendedor con afán"?
 - [ ] ¿Habla de inversión por niveles (nunca "precio", "desde" ni "paquete") según la sección 2?
