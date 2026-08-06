@@ -1878,11 +1878,30 @@ async function registrarLead(nombre, telefono) {
   }
 }
 
+/* REINTENTO DE LA PUERTA — el fallo que no se veía.
+   Cruzar la puerta no bloquea la conversación: si /api/lead falla (un 429 por
+   el límite de cinco por minuto, o la red del visitante), el visitante entra
+   igual y el contacto NO queda guardado. Nadie se entera: ni él, que está
+   conversando tan tranquilo, ni nosotros, porque no hay fila que contar.
+   Se reintenta al primer mensaje, que es cuando ya pasó tiempo suficiente para
+   que un límite por minuto se haya soltado. */
+let puertaReintentada = false;
+function reintentarPuertaSiHaceFalta() {
+  if (puertaReintentada || aiState.leadId || !aiState.nombre) return;
+  puertaReintentada = true;
+  track('puerta_reintentada', {});
+  registrarLead(aiState.nombre, aiState.telefono);
+}
+
 /* Completa LA MISMA fila con el diagnóstico. Nunca crea una segunda.
    Se llama una sola vez: el primer contexto validado que llegue. */
-async function completarLead() {
-  if (aiState.completado || !aiState.leadId || !aiState.leadFirma) return;
-  aiState.completado = true;
+async function completarLead(radiografia) {
+  /* La radiografía llega más tarde que el contexto (la genera otro modelo y
+     tarda). Cuando llega, se vuelve a completar la fila aunque ya se hubiera
+     completado antes: es el único momento en que existe el documento. */
+  if (!aiState.leadId || !aiState.leadFirma) return;
+  if (aiState.completado && !radiografia) return;
+  if (!radiografia) aiState.completado = true;
   try {
     const r = await fetch('/api/lead', {
       method: 'POST',
@@ -1892,16 +1911,21 @@ async function completarLead() {
         firma: aiState.leadFirma,
         entendido: aiState.entendido || null,
         descripcion: aiTranscript(1500),
+        radiografia: radiografia || null,
       }),
     });
     const d = await r.json().catch(() => ({}));
-    track('lead_completado', { ok: !!(d && d.completado), conContexto: !!aiState.entendido });
+    track('lead_completado', {
+      ok: !!(d && d.completado),
+      conContexto: !!aiState.entendido,
+      conRadiografia: !!radiografia,
+    });
     /* Si falló, se permite reintentar más adelante: la fila incompleta es
        justo el estado que no queremos dejar quieto. */
-    if (!(d && d.completado)) aiState.completado = false;
+    if (!(d && d.completado) && !radiografia) aiState.completado = false;
   } catch (err) {
-    aiState.completado = false;
-    track('lead_completado', { ok: false, conContexto: !!aiState.entendido });
+    if (!radiografia) aiState.completado = false;
+    track('lead_completado', { ok: false, conContexto: !!aiState.entendido, conRadiografia: !!radiografia });
   }
 }
 
@@ -2036,6 +2060,10 @@ async function sendAiMessage(e) {
   if (aiState.turns === 1) {
     track('agente_iniciado', {});
     track('conversacion_iniciada', {});
+    /* Si el registro de la puerta no llegó a guardarse, este es el momento de
+       volver a intentarlo: ya pasó tiempo suficiente para que un límite por
+       minuto se haya soltado, y el visitante sigue aquí. */
+    reintentarPuertaSiHaceFalta();
   }
 
   aiState.sending = true;
@@ -2385,6 +2413,14 @@ async function entregarRadiografia(nombre, payload) {
   if (!radiografia) return;
 
   track('radiografia_entregada', {});
+
+  /* La Consola se queda con el documento, no solo con el resumen de cuatro
+     líneas. Hasta hoy la radiografía se pintaba en pantalla y moría ahí: el
+     trabajo más valioso que produce el agente se perdía en cada visita.
+     Va antes de renderizar y sin await — que el envío tarde no puede retrasar
+     lo que el visitante está esperando ver. */
+  completarLead(radiografia);
+
   renderRadiografia(radiografia);
 
   const cierre = document.createElement('div');

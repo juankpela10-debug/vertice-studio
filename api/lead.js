@@ -219,7 +219,8 @@ async function completarLead(b, res) {
 
   const e = sanitizarEntendido(b.entendido);
   const descripcion = clean(b.descripcion);
-  if (!e && !descripcion) {
+  const radiografia = sanitizarRadiografia(b.radiografia);
+  if (!e && !descripcion && !radiografia) {
     res.status(400).json({ ok: false, error: 'nada_que_completar' });
     return;
   }
@@ -251,6 +252,7 @@ async function completarLead(b, res) {
     cambios.hipotesis = e.hipotesis || parseHipotesis(resumen);
   }
   if (descripcion) cambios.descripcion = descripcion;
+  if (radiografia) cambios.radiografia = radiografia;
 
   try {
     const patchRes = await fetch(
@@ -281,6 +283,40 @@ async function completarLead(b, res) {
     console.error('[lead_completar_error]', err && err.message);
     res.status(200).json({ ok: false, completado: false });
   }
+}
+
+// LA RADIOGRAFÍA ENTERA — el documento, no el resumen de cuatro líneas.
+//
+// Hasta el 06-08-2026 esto no existía: `/api/radiografia` generaba el
+// diagnóstico, el navegador lo pintaba en pantalla y ahí moría. La Consola solo
+// veía `radiografia_resumen`, que son los cuatro campos de contexto. El trabajo
+// más valioso que produce el agente se perdía en cada visita.
+//
+// Llega del navegador, así que se poda entero: solo las claves conocidas, solo
+// texto o listas de texto, y con topes. Lo que no encaje se descarta en vez de
+// guardarse a medias.
+const RADIO_MAX_TEXTO = 4000;
+const RADIO_MAX_ITEMS = 20;
+
+function sanitizarRadiografia(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+
+  const texto = (x) =>
+    typeof x === 'string' && x.trim() ? x.trim().slice(0, RADIO_MAX_TEXTO) : null;
+  const lista = (x) =>
+    Array.isArray(x)
+      ? x.map(texto).filter(Boolean).slice(0, RADIO_MAX_ITEMS)
+      : null;
+
+  const limpio = {};
+  for (const [clave, valor] of Object.entries(v)) {
+    if (typeof clave !== 'string' || clave.length > 60) continue;
+    const t = texto(valor);
+    if (t) { limpio[clave] = t; continue; }
+    const l = lista(valor);
+    if (l && l.length) limpio[clave] = l;
+  }
+  return Object.keys(limpio).length ? limpio : null;
 }
 
 // Extrae la hipótesis del resumen de radiografía ("... || Hipótesis: xxx || ...").

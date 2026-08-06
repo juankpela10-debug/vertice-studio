@@ -77,6 +77,26 @@ function comprobar(nombre, condicion, detalle) {
   comprobar('escribe hipotesis', cambios.hipotesis.includes('proceso de cotizacion'));
   comprobar('no toca nombre ni telefono', !('nombre' in cambios) && !('telefono' in cambios));
 
+  console.log('\n2b. LA RADIOGRAFIA ENTERA — lo que antes se perdia');
+  llamadas.length = 0;
+  const conRadio = await pedir({
+    id, firma,
+    radiografia: {
+      titular: 'El cuello de botella esta en la cotizacion, no en la demanda',
+      fugas: ['Cotizaciones a mano', 'Sin seguimiento', 'Todo depende del dueno'],
+      hoja_de_ruta: ['Proceso de cotizacion', 'Recordatorios automaticos'],
+      basura: { no: 'esto se descarta' },
+      vacio: '   ',
+    },
+  });
+  comprobar('acepta solo la radiografia', conRadio.cuerpo.completado === true, JSON.stringify(conRadio.cuerpo));
+  const p2 = JSON.parse(llamadas.find((l) => l.metodo === 'PATCH').cuerpo);
+  comprobar('guarda el titular', p2.radiografia.titular.startsWith('El cuello'));
+  comprobar('guarda las listas', Array.isArray(p2.radiografia.fugas) && p2.radiografia.fugas.length === 3);
+  comprobar('descarta lo que no es texto ni lista', !('basura' in p2.radiografia));
+  comprobar('descarta los campos vacios', !('vacio' in p2.radiografia));
+  comprobar('no pisa el contexto ya guardado', !('empresa_texto' in p2) && !('nombre' in p2));
+
   console.log('\n3. LA FIRMA DEFIENDE');
   llamadas.length = 0;
   const mala = await pedir({ id, firma: 'f'.repeat(64), entendido: null, descripcion: 'intento' });
