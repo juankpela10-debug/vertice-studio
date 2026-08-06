@@ -4,12 +4,14 @@
 process.env.CONSOLE_SUPABASE_URL = 'https://ejemplo.supabase.co';
 process.env.CONSOLE_SUPABASE_SERVICE_KEY = 'clave-de-prueba';
 process.env.VIGILANCIA_DIAS = '3';
-process.env.VIGILANCIA_MAX_INCOMPLETAS = '3';
+process.env.VIGILANCIA_MUESTRA = '6';
 delete process.env.CRON_SECRET;
 
 const hace = (dias) => new Date(Date.now() - dias * 86400000).toISOString();
 
-let escenario = { ultimoHaceDias: 0, incompletas: 0, total: 10, tablaCae: false };
+// `maduros` son los leads con más de una hora de vida; `completados`, los que
+// de esos recibieron diagnóstico.
+let escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false };
 
 globalThis.fetch = async (url) => {
   const u = String(url);
@@ -22,10 +24,12 @@ globalThis.fetch = async (url) => {
       headers: { get: () => null },
     };
   }
-  if (u.includes('empresa_texto=is.null')) {
-    return { status: 206, json: async () => [], text: async () => '', headers: { get: () => '0-0/' + escenario.incompletas } };
-  }
-  return { status: 206, json: async () => [], text: async () => '', headers: { get: () => '0-0/' + escenario.total } };
+  const cuenta = (n) => ({ status: 206, json: async () => [], text: async () => '', headers: { get: () => '0-0/' + n } });
+  // El orden importa: la consulta de completados lleva ADEMÁS el filtro de
+  // empresa_texto, así que se comprueba primero.
+  if (u.includes('empresa_texto=not.is.null')) return cuenta(escenario.completados);
+  if (u.includes('origen=eq.agente-ia')) return cuenta(escenario.maduros);
+  return cuenta(escenario.total);
 };
 
 const handler = require('../api/vigilancia.js');
@@ -48,7 +52,7 @@ const comprobar = (n, c, d) => {
 
 (async () => {
   console.log('\n1. TODO NORMAL — la alarma se calla');
-  escenario = { ultimoHaceDias: 0, incompletas: 0, total: 10, tablaCae: false };
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false };
   let r = await correr();
   comprobar('responde 200', r.codigo === 200, JSON.stringify(r.cuerpo));
   comprobar('estado verde', r.cuerpo.estado === 'verde');
@@ -68,25 +72,39 @@ const comprobar = (n, c, d) => {
   r = await correr();
   comprobar('sigue en verde', r.codigo === 200 && r.cuerpo.estado === 'verde', JSON.stringify(r.cuerpo));
 
-  console.log('\n4. LEADS QUE ENTRAN PERO NO SE COMPLETAN');
-  escenario = { ultimoHaceDias: 0, incompletas: 7, total: 20, tablaCae: false };
+  console.log('\n4. NADIE COMPLETA — el completado se rompió');
+  escenario = { ultimoHaceDias: 0, maduros: 9, completados: 0, total: 20, tablaCae: false };
   r = await correr();
   comprobar('responde 500', r.codigo === 500, JSON.stringify(r.cuerpo));
-  comprobar('señala el completado', /sin recibir su diagnóstico/.test(r.cuerpo.alarmas.join(' ')));
+  comprobar('señala el completado', /recibió su diagnóstico/.test(r.cuerpo.alarmas.join(' ')));
+
+  console.log('\n4b. LO NORMAL CON LA PUERTA — muchos entran, pocos conversan');
+  /* Este es el caso que la primera versión de la alarma daba por roto. Con la
+     puerta, entrar y no conversar es el comportamiento esperado: mientras
+     ALGUNO complete, el tubo está vivo. */
+  escenario = { ultimoHaceDias: 0, maduros: 20, completados: 1, total: 20, tablaCae: false };
+  r = await correr();
+  comprobar('NO suena con 19 de 20 sin diagnóstico', r.codigo === 200, JSON.stringify(r.cuerpo));
+  comprobar('pero informa el número', r.cuerpo.incompletas === 19, String(r.cuerpo.incompletas));
+
+  console.log('\n4c. MUESTRA PEQUEÑA — un cero que no significa nada');
+  escenario = { ultimoHaceDias: 0, maduros: 3, completados: 0, total: 3, tablaCae: false };
+  r = await correr();
+  comprobar('con 3 leads no acusa', r.codigo === 200, JSON.stringify(r.cuerpo));
 
   console.log('\n5. LA TABLA NO CONTESTA');
-  escenario = { ultimoHaceDias: 0, incompletas: 0, total: 0, tablaCae: true };
+  escenario = { ultimoHaceDias: 0, maduros: 0, completados: 0, total: 0, tablaCae: true };
   r = await correr();
   comprobar('responde 500', r.codigo === 500, JSON.stringify(r.cuerpo));
 
   console.log('\n6. TABLA VACÍA — no hay ni un lead');
-  escenario = { ultimoHaceDias: null, incompletas: 0, total: 0, tablaCae: false };
+  escenario = { ultimoHaceDias: null, maduros: 0, completados: 0, total: 0, tablaCae: false };
   r = await correr();
   comprobar('responde 500', r.codigo === 500, JSON.stringify(r.cuerpo));
 
   console.log('\n7. EL SECRETO PROTEGE');
   process.env.CRON_SECRET = 'abc123';
-  escenario = { ultimoHaceDias: 0, incompletas: 0, total: 10, tablaCae: false };
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false };
   r = await correr({});
   comprobar('sin cabecera responde 401', r.codigo === 401, JSON.stringify(r.cuerpo));
   r = await correr({ authorization: 'Bearer abc123' });

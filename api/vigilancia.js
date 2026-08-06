@@ -12,17 +12,30 @@
 //
 // Comprueba tres cosas, y la segunda es la que habría cazado el fallo de agosto:
 //   1. SILENCIO      — días sin ningún lead.
-//   2. INCOMPLETAS   — leads que entraron por la puerta y nunca recibieron su
-//                      diagnóstico. Si esto sube, el segundo momento de
-//                      api/lead.js está fallando aunque el contacto sí llegue.
+//   2. NADIE COMPLETA — de los últimos leads, NINGUNO recibió diagnóstico.
 //   3. ALCANCE       — que la tabla conteste. Si las credenciales caducan o el
 //                      proyecto de Supabase cambia, eso también es una alarma.
+//
+// La segunda se midió mal en su primera versión (05-08-2026): contaba filas sin
+// diagnóstico y saltaba pasadas tres. Eso servía con el embudo viejo, donde el
+// contacto se pedía al final y una fila incompleta solo podía ser un fallo. Con
+// la puerta, una fila con solo contacto es el resultado NORMAL de quien entra y
+// no conversa — exactamente lo que se quería capturar. El umbral absoluto habría
+// sonado con el cuarto visitante que se fuera sin escribir, y una alarma que se
+// equivoca enseña a ignorar las que no.
+//
+// Lo que sí distingue lo normal de lo roto es el CERO: que entren varios leads
+// y ninguno llegue a completarse. Que la mitad no converse es un martes; que
+// nadie de los últimos diez lo haga, con volumen suficiente para descartar la
+// casualidad, es que el segundo momento de api/lead.js dejó de funcionar.
 
 const DIAS_SILENCIO = Number(process.env.VIGILANCIA_DIAS || 3);
 // Una hora de margen: un lead recién entrado todavía está conversando y es
 // normal que aún no tenga diagnóstico.
 const MARGEN_INCOMPLETA_MS = 60 * 60 * 1000;
-const MAX_INCOMPLETAS = Number(process.env.VIGILANCIA_MAX_INCOMPLETAS || 3);
+// Cuántos leads hacen falta para que un cero signifique algo. Con menos que
+// esto, que nadie haya conversado es perfectamente posible por azar.
+const MUESTRA_MINIMA = Number(process.env.VIGILANCIA_MUESTRA || 6);
 
 // El cron de Vercel manda `Authorization: Bearer <CRON_SECRET>`. Si el secreto
 // está definido, se exige; si no, el endpoint queda abierto pero solo expone
@@ -81,18 +94,30 @@ module.exports = async (req, res) => {
       alarmas.push(diasSilencio + ' días sin un solo lead (umbral: ' + DIAS_SILENCIO + ')');
     }
 
-    // 2 — leads con contacto pero sin diagnóstico, ya pasados de tiempo.
+    // 2 — de los leads ya pasados de tiempo, ¿alguno llegó a completarse?
+    //
+    // Se miran los dos números sobre la MISMA población (leads del agente con
+    // más de una hora de vida) para que la comparación signifique algo.
     const corte = new Date(ahora - MARGEN_INCOMPLETA_MS).toISOString();
-    const rInc = await consultar(
-      url,
-      key,
-      'select=id&empresa_texto=is.null&origen=eq.agente-ia&fecha=lt.' + encodeURIComponent(corte),
-      { Prefer: 'count=exact', Range: '0-0' }
-    );
-    incompletas = leerConteo(rInc.headers.get('content-range'));
-    if (incompletas !== null && incompletas > MAX_INCOMPLETAS) {
+    const base = 'origen=eq.agente-ia&fecha=lt.' + encodeURIComponent(corte);
+
+    const rMaduros = await consultar(url, key, 'select=id&' + base, {
+      Prefer: 'count=exact',
+      Range: '0-0',
+    });
+    const maduros = leerConteo(rMaduros.headers.get('content-range'));
+
+    const rComp = await consultar(url, key, 'select=id&empresa_texto=not.is.null&' + base, {
+      Prefer: 'count=exact',
+      Range: '0-0',
+    });
+    const completados = leerConteo(rComp.headers.get('content-range'));
+    incompletas =
+      maduros !== null && completados !== null ? maduros - completados : null;
+
+    if (maduros !== null && completados === 0 && maduros >= MUESTRA_MINIMA) {
       alarmas.push(
-        incompletas + ' leads entraron sin recibir su diagnóstico: el completado de api/lead.js puede estar fallando'
+        `ninguno de los últimos ${maduros} leads recibió su diagnóstico: el completado de api/lead.js puede estar fallando`
       );
     }
 
@@ -103,6 +128,10 @@ module.exports = async (req, res) => {
       estado: alarmas.length ? 'rojo' : 'verde',
       ultimoLead: ultimo,
       diasSilencio: diasSilencio,
+      // `incompletas` se informa pero NO dispara nada por sí sola: con la
+      // puerta es normal. Lo que dispara es que `completados` sea cero con
+      // muestra suficiente.
+      completados: completados,
       incompletas: incompletas,
       total: total,
       alarmas: alarmas,
