@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/vigilancia",
+      "schedule": "0 14 * * *"
+    }
+  ]
+}
