@@ -616,6 +616,17 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .ai-agent-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0;animation:blink 2.5s infinite}
 .ai-agent-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600}
 .ai-agent-body{max-height:280px;min-height:110px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+/* EL CIERRE DE LA PUERTA — esta regla NO es cosmética, sostiene el embudo.
+   El atributo `hidden` del HTML oculta a través de una regla del navegador
+   (`[hidden]{display:none}`), y CUALQUIER regla de esta hoja que ponga
+   `display` a ese elemento la gana. `.ai-agent-body` y `.ai-agent-input`
+   ponen `display:flex`, así que el chat quedaba a la vista con `hidden`
+   puesto: se podía saltar la puerta, conversar y recibir la radiografía sin
+   dejar un solo dato. Medido en producción el 06-08-2026 — display calculado
+   `flex` con `hidden=true`, 110px de alto, input activo.
+   El selector por id gana en especificidad a las clases de arriba. */
+#ai-puerta[hidden], #ai-log[hidden], #ai-form[hidden] { display: none !important; }
+
 /* LA PUERTA — lo primero que ve el visitante. Tiene que leerse como el umbral
    de una consultoría, no como un formulario de captura: por eso dice para qué
    sirve el dato antes de pedirlo. */
@@ -1895,13 +1906,9 @@ function reintentarPuertaSiHaceFalta() {
 
 /* Completa LA MISMA fila con el diagnóstico. Nunca crea una segunda.
    Se llama una sola vez: el primer contexto validado que llegue. */
-async function completarLead(radiografia) {
-  /* La radiografía llega más tarde que el contexto (la genera otro modelo y
-     tarda). Cuando llega, se vuelve a completar la fila aunque ya se hubiera
-     completado antes: es el único momento en que existe el documento. */
-  if (!aiState.leadId || !aiState.leadFirma) return;
-  if (aiState.completado && !radiografia) return;
-  if (!radiografia) aiState.completado = true;
+async function completarLead() {
+  if (aiState.completado || !aiState.leadId || !aiState.leadFirma) return;
+  aiState.completado = true;
   try {
     const r = await fetch('/api/lead', {
       method: 'POST',
@@ -1911,21 +1918,16 @@ async function completarLead(radiografia) {
         firma: aiState.leadFirma,
         entendido: aiState.entendido || null,
         descripcion: aiTranscript(1500),
-        radiografia: radiografia || null,
       }),
     });
     const d = await r.json().catch(() => ({}));
-    track('lead_completado', {
-      ok: !!(d && d.completado),
-      conContexto: !!aiState.entendido,
-      conRadiografia: !!radiografia,
-    });
+    track('lead_completado', { ok: !!(d && d.completado), conContexto: !!aiState.entendido });
     /* Si falló, se permite reintentar más adelante: la fila incompleta es
        justo el estado que no queremos dejar quieto. */
-    if (!(d && d.completado) && !radiografia) aiState.completado = false;
+    if (!(d && d.completado)) aiState.completado = false;
   } catch (err) {
-    if (!radiografia) aiState.completado = false;
-    track('lead_completado', { ok: false, conContexto: !!aiState.entendido, conRadiografia: !!radiografia });
+    aiState.completado = false;
+    track('lead_completado', { ok: false, conContexto: !!aiState.entendido });
   }
 }
 
@@ -2048,6 +2050,25 @@ function hideAiTyping() {
 async function sendAiMessage(e) {
   e.preventDefault();
   if (aiState.done || aiState.sending) return false;
+
+  /* SIN PUERTA NO HAY CONVERSACIÓN — defensa en profundidad.
+     El CSS de arriba ya impide llegar aquí sin cruzar, pero esa garantía
+     depende de una regla de estilos, y una regla de estilos se puede romper
+     con un cambio de diseño sin que nadie lo note. Esto no: si no hay nombre,
+     el agente no habla. El negocio es el lead; una conversación que no puede
+     producirlo no es un servicio gratis, es una fuga. */
+  if (!aiState.nombre) {
+    const puerta = document.getElementById('ai-puerta');
+    if (puerta) {
+      puerta.hidden = false;
+      puerta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const n = document.getElementById('ai-p-nombre');
+      if (n) n.focus();
+    }
+    track('conversacion_sin_puerta', {});
+    return false;
+  }
+
   const input = document.getElementById('ai-input');
   const text = input.value.trim();
   if (!text) return false;
@@ -2379,7 +2400,11 @@ function verRadiografia() {
     conContexto: !!aiState.entendido
   });
 
-  const nombre = aiState.nombre || 'Hola';
+  /* Sin nombre no se llega aquí: la puerta lo exige y sendAiMessage lo vuelve a
+     exigir. El valor por defecto que había ('Hola') producía mensajes como
+     "Listo, Hola" en pantalla, que fue justo la señal de que alguien había
+     conversado sin cruzar. */
+  const nombre = aiState.nombre;
   const wrap = document.getElementById('ai-captura');
   if (wrap) {
     wrap.classList.add('ai-capture-ok');
@@ -2414,13 +2439,12 @@ async function entregarRadiografia(nombre, payload) {
 
   track('radiografia_entregada', {});
 
-  /* La Consola se queda con el documento, no solo con el resumen de cuatro
-     líneas. Hasta hoy la radiografía se pintaba en pantalla y moría ahí: el
-     trabajo más valioso que produce el agente se perdía en cada visita.
-     Va antes de renderizar y sin await — que el envío tarde no puede retrasar
-     lo que el visitante está esperando ver. */
-  completarLead(radiografia);
-
+  /* La radiografía NO se manda a la Consola, y es a propósito: la Consola
+     construye su propio expediente —qué le pasa, cuánto le cuesta, qué haría
+     Vértice, qué cobrar— a partir del contacto, el contexto y la transcripción,
+     que es lo que ya viaja. Mandarle además este documento sería guardar dos
+     veces lo mismo, peor redactado, y obligaría a una migración que no compra
+     nada. Lo que tiene que llegar sin falta es el LEAD. */
   renderRadiografia(radiografia);
 
   const cierre = document.createElement('div');
