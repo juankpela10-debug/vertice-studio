@@ -651,13 +651,24 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .ai-capture button{background:var(--champagne);color:#111;border:none;padding:0 20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .ai-capture button:hover{background:#fff}
 .ai-capture-note{font-size:10px;color:rgba(255,255,255,.3);margin-top:2px}
-/* La captura vive DENTRO del hilo, como un mensaje del agente: borde suave y
-   margen propio para que se lea como parte de la conversación y no como un
-   formulario pegado al final. El chat sigue activo debajo. */
-#ai-captura{border-top:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);margin:14px 0 4px;padding:16px 18px}
-#ai-captura.ai-capture-min{padding:10px 12px;border-style:dashed}
-#ai-captura.ai-capture-ok{border-color:rgba(200,169,110,.35)}
-.ai-entendido{display:flex;flex-direction:column;gap:8px;margin:4px 0 2px}
+/* La captura se ancla ENTRE el hilo y el input, fuera del área con scroll.
+   Antes vivía dentro del hilo, y ahí era imposible de usar: el log mide 280px
+   (200px en móvil), así que la tarjeta nacía por debajo del borde visible y al
+   primer mensaje nuevo quedaba cientos de píxeles más arriba. El visitante leía
+   "déjame tu nombre y WhatsApp" y no tenía dónde escribirlos. Anclada, una vez
+   ofrecida ya no se puede perder — y la conversación sigue viva encima y debajo. */
+/* Sin tope de altura en la tarjeta: si se recorta, lo que se pierde es el botón
+   de enviar. Lo que cede es el resumen (ver .ai-entendido), nunca la acción. */
+#ai-captura{border-top:1px solid rgba(216,192,138,.32);border-bottom:1px solid rgba(255,255,255,.08);background:rgba(216,192,138,.05);padding:16px 18px}
+#ai-captura.ai-capture-min{padding:10px 12px;background:rgba(255,255,255,.03)}
+#ai-captura.ai-capture-ok{background:rgba(255,255,255,.03)}
+/* Acciones secundarias como enlace, no como botón: no compiten con "Enviármela". */
+.ai-capture-alt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.ai-link-suave{background:none!important;border:none!important;padding:0!important;color:rgba(255,255,255,.4)!important;font-size:11px!important;font-weight:500!important;letter-spacing:.3px!important;text-transform:none!important;text-decoration:underline;cursor:pointer}
+.ai-link-suave:hover{color:rgba(255,255,255,.75)!important;background:none!important}
+/* El resumen es lo único elástico de la tarjeta: con textos largos cede aquí,
+   con su propio scroll, para que los campos y el botón siempre queden a la vista. */
+.ai-entendido{display:flex;flex-direction:column;gap:8px;margin:4px 0 2px;max-height:23vh;overflow-y:auto}
 .ai-entendido>div{font-size:13px;line-height:1.5;color:rgba(255,255,255,.82)}
 .ai-entendido span{display:block;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.34);margin-bottom:1px}
 .ai-btn-suave{background:transparent!important;color:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.16)!important;font-weight:600!important}
@@ -833,6 +844,9 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       <div class="ai-agent-body" id="ai-log">
         <div class="ai-msg ai-msg-bot">Antes de hablar de tecnología quiero entender tu negocio — es ahí, en cómo opera, donde casi siempre están las oportunidades que no se ven. No es un formulario: cada pregunta tiene una razón. Empecemos por lo esencial: ¿a qué se dedica tu empresa?</div>
       </div>
+      <!-- La captura se ancla AQUÍ, fuera del hilo con scroll: una vez ofrecida
+           no puede quedar enterrada por los mensajes siguientes. -->
+      <div id="ai-captura-slot"></div>
       <form class="ai-agent-input" id="ai-form" onsubmit="return sendAiMessage(event)">
         <input type="text" id="ai-input" placeholder="Ej: somos una empresa de 12 personas, vendemos por WhatsApp y referidos..." autocomplete="off" maxlength="300">
         <button type="submit" class="ai-send" aria-label="Enviar"><i class="ph ph-arrow-up"></i></button>
@@ -1760,6 +1774,15 @@ const aiState = {
   turnoLead: null,
 };
 
+/* ¿El agente está pidiendo el contacto con sus propias palabras? Se cubren las
+   formas que emite hoy: "deja/déjame/dejas tu nombre y WhatsApp", "nombre y
+   número", "nombre y celular", con o sin tildes. */
+function pideDatosPorTexto(texto) {
+  if (typeof texto !== 'string') return false;
+  const t = texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return /\bnombre\b[^.?!]{0,40}\b(whatsapp|whats app|numero|celular|telefono|contacto)\b/.test(t);
+}
+
 /* Reoferta: solo cuando hay un momento de valor NUEVO. Nunca por insistencia,
    nunca cada X mensajes. */
 function puedeOfrecerCaptura() {
@@ -1924,6 +1947,17 @@ async function sendAiMessage(e) {
       mostrarCaptura('fallback');
     }
 
+    /* DESAJUSTE TEXTO ↔ TARJETA — medido en producción: el agente escribe "deja
+       tu nombre y WhatsApp en el formulario abajo" en turnos donde el servidor
+       NO habilita la captura (sin marcador [CONTEXTO] válido). Si además la
+       tarjeta no está a la vista, el visitante lee una instrucción imposible de
+       cumplir. Cuando el agente lo pide por escrito, el formulario aparece. */
+    if (!aiState.capturaVisible && !aiState.leadEnviado && pideDatosPorTexto(data.reply)) {
+      track('captura_por_texto', { turno: aiState.turns });
+      startRadiografia();
+      mostrarCaptura('texto_agente');
+    }
+
     /* CIERRE — esto sí termina la conversación. */
     if (data.done || aiState.turns >= AI_MAX_TURNS) {
       aiState.done = true;
@@ -1978,59 +2012,47 @@ function mostrarCaptura(origen) {
   const wrap = document.createElement('div');
   wrap.className = 'ai-capture';
   wrap.id = 'ai-captura';
-  aiLog().appendChild(wrap);
+  (document.getElementById('ai-captura-slot') || aiLog()).appendChild(wrap);
 
-  // Con contexto validado se muestra primero el resumen: pedir el WhatsApp
-  // después de demostrar que entendimos el negocio, no antes. Sin contexto
-  // (fallback o cierre) no hay resumen honesto que mostrar y se va directo.
-  if (aiState.entendido) pasoResumen(wrap);
-  else pasoDatos(wrap);
+  pintarCaptura(wrap);
 
   wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-/* Paso 1 — "Lo que entendí hasta ahora". Genera la confianza que justifica
-   pedir el contacto. */
-function pasoResumen(wrap) {
+/* El resumen y los campos van JUNTOS, en una sola tarjeta.
+   Antes el resumen era un paso previo con un botón "✓ Sí, es correcto", y los
+   campos de nombre y WhatsApp solo se creaban al pulsarlo. Cualquier visitante
+   que no diera ese clic — por ejemplo porque no veía la tarjeta — se quedaba sin
+   formulario que llenar, aunque el agente se lo estuviera pidiendo por escrito.
+   El resumen sigue haciendo su trabajo (demostrar que entendimos antes de pedir
+   el contacto); lo que ya no hace es bloquear la entrada de datos. */
+function pintarCaptura(wrap) {
+  const w = wrap || document.getElementById('ai-captura');
+  if (!w) return;
   const e = aiState.entendido;
-  wrap.innerHTML = `
-    <p><strong>Lo que entendí hasta ahora:</strong></p>
+  w.innerHTML = `
+    ${e ? `<p><strong>Lo que entendí hasta ahora:</strong></p>
     <div class="ai-entendido">
       <div><span>Empresa</span>${esc(e.empresa)}</div>
       <div><span>Problema</span>${esc(e.problema)}</div>
       <div><span>Impacto</span>${esc(e.impacto)}</div>
     </div>
-    <p>¿Es correcto?</p>
-    <div class="ai-capture-row">
-      <button type="button" onclick="confirmarEntendido()">✓ Sí, es correcto</button>
-      <button type="button" class="ai-btn-suave" onclick="corregirEntendido()">✏️ Quiero corregir algo</button>
-      <button type="button" class="ai-btn-suave" onclick="posponerCaptura()">más tarde</button>
-    </div>
-  `;
-}
-
-/* Paso 2 — los datos. Solo después de confirmar. */
-function pasoDatos(wrap) {
-  const w = wrap || document.getElementById('ai-captura');
-  if (!w) return;
-  w.innerHTML = `
-    <p>${aiState.entendido
-      ? 'Entonces ya puedo prepararte tu <strong>Radiografía Empresarial</strong> con este diagnóstico. Déjame tu nombre y WhatsApp y te la muestro aquí mismo.'
-      : 'Déjame tu nombre y WhatsApp y te preparo tu <strong>Radiografía Empresarial</strong> con lo que hemos conversado.'}</p>
+    <p>Con esto ya puedo prepararte tu <strong>Radiografía Empresarial</strong>. Déjame tu nombre y WhatsApp y te la muestro aquí mismo.</p>`
+      : `<p>Déjame tu nombre y WhatsApp y te preparo tu <strong>Radiografía Empresarial</strong> con lo que hemos conversado.</p>`}
     <div class="ai-capture-row">
       <input type="text" id="ai-nombre" placeholder="Tu nombre" autocomplete="name">
       <input type="tel" id="ai-tel" placeholder="+57 300 123 4567" autocomplete="tel">
-      <button type="button" onclick="submitAiCapture()">Enviármela →</button>
+      <button type="button" id="ai-capture-send" onclick="submitAiCapture()">Enviármela →</button>
     </div>
     <div class="ai-capture-note" id="ai-capture-note">Podemos seguir conversando mientras tanto.</div>
+    <div class="ai-capture-alt">
+      ${e ? `<button type="button" class="ai-link-suave" onclick="corregirEntendido()">¿algo mal? corregir</button><span style="color:rgba(255,255,255,.2)">·</span>` : ''}
+      <button type="button" class="ai-link-suave" onclick="posponerCaptura()">más tarde</button>
+    </div>
   `;
-  const n = document.getElementById('ai-nombre');
-  if (n) n.focus();
-}
-
-function confirmarEntendido() {
-  track('entendido_confirmado', { turno: aiState.turns });
-  pasoDatos();
+  /* Sin focus automático: la tarjeta ahora aparece sola, y robar el foco abriría
+     el teclado del móvil encima de la conversación que el visitante está
+     leyendo. El campo está a la vista; entrar en él es decisión suya. */
 }
 
 /* Corregir no es rechazar: es información nueva. Se colapsa la tarjeta y se
@@ -2064,7 +2086,7 @@ function reabrirCaptura() {
   wrap.classList.remove('ai-capture-min');
   aiState.capturaVisible = true;
   aiState.pospuesta = false;
-  if (aiState.entendido) pasoResumen(wrap); else pasoDatos(wrap);
+  pintarCaptura(wrap);
 }
 
 function esc(s) {
@@ -2200,7 +2222,7 @@ async function submitAiCapture() {
   if (aiState.leadEnviado) return;
 
   if (note) note.textContent = 'Enviando...';
-  const btn = document.querySelector('#ai-captura button');
+  const btn = document.getElementById('ai-capture-send');
   if (btn) btn.disabled = true;
 
   const e = aiState.entendido;
