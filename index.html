@@ -616,6 +616,21 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .ai-agent-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0;animation:blink 2.5s infinite}
 .ai-agent-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600}
 .ai-agent-body{max-height:280px;min-height:110px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+/* LA PUERTA — lo primero que ve el visitante. Tiene que leerse como el umbral
+   de una consultoría, no como un formulario de captura: por eso dice para qué
+   sirve el dato antes de pedirlo. */
+.ai-puerta{padding:22px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.ai-puerta-t{margin:0;font-size:15px;font-weight:600;color:rgba(255,255,255,.92);line-height:1.4}
+.ai-puerta-s{margin:0;font-size:12px;color:rgba(255,255,255,.5);line-height:1.5}
+.ai-puerta-campos{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.ai-puerta-campos input{flex:1;min-width:150px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;padding:13px 14px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;border-radius:0}
+.ai-puerta-campos input:focus{border-color:var(--champagne)}
+.ai-puerta-campos input::placeholder{color:rgba(255,255,255,.28)}
+.ai-puerta button{background:var(--champagne);color:#111;border:none;padding:14px 20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.ai-puerta button:hover{background:#fff}
+.ai-puerta button:disabled{opacity:.55;cursor:not-allowed}
+.ai-puerta-nota{font-size:10px;letter-spacing:.6px;color:rgba(255,255,255,.32);text-align:center}
+.ai-puerta-nota.ai-puerta-mal{color:#ff9b9b;letter-spacing:0;font-size:11px}
 .ai-msg{max-width:88%;padding:11px 15px;font-size:14px;line-height:1.55}
 .ai-msg-bot{align-self:flex-start;background:rgba(255,255,255,.07);color:rgba(255,255,255,.88)}
 .ai-msg-user{align-self:flex-end;background:var(--champagne);color:#111;font-weight:500}
@@ -690,7 +705,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .ai-agent.idle::before{animation:aiHalo 3.6s ease-in-out infinite}
 @keyframes aiHalo{0%,100%{opacity:.3}50%{opacity:.95}}
 /* Anillo respirando en el input hasta que el visitante engancha */
-.ai-agent.idle .ai-agent-input input{border-color:rgba(216,192,138,.42);animation:aiRing 2.9s ease-out infinite}
+.ai-agent.idle .ai-agent-input input,.ai-agent.idle .ai-puerta-campos input:first-child{border-color:rgba(216,192,138,.42);animation:aiRing 2.9s ease-out infinite}
 @keyframes aiRing{0%{box-shadow:0 0 0 0 rgba(216,192,138,.28)}70%{box-shadow:0 0 0 8px rgba(216,192,138,0)}100%{box-shadow:0 0 0 0 rgba(216,192,138,0)}}
 /* Flash al llegar desde un CTA "Iniciar diagnóstico" */
 .ai-agent.attn{animation:aiAttn 1.4s ease-out 2}
@@ -841,13 +856,24 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
         <span class="ai-agent-label">Diagnóstico Estratégico Vértice · en vivo</span>
         <span class="ai-agent-badge">2 min</span>
       </div>
-      <div class="ai-agent-body" id="ai-log">
-        <div class="ai-msg ai-msg-bot">Antes de hablar de tecnología quiero entender tu negocio — es ahí, en cómo opera, donde casi siempre están las oportunidades que no se ven. No es un formulario: cada pregunta tiene una razón. Empecemos por lo esencial: ¿a qué se dedica tu empresa?</div>
-      </div>
+      <!-- LA PUERTA — el lead se registra ANTES de conversar, no después.
+           Ver directivas/PUERTA_DE_ENTRADA.md para por qué se invirtió el orden. -->
+      <form class="ai-puerta" id="ai-puerta" onsubmit="return cruzarPuerta(event)">
+        <p class="ai-puerta-t">Antes de empezar, ¿con quién hablo?</p>
+        <p class="ai-puerta-s">El diagnóstico queda a tu nombre y te lo envío por WhatsApp.</p>
+        <div class="ai-puerta-campos">
+          <input type="text" id="ai-p-nombre" placeholder="Tu nombre" autocomplete="name" maxlength="80" required>
+          <input type="tel" id="ai-p-tel" placeholder="+57 300 123 4567" autocomplete="tel" maxlength="30" required>
+        </div>
+        <button type="submit" id="ai-puerta-btn">Empezar diagnóstico →</button>
+        <div class="ai-puerta-nota" id="ai-puerta-nota">Toma 2 minutos. Sin compromiso.</div>
+      </form>
+
+      <div class="ai-agent-body" id="ai-log" hidden></div>
       <!-- La captura se ancla AQUÍ, fuera del hilo con scroll: una vez ofrecida
            no puede quedar enterrada por los mensajes siguientes. -->
       <div id="ai-captura-slot"></div>
-      <form class="ai-agent-input" id="ai-form" onsubmit="return sendAiMessage(event)">
+      <form class="ai-agent-input" id="ai-form" onsubmit="return sendAiMessage(event)" hidden>
         <input type="text" id="ai-input" placeholder="Ej: somos una empresa de 12 personas, vendemos por WhatsApp y referidos..." autocomplete="off" maxlength="300">
         <button type="submit" class="ai-send" aria-label="Enviar"><i class="ph ph-arrow-up"></i></button>
       </form>
@@ -1764,29 +1790,125 @@ const AI_TURNOS_ENTRE_OFERTAS = 3;
 
 const aiState = {
   history: [], turns: 0, done: false, sending: false, radiografiaPromise: null,
-  /* Captura: vive aparte del cierre. */
+  /* La puerta: quién es, y la credencial para completar SU fila. */
+  nombre: '', telefono: '',
+  leadId: null, leadFirma: null,
+  completado: false,      // la fila ya recibió el diagnóstico
+  /* La tarjeta anclada: ya no captura contacto, confirma y entrega. */
   entendido: null,        // {empresa, problema, impacto, hipotesis} validado por el servidor
   ofertas: 0,             // cuántas veces se anunció la tarjeta (techo AI_MAX_OFERTAS)
   turnoOferta: null,      // turno de la última oferta, para exigir turnos nuevos
   capturaVisible: false,
   pospuesta: false,
-  leadEnviado: false,
+  entregada: false,       // la radiografía ya se pidió: no se vuelve a ofrecer
+  leadEnviado: false,     // el contacto entró en la puerta
   turnoLead: null,
 };
 
-/* ¿El agente está pidiendo el contacto con sus propias palabras? Se cubren las
-   formas que emite hoy: "deja/déjame/dejas tu nombre y WhatsApp", "nombre y
-   número", "nombre y celular", con o sin tildes. */
-function pideDatosPorTexto(texto) {
-  if (typeof texto !== 'string') return false;
-  const t = texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  return /\bnombre\b[^.?!]{0,40}\b(whatsapp|whats app|numero|celular|telefono|contacto)\b/.test(t);
+/* ── LA PUERTA ──────────────────────────────────────────────────────────────
+   El contacto entra antes de conversar. Desde aquí, cualquier visitante que
+   empieza el diagnóstico ya es un lead contactable, aunque abandone en el
+   primer turno. Ese abandono era exactamente lo que antes se perdía. */
+function cruzarPuerta(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const puerta = document.getElementById('ai-puerta');
+  const nota = document.getElementById('ai-puerta-nota');
+  const btn = document.getElementById('ai-puerta-btn');
+  const nombre = (document.getElementById('ai-p-nombre').value || '').trim();
+  const tel = (document.getElementById('ai-p-tel').value || '').trim();
+
+  const avisar = (texto) => {
+    if (!nota) return;
+    nota.textContent = texto;
+    nota.classList.add('ai-puerta-mal');
+  };
+  if (!nombre) { avisar('Dime tu nombre para empezar.'); return false; }
+  /* Se cuentan dígitos, no se exige formato: un +1 o un +34 que llegue no se
+     rechaza. Solo se descarta lo que no puede ser un teléfono. */
+  if ((tel.match(/\d/g) || []).length < 7) { avisar('Ese número parece incompleto.'); return false; }
+
+  aiState.nombre = nombre;
+  aiState.telefono = tel;
+  if (btn) { btn.disabled = true; btn.textContent = 'Un momento...'; }
+  if (nota) { nota.textContent = 'Preparando tu diagnóstico...'; nota.classList.remove('ai-puerta-mal'); }
+
+  /* El registro NO bloquea la conversación. Si la red falla, el visitante
+     entra igual y se reintenta al final: perder la conversación por un fallo
+     de guardado sería cambiar un problema por otro peor. */
+  registrarLead(nombre, tel);
+
+  if (puerta) puerta.hidden = true;
+  const log = document.getElementById('ai-log');
+  const form = document.getElementById('ai-form');
+  if (log) log.hidden = false;
+  if (form) form.hidden = false;
+
+  track('puerta_cruzada', {});
+  appendAiMsg('bot', 'Mucho gusto, ' + nombre.split(' ')[0] + '. Antes de hablar de tecnología quiero entender tu negocio — es ahí, en cómo opera, donde casi siempre están las oportunidades que no se ven. No es un formulario: cada pregunta tiene una razón. Cuando quieras, cuéntame a qué se dedica tu empresa.');
+
+  const input = document.getElementById('ai-input');
+  if (input && window.matchMedia('(min-width:701px)').matches) input.focus();
+  return false;
+}
+
+async function registrarLead(nombre, telefono) {
+  try {
+    const r = await fetch('/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fecha: new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }),
+        nombre, telefono, email: '', origen: 'agente-ia',
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    aiState.leadEnviado = !!(d && d.saved);
+    aiState.turnoLead = 0;
+    /* Sin credencial no se podrá completar la fila. El contacto ya está a
+       salvo, así que no se le dice nada al visitante — pero sí se mide. */
+    if (d && d.id && d.firma) {
+      aiState.leadId = d.id;
+      aiState.leadFirma = d.firma;
+    } else {
+      track('lead_sin_credencial', {});
+    }
+    track('lead_capturado', { origen: 'agente-ia', saved: aiState.leadEnviado });
+  } catch (err) {
+    track('lead_error_puerta', {});
+  }
+}
+
+/* Completa LA MISMA fila con el diagnóstico. Nunca crea una segunda.
+   Se llama una sola vez: el primer contexto validado que llegue. */
+async function completarLead() {
+  if (aiState.completado || !aiState.leadId || !aiState.leadFirma) return;
+  aiState.completado = true;
+  try {
+    const r = await fetch('/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: aiState.leadId,
+        firma: aiState.leadFirma,
+        entendido: aiState.entendido || null,
+        descripcion: aiTranscript(1500),
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    track('lead_completado', { ok: !!(d && d.completado), conContexto: !!aiState.entendido });
+    /* Si falló, se permite reintentar más adelante: la fila incompleta es
+       justo el estado que no queremos dejar quieto. */
+    if (!(d && d.completado)) aiState.completado = false;
+  } catch (err) {
+    aiState.completado = false;
+    track('lead_completado', { ok: false, conContexto: !!aiState.entendido });
+  }
 }
 
 /* Reoferta: solo cuando hay un momento de valor NUEVO. Nunca por insistencia,
    nunca cada X mensajes. */
 function puedeOfrecerCaptura() {
-  if (aiState.leadEnviado) return false;                      // ya lo dejó: no se vuelve a pedir
+  if (aiState.entregada) return false;                        // ya la vio: no se vuelve a ofrecer
   if (aiState.ofertas >= AI_MAX_OFERTAS) return false;        // techo absoluto
   if (aiState.capturaVisible && !aiState.pospuesta) return false; // ya está a la vista, callado
   if (aiState.turnoOferta !== null &&
@@ -1797,26 +1919,29 @@ function puedeOfrecerCaptura() {
 /* ABANDONO — el escalón que no se puede medir con eventos normales, porque
    ocurre cuando el visitante cierra la pestaña. Sin esto no se puede responder
    "¿dónde se pierde la conversión?" sin hacer arqueología de logs. */
+/* Las fases cambiaron con la puerta: el contacto ya no es el hito que separa
+   el embudo, porque ocurre en el primer segundo. Lo que ahora hay que medir es
+   si el visitante se fue con su diagnóstico o sin él, y si la fila quedó
+   completa. Un abandono en 'contacto_solo' es un lead que hay que trabajar a
+   mano; uno en 'con_radiografia' es un lead que ya se llevó valor. */
 let abandonoEmitido = false;
 function registrarAbandono() {
-  if (abandonoEmitido || aiState.turns === 0) return;
+  if (abandonoEmitido) return;
+  /* Cruzar la puerta y no escribir nada ya es un abandono medible, y es el
+     que más importa: dijo quién era y no llegó a contar su negocio. */
+  if (!aiState.leadEnviado && aiState.turns === 0) return;
   abandonoEmitido = true;
   var fase;
-  if (aiState.leadEnviado) fase = 'tras_captura';
-  else if (aiState.ofertas > 0) fase = 'tras_oferta';
-  else fase = 'antes_captura';
+  if (aiState.entregada) fase = 'con_radiografia';
+  else if (aiState.completado) fase = 'con_diagnostico';
+  else if (aiState.turns > 0) fase = 'conversando';
+  else fase = 'contacto_solo';
   track('abandono', {
     fase: fase,
     turno: aiState.turns,
     ofertas: aiState.ofertas,
     transport_type: 'beacon'
   });
-  if (aiState.leadEnviado && aiState.turnoLead !== null) {
-    track('conversacion_continuo', {
-      turnosTrasCaptura: aiState.turns - aiState.turnoLead,
-      transport_type: 'beacon'
-    });
-  }
 }
 window.addEventListener('pagehide', registrarAbandono);
 document.addEventListener('visibilitychange', function () {
@@ -1851,7 +1976,10 @@ function startDiagnostico(e) {
   void agent.offsetWidth; // reinicia la animación si se pulsa dos veces
   agent.classList.add('attn');
   setTimeout(() => {
-    const target = document.getElementById('ai-nombre') || document.getElementById('ai-input');
+    const puerta = document.getElementById('ai-puerta');
+    const target = (puerta && !puerta.hidden)
+      ? document.getElementById('ai-p-nombre')
+      : document.getElementById('ai-input');
     if (target && window.matchMedia('(min-width:701px)').matches) {
       try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
       stopAiIdle(); // el cursor ya está en el input: el latido cumplió su función
@@ -1866,8 +1994,10 @@ function stopAiIdle() {
   if (a) a.classList.remove('idle');
 }
 (function () {
-  const inp = document.getElementById('ai-input');
-  if (inp) inp.addEventListener('focus', stopAiIdle, { once: true });
+  ['ai-input', 'ai-p-nombre', 'ai-p-tel'].forEach(function (id) {
+    const inp = document.getElementById(id);
+    if (inp) inp.addEventListener('focus', stopAiIdle, { once: true });
+  });
 })();
 
 function appendAiMsg(role, text) {
@@ -1916,7 +2046,7 @@ async function sendAiMessage(e) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: aiState.history, yaOfrecio: aiState.ofertas > 0 })
+      body: JSON.stringify({ messages: aiState.history, yaOfrecio: aiState.ofertas > 0, nombre: aiState.nombre })
     });
     const data = await res.json();
     hideAiTyping();
@@ -1932,6 +2062,10 @@ async function sendAiMessage(e) {
     if (data.ofrecerCaptura && data.entendido) {
       aiState.entendido = data.entendido;
       track('contexto_suficiente', { turno: aiState.turns });
+      /* Aquí se completa la fila que nació en la puerta. La Consola pasa de
+         tener un contacto a tener trabajo preparado, sin que el visitante
+         tenga que pulsar nada. */
+      completarLead();
       if (puedeOfrecerCaptura()) {
         startRadiografia();
         mostrarCaptura('agente');
@@ -1941,37 +2075,34 @@ async function sendAiMessage(e) {
     /* FALLBACK — red de seguridad, no flujo principal.
        Si el agente nunca reconoció el momento, no perdemos la oportunidad. Se
        marca como 'fallback' para poder medir cuántas veces falla su criterio. */
-    if (!aiState.capturaVisible && !aiState.leadEnviado && aiState.turns >= AI_FALLBACK_TURN) {
+    if (!aiState.completado && aiState.turns >= AI_FALLBACK_TURN) {
       track('fallback_usado', { turno: aiState.turns });
+      /* La fila no puede quedarse con solo un nombre y un teléfono cuando ya
+         hubo siete turnos de conversación: se completa con la transcripción,
+         aunque el agente nunca haya emitido su lectura estructurada. */
+      completarLead();
       startRadiografia();
-      mostrarCaptura('fallback');
-    }
-
-    /* DESAJUSTE TEXTO ↔ TARJETA — medido en producción: el agente escribe "deja
-       tu nombre y WhatsApp en el formulario abajo" en turnos donde el servidor
-       NO habilita la captura (sin marcador [CONTEXTO] válido). Si además la
-       tarjeta no está a la vista, el visitante lee una instrucción imposible de
-       cumplir. Cuando el agente lo pide por escrito, el formulario aparece. */
-    if (!aiState.capturaVisible && !aiState.leadEnviado && pideDatosPorTexto(data.reply)) {
-      track('captura_por_texto', { turno: aiState.turns });
-      startRadiografia();
-      mostrarCaptura('texto_agente');
+      if (!aiState.capturaVisible) mostrarCaptura('fallback');
     }
 
     /* CIERRE — esto sí termina la conversación. */
     if (data.done || aiState.turns >= AI_MAX_TURNS) {
       aiState.done = true;
       track('agente_completado', {});
+      completarLead();
       startRadiografia();
-      if (!aiState.capturaVisible && !aiState.leadEnviado) mostrarCaptura('cierre');
+      if (!aiState.capturaVisible) mostrarCaptura('cierre');
       cerrarConversacion();
     }
   } catch (err) {
     hideAiTyping();
     appendAiMsg('bot', 'Tuvimos una interrupción técnica justo ahora. Escríbenos directo y seguimos el diagnóstico por WhatsApp.');
     aiState.done = true;
+    /* La conversación se cayó, pero lo hablado hasta aquí sigue valiendo:
+       la fila se completa con lo que haya antes de cerrar. */
+    completarLead();
     startRadiografia();
-    if (!aiState.capturaVisible && !aiState.leadEnviado) mostrarCaptura('error');
+    if (!aiState.capturaVisible) mostrarCaptura('error');
     cerrarConversacion();
   } finally {
     aiState.sending = false;
@@ -2037,12 +2168,10 @@ function pintarCaptura(wrap) {
       <div><span>Problema</span>${esc(e.problema)}</div>
       <div><span>Impacto</span>${esc(e.impacto)}</div>
     </div>
-    <p>Con esto ya puedo prepararte tu <strong>Radiografía Empresarial</strong>. Déjame tu nombre y WhatsApp y te la muestro aquí mismo.</p>`
-      : `<p>Déjame tu nombre y WhatsApp y te preparo tu <strong>Radiografía Empresarial</strong> con lo que hemos conversado.</p>`}
+    <p>Con esto ya puedo prepararte tu <strong>Radiografía Empresarial</strong>.</p>`
+      : `<p>Con lo que hemos conversado ya puedo prepararte tu <strong>Radiografía Empresarial</strong>.</p>`}
     <div class="ai-capture-row">
-      <input type="text" id="ai-nombre" placeholder="Tu nombre" autocomplete="name">
-      <input type="tel" id="ai-tel" placeholder="+57 300 123 4567" autocomplete="tel">
-      <button type="button" id="ai-capture-send" onclick="submitAiCapture()">Enviármela →</button>
+      <button type="button" id="ai-capture-send" onclick="verRadiografia()">Ver mi radiografía →</button>
     </div>
     <div class="ai-capture-note" id="ai-capture-note">Podemos seguir conversando mientras tanto.</div>
     <div class="ai-capture-alt">
@@ -2050,9 +2179,6 @@ function pintarCaptura(wrap) {
       <button type="button" class="ai-link-suave" onclick="posponerCaptura()">más tarde</button>
     </div>
   `;
-  /* Sin focus automático: la tarjeta ahora aparece sola, y robar el foco abriría
-     el teclado del móvil encima de la conversación que el visitante está
-     leyendo. El campo está a la vista; entrar en él es decisión suya. */
 }
 
 /* Corregir no es rechazar: es información nueva. Se colapsa la tarjeta y se
@@ -2206,62 +2332,26 @@ function renderRadiografia(r) {
   card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-/* EL LEAD TIENE PRIORIDAD ABSOLUTA.
-   Antes esto esperaba la radiografía hasta 25 segundos ANTES de postear el lead:
-   una generación lenta o fallida podía retrasarlo o perderlo. Ahora el lead sale
-   primero con el contexto que ya tenemos validado, y la radiografía se inserta
-   en el hilo cuando esté. Nunca al revés. */
-async function submitAiCapture() {
-  const nombreEl = document.getElementById('ai-nombre');
-  const telEl = document.getElementById('ai-tel');
-  if (!nombreEl || !telEl) return;
-  const nombre = nombreEl.value.trim();
-  const tel = telEl.value.trim();
-  const note = document.getElementById('ai-capture-note');
-  if (!nombre || !tel) { if (note) note.textContent = 'Completa nombre y WhatsApp.'; return; }
-  if (aiState.leadEnviado) return;
-
-  if (note) note.textContent = 'Enviando...';
+/* El contacto ya entró por la puerta: aquí no se pide nada, se entrega.
+   La conversación NO termina — el input sigue vivo debajo. */
+function verRadiografia() {
+  if (aiState.entregada) return;
   const btn = document.getElementById('ai-capture-send');
   if (btn) btn.disabled = true;
-
-  const e = aiState.entendido;
-  const payload = {
-    fecha: new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }),
-    nombre, telefono: tel, email: '',
-    negocio: e ? e.empresa : '',
-    // `tipo` era una constante con el nombre del producto. En la ingesta al
-    // dominio es lo que se convierte en los síntomas de la observación, así que
-    // una constante haría que TODAS las observaciones tuvieran los mismos
-    // síntomas inútiles. Aquí va el problema real.
-    tipo: e ? e.problema : 'Diagnóstico Estratégico Vértice',
-    presupuesto: '',
-    descripcion: aiTranscript(1500),
-    origen: 'agente-ia',
-    // La consola recibe trabajo preparado, no solo datos de formulario.
-    entendido: e || null
-  };
-
-  let saved = false, consola = false;
-  try {
-    const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    const d = await r.json().catch(() => ({}));
-    saved = !!(d && d.saved);
-    consola = !!(d && d.consola);
-  } catch (err) {}
-
-  aiState.leadEnviado = true;
-  aiState.turnoLead = aiState.turns;
   aiState.capturaVisible = false;
-  track('lead_capturado', { origen: 'agente-ia', saved: saved });
+  aiState.entregada = true;
+
+  /* Por si el agente nunca emitió su lectura y se llegó aquí por el cierre:
+     no se puede entregar una radiografía y dejar la fila a medias. */
+  completarLead();
+
   track('captura_completada', {
     turno: aiState.turns,
     turnosDesdeOferta: aiState.turnoOferta === null ? null : aiState.turns - aiState.turnoOferta,
-    conContexto: !!e
+    conContexto: !!aiState.entendido
   });
-  track('lead_enviado', { saved: saved, consola: consola });
 
-  // La conversación NO termina. El input sigue vivo.
+  const nombre = aiState.nombre || 'Hola';
   const wrap = document.getElementById('ai-captura');
   if (wrap) {
     wrap.classList.add('ai-capture-ok');
@@ -2274,7 +2364,14 @@ async function submitAiCapture() {
   const input = document.getElementById('ai-input');
   if (input && !aiState.done) { input.placeholder = 'Sigue preguntando...'; input.focus(); }
 
-  entregarRadiografia(nombre, payload);
+  const e = aiState.entendido;
+  entregarRadiografia(nombre, {
+    nombre,
+    telefono: aiState.telefono,
+    negocio: e ? e.empresa : '',
+    tipo: e ? e.problema : 'Diagnóstico Estratégico Vértice',
+    origen: 'agente-ia',
+  });
 }
 
 /* La radiografía llega cuando llegue, y se inserta en la conversación. Ya no

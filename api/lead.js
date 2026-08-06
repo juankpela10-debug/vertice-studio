@@ -1,6 +1,15 @@
 // Recibe un lead del sitio y lo reenvía a Google Sheets del lado del servidor.
 // Server-side no tiene CORS, así que podemos leer la respuesta real y confirmar
 // entrega — a diferencia del fetch no-cors del navegador, que fallaba en silencio.
+//
+// DOS MOMENTOS, UNA SOLA FILA (ver directivas/PUERTA_DE_ENTRADA.md):
+//   1. La puerta   — nombre y teléfono, antes de conversar. Inserta y devuelve
+//                    el id de la fila junto con su firma.
+//   2. Completar   — cuando el agente ya entendió el negocio, la misma fila se
+//                    actualiza con empresa, problema, impacto e hipótesis.
+// El segundo momento llega con `{ id, firma }`; sin los dos, no se toca nada.
+
+const crypto = require('crypto');
 
 const SHEET_URL =
   process.env.LEAD_SHEET_URL ||
@@ -59,6 +68,35 @@ function clean(v) {
   return typeof v === 'string' ? v.slice(0, MAX_FIELD) : '';
 }
 
+// ── La firma del id ─────────────────────────────────────────────────────────
+//
+// El id de la fila viaja al navegador para poder completarla después. Sin firma
+// sería una capacidad al portador: quien lo conozca escribe en ese registro. Un
+// UUID no se adivina, pero sí se filtra — en un log, en una captura, en el
+// historial de una herramienta de red.
+//
+// Con la firma, el navegador no puede fabricar credenciales para un id ajeno:
+// el secreto nunca sale de aquí.
+function firmarId(id) {
+  const secreto = process.env.LEAD_FIRMA_SECRET;
+  if (!secreto) return null;
+  return crypto.createHmac('sha256', secreto).update(String(id)).digest('hex');
+}
+
+// Comparación en tiempo constante: comparar firmas con `===` filtra por el
+// tiempo de respuesta cuántos caracteres iniciales acertó quien lo intenta.
+function firmaValida(id, firma) {
+  if (typeof firma !== 'string' || !firma) return false;
+  const esperada = firmarId(id);
+  if (!esperada) return false;
+  const a = Buffer.from(esperada, 'utf8');
+  const bfr = Buffer.from(firma, 'utf8');
+  if (a.length !== bfr.length) return false;
+  return crypto.timingSafeEqual(a, bfr);
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'method_not_allowed' });
@@ -74,6 +112,15 @@ module.exports = async (req, res) => {
   }
 
   const b = req.body || {};
+
+  // SEGUNDO MOMENTO — completar la fila que ya existe. Se decide por la forma
+  // del cuerpo, no por un campo `modo` que el cliente podría omitir por error:
+  // si vienen id y firma, esto es una actualización y nunca una inserción.
+  if (b.id || b.firma) {
+    await completarLead(b, res);
+    return;
+  }
+
   const nombre = clean(b.nombre).trim();
   const telefono = clean(b.telefono).trim();
   if (!nombre || !telefono) {
@@ -113,7 +160,8 @@ module.exports = async (req, res) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const consoleSaved = await consolePromise;
+    const consola = await consolePromise;
+    const consoleSaved = consola.guardado;
     if (sheetRes.status >= 400 && !consoleSaved) {
       // No pudimos guardar en ningún destino — respondemos "degraded" para que
       // el navegador igual muestre el WhatsApp de respaldo, pero sin mentir.
@@ -125,13 +173,115 @@ module.exports = async (req, res) => {
     // Sheets pero perdido para la Consola se reportaba como éxito total. El
     // tubo de entrada del negocio no puede fallar en silencio.
     if (!consoleSaved) console.error('[lead_console_no_guardado]');
-    res.status(200).json({ ok: true, saved: true, consola: consoleSaved });
+    res.status(200).json({ ok: true, saved: true, consola: consoleSaved, ...credencial(consola.id) });
   } catch (err) {
     console.error('[lead_forward_error]', err && err.message);
-    const consoleSaved = await consolePromise;
-    res.status(200).json({ ok: consoleSaved, saved: consoleSaved, consola: consoleSaved });
+    const consola = await consolePromise;
+    res.status(200).json({
+      ok: consola.guardado,
+      saved: consola.guardado,
+      consola: consola.guardado,
+      ...credencial(consola.id),
+    });
   }
 };
+
+// Lo que el navegador necesita para volver a tocar SU fila, y nada más.
+// Sin secreto configurado no se entrega credencial: el lead ya está guardado
+// (que es lo que no se puede perder) pero la fila no se podrá completar, y eso
+// tiene que verse en los logs y no descubrirse semanas después en la Consola.
+function credencial(id) {
+  if (!id) return {};
+  const firma = firmarId(id);
+  if (!firma) {
+    console.error('[lead_firma_sin_config]', 'falta LEAD_FIRMA_SECRET: la fila no se podrá completar');
+    return {};
+  }
+  return { id, firma };
+}
+
+// ── SEGUNDO MOMENTO — completar la fila con el diagnóstico ──────────────────
+//
+// Nunca inserta. Si algo no cuadra —id con mala forma, firma inválida, contexto
+// insuficiente— responde y no toca la base. La fila del contacto ya está a
+// salvo desde la puerta; esto solo puede mejorarla.
+async function completarLead(b, res) {
+  const id = clean(b.id).trim();
+  if (!UUID_RE.test(id)) {
+    res.status(400).json({ ok: false, error: 'id_invalido' });
+    return;
+  }
+  if (!firmaValida(id, b.firma)) {
+    console.error('[lead_completar_firma_invalida]');
+    res.status(403).json({ ok: false, error: 'firma_invalida' });
+    return;
+  }
+
+  const e = sanitizarEntendido(b.entendido);
+  const descripcion = clean(b.descripcion);
+  if (!e && !descripcion) {
+    res.status(400).json({ ok: false, error: 'nada_que_completar' });
+    return;
+  }
+
+  const url = process.env.CONSOLE_SUPABASE_URL;
+  const key = process.env.CONSOLE_SUPABASE_SERVICE_KEY;
+  if (!url || !key) {
+    console.error('[lead_completar_sin_config]');
+    res.status(200).json({ ok: false, completado: false });
+    return;
+  }
+
+  const resumen = e
+    ? [
+        'RADIOGRAFIA — Negocio: ' + (e.empresa || ''),
+        'Hipótesis: ' + (e.hipotesis || ''),
+        'Problema: ' + (e.problema || ''),
+        'Impacto: ' + (e.impacto || ''),
+      ].join(' || ')
+    : null;
+
+  // Solo se escriben los campos que traen contenido: completar no puede vaciar
+  // lo que ya había. Es la diferencia entre mejorar una fila y pisarla.
+  const cambios = {};
+  if (e) {
+    cambios.empresa_texto = e.empresa;
+    cambios.tipo = e.problema;
+    cambios.radiografia_resumen = resumen;
+    cambios.hipotesis = e.hipotesis || parseHipotesis(resumen);
+  }
+  if (descripcion) cambios.descripcion = descripcion;
+
+  try {
+    const patchRes = await fetch(
+      url.replace(/\/$/, '') + '/rest/v1/diagnosticos?id=eq.' + encodeURIComponent(id),
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: key,
+          Authorization: 'Bearer ' + key,
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify(cambios),
+      }
+    );
+    if (patchRes.status >= 400) {
+      const detalle = await patchRes.text().catch(() => '');
+      console.error('[lead_completar_error]', JSON.stringify({
+        status: patchRes.status,
+        detalle: detalle.slice(0, 300),
+      }));
+      res.status(200).json({ ok: false, completado: false });
+      return;
+    }
+    console.log('[lead_completado]', JSON.stringify({ conContexto: Boolean(e) }));
+    res.status(200).json({ ok: true, completado: true });
+  } catch (err) {
+    console.error('[lead_completar_error]', err && err.message);
+    res.status(200).json({ ok: false, completado: false });
+  }
+}
 
 // Extrae la hipótesis del resumen de radiografía ("... || Hipótesis: xxx || ...").
 function parseHipotesis(resumen) {
@@ -155,6 +305,10 @@ function sanitizarEntendido(v) {
 
 // Inserta el diagnóstico en la tabla `diagnosticos` de la Consola (Supabase
 // REST, service role — bypassa RLS). Nunca lanza: el respaldo es Sheets.
+//
+// Devuelve el ID de la fila creada, o null si no se pudo guardar. Antes
+// devolvía un booleano; ahora hace falta el id porque la fila nace incompleta
+// —en la puerta solo hay nombre y teléfono— y se completa más tarde.
 async function forwardToConsole(body, payload) {
   const url = process.env.CONSOLE_SUPABASE_URL;
   const key = process.env.CONSOLE_SUPABASE_SERVICE_KEY;
@@ -166,7 +320,7 @@ async function forwardToConsole(body, payload) {
       url: Boolean(url),
       key: Boolean(key),
     }));
-    return false;
+    return { guardado: false, id: null };
   }
 
   // La radiografía viaja dentro de `descripcion` como
@@ -201,7 +355,9 @@ async function forwardToConsole(body, payload) {
         'Content-Type': 'application/json',
         apikey: key,
         Authorization: 'Bearer ' + key,
-        Prefer: 'return=minimal',
+        // `representation` y no `minimal`: hace falta el id de vuelta para poder
+        // completar esta misma fila cuando el agente entienda el negocio.
+        Prefer: 'return=representation',
       },
       body: JSON.stringify({
         ...(Number.isFinite(fechaMs) ? { fecha: new Date(fechaMs).toISOString() } : {}),
@@ -235,12 +391,17 @@ async function forwardToConsole(body, payload) {
         largoClave: key.length,
         detalle: detalle.slice(0, 300),
       }));
-      return false;
+      return { guardado: false, id: null };
     }
-    console.log('[lead_console_saved]');
-    return true;
+    // Supabase devuelve un array con la fila creada. Si por lo que sea no llega
+    // el id, la fila SÍ se guardó: se registra el éxito sin credencial, porque
+    // el lead está a salvo aunque después no se pueda completar.
+    const filas = await insertRes.json().catch(() => null);
+    const id = Array.isArray(filas) && filas[0] && filas[0].id ? String(filas[0].id) : null;
+    console.log('[lead_console_saved]', JSON.stringify({ conId: Boolean(id) }));
+    return { guardado: true, id: id };
   } catch (err) {
     console.error('[lead_console_error]', err && err.message);
-    return false;
+    return { guardado: false, id: null };
   }
 }
