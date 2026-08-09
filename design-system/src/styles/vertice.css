@@ -1,0 +1,193 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+/* ============================================================
+   Vértice Studio — tokens + CSS de componentes (namespace vs-)
+   Tokens copiados 1:1 del :root de index.html (la landing en
+   producción); cada bloque de componente copia los valores
+   FINALES de la cascada (base + pases Premium/Rolex). Los
+   nombres de clase son nuevos (vs-*); los valores son los de
+   producción. Cambios de paleta se hacen en la landing primero.
+   ============================================================ */
+:root {
+  /* Fondos claros */
+  --bg:      #F8F5F0;
+  --bg2:     #FFFFFF;
+  --bg3:     #F0EDE8;
+  --bg4:     #E8E4DC; /* hover de superficies claras */
+  --ivory:   #F7F3EA; /* fondo base del sitio */
+  /* Oscuros */
+  --dark:    #111111; /* carbón de marca (brandbook) */
+  --graphite:#151515; /* superficies elevadas sobre carbón */
+  --carbon:  #070707; /* carbón profundo: hero y CTA final */
+  --carbon-2:#0C0C0C; /* bandas oscuras: sectores, marcas */
+  /* Tinta */
+  --ink:     #0D0D0D;
+  --ink2:    #2A2A2A;
+  --muted:   #888880;
+  --muted2:  #BBBAB5;
+  /* Escala dorada */
+  --gold:    #B8913A; /* acento sobre fondos claros */
+  --gold-lt: rgba(184,145,58,0.1);
+  --gold-100:#FFE7B3; /* brillo del barrido "shiny" */
+  --gold-300:#D4B36A;
+  --gold-700:#8F6E24;
+  --champagne:#D8C08A; /* acento sobre fondos oscuros (itálica del titular) */
+  /* Funcionales */
+  --ok:      #3D6B4F;
+  --warn:    #9A6B2F;
+  --err:     #8C3A32;
+  --err-soft:#FF9B9B; /* error legible sobre carbón */
+  --live:    #22C55E; /* punto "en línea" sobre oscuro */
+  --wa:      #25D366; /* verde oficial WhatsApp */
+  --wa-dark: #1EBE5D;
+  --border:  rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.12);
+  --line:    rgba(255,255,255,.12); /* separadores sobre oscuro */
+}
+
+/* ── Surface: la base tipográfica y de fondo ─────────────── */
+.vs-surface{font-family:'DM Sans',sans-serif;background:var(--ivory);color:var(--dark);-webkit-font-smoothing:antialiased}
+.vs-surface--white{background:#fff}
+.vs-surface--bg{background:var(--bg)}
+.vs-surface--carbon{background:var(--carbon);color:#fff}
+.vs-surface--carbon2{background:var(--carbon-2);color:#fff}
+.vs-surface--dark{background:var(--dark);color:#fff}
+
+/* ── HeroTitle: el titular Playfair con itálica de acento ── */
+.vs-title{font-family:'Playfair Display',serif;font-weight:900;color:var(--ink);margin:0}
+.vs-title--dark{color:#fff}
+.vs-title--hero{font-size:clamp(64px,8.8vw,142px);line-height:.82;letter-spacing:-5px}
+.vs-title--display{font-size:clamp(44px,5.8vw,86px);line-height:.95;letter-spacing:-3px}
+.vs-title--title{font-size:clamp(26px,3vw,40px);line-height:1;letter-spacing:-1.5px}
+.vs-title em{font-style:italic;color:var(--gold)}
+.vs-title--dark em{color:var(--champagne)}
+/* Barrido "shiny" del titular del hero (copiado textual) */
+.vs-title--shiny em{font-style:italic;background-image:linear-gradient(100deg,var(--gold) 20%,#fff 45%,var(--gold-100) 50%,#fff 55%,var(--gold) 80%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:vs-shiny-sweep 3.5s linear infinite}
+@keyframes vs-shiny-sweep{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.vs-title--shiny em{animation:none;background-position:50% 0}}
+
+/* ── SectionHeading: eyebrow dorado + display ────────────── */
+.vs-eyebrow{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.vs-eyebrow::before{content:'';width:28px;height:1px;background:var(--gold)}
+.vs-eyebrow--dark{color:rgba(184,145,58,0.8)}
+.vs-eyebrow--dark::before{background:rgba(184,145,58,0.5)}
+.vs-section-heading .vs-title{margin-bottom:0}
+
+/* ── Button ──────────────────────────────────────────────── */
+.vs-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-transform:uppercase;cursor:pointer;border:none;background:none;transition:all .25s;font-family:'DM Sans',sans-serif;border-radius:0}
+.vs-btn:disabled{opacity:.6;transform:none;cursor:not-allowed}
+.vs-btn--full{width:100%}
+/* hero-primary */
+.vs-btn--champagne{min-height:52px;padding:0 26px;letter-spacing:2.2px;font-size:11px;font-weight:700;background:var(--champagne);color:var(--dark)}
+.vs-btn--champagne:hover{background:#fff;transform:translateY(-2px)}
+/* hero-secondary */
+.vs-btn--outline{min-height:52px;padding:0 26px;letter-spacing:2.2px;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.18);color:#fff;background:transparent}
+.vs-btn--outline:hover{border-color:var(--champagne);color:var(--champagne)}
+/* f-submit (claro) */
+.vs-btn--ink{padding:15px 24px;font-size:11px;font-weight:600;letter-spacing:3px;background:var(--ink);color:#fff}
+.vs-btn--ink:hover{background:var(--gold);transform:translateY(-2px)}
+/* f-submit del formulario oscuro */
+.vs-btn--gold{padding:15px 24px;font-size:11px;font-weight:600;letter-spacing:2px;background:var(--gold);color:#fff}
+.vs-btn--gold:hover{background:var(--gold-700)}
+/* wa-cta-link */
+.vs-btn--whatsapp{background:var(--wa);color:#fff;padding:13px 22px;font-size:12px;font-weight:700;letter-spacing:1.5px;border-radius:50px}
+.vs-btn--whatsapp:hover{background:var(--wa-dark);transform:translateY(-2px)}
+
+/* ── AvailBadge: la etiqueta de urgencia del hero ────────── */
+.vs-badge{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(216,192,138,.4);padding:6px 14px;background:rgba(255,255,255,.04)}
+.vs-badge span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:500}
+.vs-badge--light{border-color:rgba(184,145,58,.3);background:transparent}
+.vs-badge--light span{color:var(--gold)}
+.vs-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--champagne);flex-shrink:0;animation:vs-blink 2.5s infinite}
+.vs-badge-dot--live{background:var(--live)}
+@keyframes vs-blink{0%,100%{opacity:1}50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.vs-badge-dot{animation:none}}
+
+/* ── StatGroup: cifras del hero ──────────────────────────── */
+.vs-stats{display:flex;gap:46px;padding-top:24px;border-top:1px solid rgba(216,192,138,.25)}
+.vs-stat-n{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:#fff;line-height:1}
+.vs-stat-n em{font-style:normal;color:var(--gold);font-size:18px}
+.vs-stat-l{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-top:2px}
+
+/* ── SectorCard: celda de la banda oscura de sectores ────── */
+.vs-sector-card{background:var(--carbon-2);padding:38px 32px;min-height:260px;transition:background .25s}
+.vs-sector-card:hover{background:var(--graphite)}
+.vs-sector-num{font-size:10px;letter-spacing:2px;color:var(--champagne);font-weight:700;margin-bottom:42px}
+.vs-sector-card h3{font-family:'Playfair Display',serif;font-size:26px;line-height:1.1;margin:0 0 10px;color:#fff;font-weight:900}
+.vs-sector-card p{font-size:13px;line-height:1.65;color:rgba(255,255,255,.52);margin:0}
+
+/* ── TestimonialCard ─────────────────────────────────────── */
+.vs-test-card{border:1px solid var(--border2);padding:32px;position:relative;background:#fff;transition:box-shadow .25s;font-family:'DM Sans',sans-serif}
+.vs-test-card:hover{box-shadow:0 12px 40px rgba(0,0,0,0.07)}
+.vs-test-mark{font-size:48px;color:var(--gold);line-height:1;margin-bottom:16px;font-family:'Playfair Display',serif;opacity:.4}
+.vs-test-quote{font-size:14px;color:var(--ink2);line-height:1.75;margin:0 0 24px;font-weight:300}
+.vs-test-quote strong{font-weight:600;color:var(--ink)}
+.vs-test-sep{width:28px;height:1px;background:var(--gold);margin-bottom:20px}
+.vs-test-author{display:flex;align-items:center;gap:14px}
+.vs-test-avatar{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:1px;flex-shrink:0}
+.vs-test-name{font-size:13px;font-weight:600;color:var(--ink)}
+.vs-test-role{font-size:11px;color:var(--muted);margin-top:2px}
+.vs-test-badge{margin-left:auto;background:var(--gold-lt);border:1px solid rgba(184,145,58,0.3);color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 10px;white-space:nowrap}
+
+/* ── LuxuryIndex: franja de índice sobre carbón ──────────── */
+.vs-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+.vs-index > div{padding:20px 22px;border-right:1px solid rgba(255,255,255,.1)}
+.vs-index > div:last-child{border-right:0}
+.vs-index span{display:block;font-size:10px;letter-spacing:2px;color:var(--champagne);margin-bottom:8px}
+.vs-index strong{display:block;color:#fff;font-family:'Playfair Display',serif;font-size:18px;line-height:1.05;font-weight:700}
+
+/* ── FormField ───────────────────────────────────────────── */
+.vs-field{font-family:'DM Sans',sans-serif}
+.vs-field label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:500}
+.vs-field input,.vs-field textarea,.vs-field select{width:100%;padding:11px 14px;background:var(--bg);border:1px solid var(--border2);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .2s;-webkit-appearance:none;border-radius:0;box-sizing:border-box}
+.vs-field input:focus,.vs-field textarea:focus,.vs-field select:focus{border-color:var(--gold)}
+.vs-field textarea{resize:vertical;min-height:72px}
+.vs-field--dark label{color:rgba(255,255,255,0.4)}
+.vs-field--dark input,.vs-field--dark textarea,.vs-field--dark select{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff}
+.vs-field--dark input::placeholder,.vs-field--dark textarea::placeholder{color:rgba(255,255,255,0.25)}
+.vs-field--dark input:focus,.vs-field--dark textarea:focus,.vs-field--dark select:focus{border-color:var(--champagne)}
+.vs-field--dark select option{background:var(--graphite);color:#fff}
+
+/* ── FaqItem ─────────────────────────────────────────────── */
+.vs-faq{border-bottom:1px solid var(--border2);font-family:'DM Sans',sans-serif}
+.vs-faq details{padding:24px 0}
+.vs-faq summary{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;line-height:1.3}
+.vs-faq summary::-webkit-details-marker{display:none}
+.vs-faq summary::after{content:'+';font-family:'DM Sans',sans-serif;font-size:20px;font-weight:300;color:var(--gold);flex-shrink:0;margin-top:-2px;transition:transform .25s}
+.vs-faq details[open] summary::after{transform:rotate(45deg)}
+.vs-faq details[open] summary{color:var(--gold)}
+.vs-faq-answer{font-size:13px;color:var(--muted);line-height:1.75;padding-top:12px;max-width:380px}
+
+/* ── ProcessTimeline: la espina del Método Vértice ───────── */
+/* Valores de .metodo-* de la landing. El punto es CIRCULAR (12px,
+   border-radius 50%) — mismo lenguaje del punto del AvailBadge. */
+.vs-timeline{position:relative;max-width:760px;padding-left:32px;font-family:'DM Sans',sans-serif}
+.vs-timeline-track{position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--border2)}
+.vs-timeline-step{position:relative;padding:0 0 56px 36px}
+.vs-timeline-step:last-child{padding-bottom:0}
+.vs-timeline-dot{position:absolute;left:-32px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);transition:background .3s,border-color .3s,transform .3s}
+.vs-timeline-step--active .vs-timeline-dot{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+.vs-timeline-num{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:8px}
+.vs-timeline-title{font-family:'Playfair Display',serif;font-size:clamp(19px,2.4vw,26px);font-weight:700;color:var(--ink);margin-bottom:8px;line-height:1.15}
+.vs-timeline-desc{font-size:13px;color:var(--muted);line-height:1.7;max-width:520px}
+/* Variante oscura: acento champagne (regla de marca sobre carbón) */
+.vs-timeline--dark .vs-timeline-track{background:var(--line)}
+.vs-timeline--dark .vs-timeline-dot{background:var(--graphite);border-color:rgba(255,255,255,.25)}
+.vs-timeline--dark .vs-timeline-step--active .vs-timeline-dot{background:var(--champagne);border-color:var(--champagne)}
+.vs-timeline--dark .vs-timeline-num{color:var(--champagne)}
+.vs-timeline--dark .vs-timeline-title{color:#fff}
+.vs-timeline--dark .vs-timeline-desc{color:rgba(255,255,255,.52)}
+@media(max-width:600px){.vs-timeline{padding-left:26px}.vs-timeline-track{left:3px}.vs-timeline-dot{left:-26px;width:10px;height:10px}.vs-timeline-step{padding-bottom:40px}}
+
+/* ── DiamondDivider: el ✦ editorial entre líneas finas ───── */
+/* El glifo ✦ dorado de 10px es el de los trust items y el ticker. */
+.vs-divider{display:flex;align-items:center;gap:16px;color:var(--gold)}
+.vs-divider::before,.vs-divider::after{content:'';flex:1;height:1px;background:var(--border2)}
+.vs-divider span{font-size:10px;line-height:1}
+.vs-divider--dark{color:var(--champagne)}
+.vs-divider--dark::before,.vs-divider--dark::after{background:var(--line)}
+
+/* ── WhatsAppButton ──────────────────────────────────────── */
+.vs-wa{display:inline-flex;align-items:center;gap:10px;background:var(--wa);color:#fff;padding:12px 20px;box-shadow:0 4px 24px rgba(37,211,102,0.35);text-decoration:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all .25s;border-radius:50px}
+.vs-wa:hover{background:var(--wa-dark);transform:translateY(-3px)}
+.vs-wa svg{width:18px;height:18px;flex-shrink:0}
+.vs-wa--floating{position:fixed;bottom:28px;right:28px;z-index:999}

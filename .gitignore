@@ -8,3 +8,13 @@ node_modules
 
 # Estado local del CLI de Supabase, no es del proyecto
 supabase/.temp/
+
+# design-sync: scripts stageados, build regenerable y estado de máquina
+.ds-sync/
+ds-bundle/
+.design-sync/.cache/
+.design-sync/learnings/
+.design-sync/node_modules
+.design-sync/upload-list.txt
+design-system/dist/
+design-system/docs/guides/

@@ -1,0 +1,17 @@
+{
+  "projectId": "2b8df304-aa68-488d-95f3-ce71d40219a5",
+  "pkg": "@vertice/design-system",
+  "globalName": "VerticeDS",
+  "shape": "package",
+  "buildCmd": "npm run build --prefix design-system",
+  "cssEntry": "src/styles/vertice.css",
+  "docsDir": "docs",
+  "readmeHeader": ".design-sync/conventions.md",
+  "guidelinesGlob": ["docs/guides/**/*.md"],
+  "overrides": {
+    "SectorCard": { "cardMode": "column" },
+    "StatGroup": { "cardMode": "column" },
+    "HeroTitle": { "cardMode": "column" },
+    "SectionHeading": { "cardMode": "column" }
+  }
+}
