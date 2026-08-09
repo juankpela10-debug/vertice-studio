@@ -160,9 +160,30 @@ Regla: no exceder esta estructura ni mezclar hashtags genéricos de alcance (`#v
 | `--warn` | `#9A6B2F` | Advertencia |
 | `--err` | `#8C3A32` | Error de formulario/agente |
 
+**Superficie oscura (pases Premium/Rolex — ya en producción):**
+
+| Token | HEX | Uso |
+|---|---|---|
+| `--ivory` | `#F7F3EA` | Fondo base real del sitio (sustituyó a `--bg` como body) |
+| `--bg4` | `#E8E4DC` | Hover de superficies claras |
+| `--carbon` | `#070707` | Carbón profundo: hero y CTA final |
+| `--carbon-2` | `#0C0C0C` | Bandas oscuras: sectores, marcas |
+| `--graphite` | `#151515` | Superficies elevadas sobre carbón (hovers, dropdowns) |
+| `--champagne` | `#D8C08A` | **Acento sobre fondos oscuros** — la itálica del titular, CTAs sobre carbón |
+| `--gold-100` | `#FFE7B3` | Brillo del barrido "shiny" del titular |
+| `--line` | `rgba(255,255,255,.12)` | Separadores sobre oscuro |
+
+**Funcionales de interfaz (excepciones justificadas, no decorativas):**
+
+| Token | HEX | Uso |
+|---|---|---|
+| `--live` | `#22C55E` | Punto "en línea" parpadeante sobre carbón (el `--ok` de marca es ilegible ahí) |
+| `--err-soft` | `#FF9B9B` | Error legible sobre carbón |
+| `--wa` / `--wa-dark` | `#25D366` / `#1EBE5D` | Verde oficial de WhatsApp (botón WA únicamente) |
+
 Reglas duras:
 - El dorado **nunca** como color de texto de párrafo.
-- Sobre `--dark` usar `--gold-300`, no `--gold` (contraste).
+- Sobre `--dark`/`--carbon` usar `--champagne` (o `--gold-300`), no `--gold` (contraste).
 - Prohibido introducir cualquier color fuera de esta tabla (nada de azules/violetas "tech").
 
 ### Tipografía
@@ -336,14 +357,30 @@ Todo canal nuevo (Instagram, propuestas PDF, email) hereda estas mismas cinco re
   --border:  rgba(0,0,0,0.07);
   --border2: rgba(0,0,0,0.12);
 
-  /* Escala dorada (nueva) */
+  /* Superficie clara / oscura (pases Premium/Rolex, en producción) */
+  --ivory:    #F7F3EA;   /* fondo base real del sitio */
+  --bg4:      #E8E4DC;   /* hover de superficies claras */
+  --carbon:   #070707;   /* carbón profundo: hero, CTA final */
+  --carbon-2: #0C0C0C;   /* bandas oscuras: sectores, marcas */
+  --graphite: #151515;   /* superficies elevadas sobre carbón */
+  --line:     rgba(255,255,255,.12);
+
+  /* Escala dorada */
+  --gold-100: #FFE7B3;   /* brillo del barrido shiny */
   --gold-300: #D4B36A;   /* dorado sobre fondos oscuros */
   --gold-700: #8F6E24;   /* hover CTA / texto dorado pequeño sobre claro */
+  --champagne:#D8C08A;   /* acento sobre oscuro: itálica del titular, CTAs */
 
-  /* Estados (nuevos, desaturados) */
+  /* Estados (desaturados) */
   --ok:   #3D6B4F;
   --warn: #9A6B2F;
   --err:  #8C3A32;
+
+  /* Funcionales de interfaz */
+  --err-soft: #FF9B9B;   /* error legible sobre carbón */
+  --live:     #22C55E;   /* punto "en línea" sobre oscuro */
+  --wa:       #25D366;   /* verde oficial WhatsApp */
+  --wa-dark:  #1EBE5D;
 
   /* Tipografía */
   --font-display: 'Playfair Display', serif;
