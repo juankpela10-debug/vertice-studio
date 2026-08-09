@@ -154,11 +154,16 @@ Regla: no exceder esta estructura ni mezclar hashtags genéricos de alcance (`#v
 
 **Estados (nuevos — mínimos y desaturados para no romper la estética):**
 
-| Token | HEX | Uso |
-|---|---|---|
-| `--ok` | `#3D6B4F` | Éxito (lead recibido) |
-| `--warn` | `#9A6B2F` | Advertencia |
-| `--err` | `#8C3A32` | Error de formulario/agente |
+| Token | HEX | Uso | Semáforo de la radiografía |
+|---|---|---|---|
+| `--ok` | `#3D6B4F` | Éxito (lead recibido) | **Bien** |
+| `--warn` | `#9A6B2F` | Advertencia | **Mejorable** |
+| `--err` | `#8C3A32` | Error de formulario/agente | **Crítico** |
+
+El semáforo es el mapeo funcional oficial para la Radiografía Empresarial y todo
+entregable con hallazgos priorizados: `--err` = Crítico, `--warn` = Mejorable,
+`--ok` = Bien. No introducir rojos/ámbares/verdes ad hoc: el semáforo se pinta
+siempre con estos tres tokens.
 
 **Superficie oscura (pases Premium/Rolex — ya en producción):**
 
