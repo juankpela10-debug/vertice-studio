@@ -882,18 +882,19 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .dx-pregunta{ font-family:'Playfair Display',serif; font-size:clamp(24px,2.6vw,34px);
   line-height:1.15; color:#fff; margin:26px 0 10px; letter-spacing:-.6px }
 .dx-pregunta em{ font-style:italic; color:var(--champagne) }
-.dx-ayuda{ font-size:13.5px; line-height:1.65; color:rgba(255,255,255,.55); margin-bottom:22px }
+/* Lo que el consultor observa antes de preguntar. Va con filete dorado para que
+   se lea como voz de alguien y no como texto de ayuda de un formulario. Vacío
+   desaparece: en la primera pregunta todavía no ha observado nada.
 
-/* ── Las opciones de toque ──────────────────────────────────────────────── */
-.dx-opciones{ display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px }
-.dx-op{ font-family:inherit; font-size:14px; color:rgba(255,255,255,.9);
-  background:rgba(255,255,255,.05); border:1px solid rgba(216,192,138,.3);
-  padding:13px 20px; cursor:pointer; transition:background .18s,border-color .18s,color .18s }
-.dx-op:hover{ background:rgba(216,192,138,.14); border-color:var(--champagne) }
-.dx-op:focus-visible{ outline:2px solid var(--champagne); outline-offset:2px }
-.dx-op.dx-elegida{ background:var(--champagne); border-color:var(--champagne); color:var(--carbon); font-weight:600 }
+   Aquí vivían también `.dx-opciones` y `.dx-op`, los botones de los toques.
+   Se fueron con ellos el 12-08-2026: sin un solo elemento que las use, dejarlas
+   sería invitar a que alguien vuelva a poner botones sin saber por qué se
+   quitaron. */
+.dx-dice{ font-size:13.5px; line-height:1.65; color:rgba(255,255,255,.62);
+  border-left:2px solid rgba(216,192,138,.45); padding-left:13px; margin-bottom:15px }
+.dx-dice:empty{ display:none }
 
-/* ── El único campo libre del flujo, y el contacto ──────────────────────── */
+/* ── El campo de las respuestas, y el contacto ──────────────────────────── */
 .dx-campo{ width:100%; font-family:inherit; font-size:15px; line-height:1.6; color:#fff;
   background:rgba(255,255,255,.05); border:1px solid rgba(216,192,138,.3);
   padding:14px 16px; resize:vertical; min-height:104px }
@@ -1031,13 +1032,16 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 
 
     <!-- ═══════════════════════════════════════════════════════════════════
-         EL DIAGNÓSTICO EN CUATRO PASOS (dirección 1b del mockup).
+         EL DIAGNÓSTICO CONVERSADO (12-08-2026).
 
-         Vive dentro del héroe y está oculto hasta que alguien lo abre: el
-         `.ai-agent` de siempre sigue justo debajo y sigue siendo lo que se ve
-         al llegar. Nada del tubo que ya funciona depende de este bloque.
+         El armazón es el mismo que nació esta mañana con cuatro toques; lo que
+         cambió es la entrada. Donde había botones hay un campo de texto y un
+         agente que repregunta: un toque en «Restaurante» no dice nada que no
+         supiéramos, y una frase suya dice cómo piensa y con qué palabras nombra
+         lo que le duele.
 
-         Los identificadores `ai-*` NO se tocan ni se mueven: `registrarLead`,
+         Vive dentro del héroe y está oculto hasta que alguien lo abre. Los
+         identificadores `ai-*` NO se tocan ni se mueven: `registrarLead`,
          `completarLead` y el aviso a la Consola siguen encontrando lo suyo.
          ═══════════════════════════════════════════════════════════════════ -->
     <div class="dx" id="dx" hidden>
@@ -1046,19 +1050,18 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       <div class="dx-izq">
         <div class="dx-eyebrow">
           <span>Diagnóstico Estratégico</span>
-          <span class="dx-paso" id="dx-paso">1 de 4</span>
+          <span class="dx-paso" id="dx-paso">Pregunta 1</span>
         </div>
 
+        <!-- La observación del consultor va ARRIBA de su pregunta, que es el
+             orden en que piensa: primero la razón, después lo que pregunta. -->
+        <p class="dx-dice" id="dx-dice"></p>
         <h2 class="dx-pregunta" id="dx-pregunta"></h2>
-        <p class="dx-ayuda" id="dx-ayuda"></p>
 
-        <!-- Los tres cuerpos posibles de un paso. Solo uno visible a la vez. -->
-        <div class="dx-opciones" id="dx-opciones"></div>
-
+        <!-- Los dos cuerpos posibles. Solo uno visible a la vez. -->
         <div id="dx-libre" hidden>
-          <textarea class="dx-campo" id="dx-dolor" maxlength="600"
-            placeholder="Ej: los pedidos entran por WhatsApp a cualquier hora y se nos pierden; termino contestando yo de noche."></textarea>
-          <div id="dx-extra"></div>
+          <textarea class="dx-campo" id="dx-respuesta" maxlength="600"
+            placeholder="Contéstale con tus palabras, como se lo dirías a un socio. Esto es lo que de verdad se lee."></textarea>
         </div>
 
         <div id="dx-contacto" hidden>
@@ -1084,16 +1087,19 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       <aside class="dx-der">
         <div class="dx-doc-head">
           <span>Radiografía Empresarial</span>
-          <b id="dx-conteo">0 de 3 bloques</b>
+          <!-- Sin número escrito a mano: el documento no sabe todavía cuántos
+               bloques tendrá, porque eso lo decide la conversación. Se cuenta
+               en `dxBloque()` y en `dxFinal()`, nunca se teclea. -->
+          <b id="dx-conteo">Aún sin bloques</b>
         </div>
 
         <div class="dx-titular" id="dx-titular"></div>
         <div class="dx-sub" id="dx-sub"></div>
 
         <div class="dx-bloques" id="dx-bloques">
-          <div class="dx-hueco">Tres huecos esperando</div>
-          <div class="dx-hueco">Cada respuesta ensambla uno</div>
-          <div class="dx-hueco">El tercero llega al final</div>
+          <div class="dx-hueco">Huecos esperando</div>
+          <div class="dx-hueco">Lo que cuentas los va llenando</div>
+          <div class="dx-hueco">El último llega al final</div>
         </div>
 
         <div class="dx-doc-pie">
@@ -1103,17 +1109,25 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       </aside>
     </div>
 
-    <!-- LA CONVERSACIÓN LIBRE, YA NO ES LA PUERTA (12-08-2026).
-         Nace oculta. Antes vivía aquí como sección visible y eso creaba DOS
-         entradas al diagnóstico: los CTA llevaban a los cuatro pasos y quien
-         bajaba scrolleando se topaba con esta y conversaba con la versión
-         vieja. Se detectó en producción el mismo día del despliegue.
-         `dxProfundizar()` la muestra al final, como profundización opcional. -->
+    <!-- LA CONVERSACIÓN LIBRE, YA NO TIENE NINGUNA PUERTA (12-08-2026).
+         Por la mañana dejó de ser la entrada y quedó como profundización
+         opcional al final; por la tarde, cuando la conversación pasó a ser el
+         producto entero, dejó de tener sentido tener dos.
+
+         Nace oculta y NADA la abre: los seis CTA de la página entran todos por
+         `startDiagnostico()`. Esto importa porque el fallo de esta mañana fue
+         exactamente el contrario — los CTA iban bien y esta sección se quedó
+         visible al bajar scrolleando, así que había dos diagnósticos distintos
+         en la misma página y nadie lo caminó entero para verlo.
+
+         Se retira con sus ~700 líneas cuando el flujo nuevo lleve unos días
+         midiéndose. No antes: amputar y cambiar comportamiento a la vez es
+         cómo se pierden tardes enteras. -->
     <div class="ai-agent idle" id="ai-agent" hidden>
       <div class="ai-agent-head">
         <span class="ai-agent-dot"></span>
         <span class="ai-agent-label">Diagnóstico Estratégico Vértice · en vivo</span>
-        <span class="ai-agent-badge">2 min</span>
+        <span class="ai-agent-badge">4 min</span>
       </div>
       <!-- LA PUERTA — el lead se registra ANTES de conversar, no después.
            Ver directivas/PUERTA_DE_ENTRADA.md para por qué se invirtió el orden. -->
@@ -1125,7 +1139,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
           <input type="tel" id="ai-p-tel" placeholder="+57 300 123 4567" autocomplete="tel" maxlength="30" required>
         </div>
         <button type="submit" id="ai-puerta-btn">Empezar diagnóstico →</button>
-        <div class="ai-puerta-nota" id="ai-puerta-nota">Toma 2 minutos. Al continuar aceptas la <a href="/privacidad">política de datos</a>.</div>
+        <div class="ai-puerta-nota" id="ai-puerta-nota">Toma unos 4 minutos. Al continuar aceptas la <a href="/privacidad">política de datos</a>.</div>
       </form>
 
       <div class="ai-agent-body" id="ai-log" hidden></div>
@@ -1333,7 +1347,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       </div>
     </div>
     <div class="srv-feat-cta">
-      <a href="#ai-agent" class="srv-feat-btn" onclick="return startDiagnostico(event)">Iniciar diagnóstico →</a><span class="srv-feat-time">→ Toma 2 minutos</span>
+      <a href="#ai-agent" class="srv-feat-btn" onclick="return startDiagnostico(event)">Iniciar diagnóstico →</a><span class="srv-feat-time">→ Toma unos 4 minutos</span>
     </div>
   </div>
 
@@ -1584,7 +1598,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     </div>
     <div class="faq-item">
       <details>
-        <summary>¿Cómo empiezo?</summary><p class="faq-answer">Con el Diagnóstico Estratégico. Puedes hacerlo ahora mismo con el Scan de esta página (toma minutos) o dejarnos tus datos en el formulario. En menos de 24 horas recibes una dirección inicial basada en tu contexto.</p>
+        <summary>¿Cómo empiezo?</summary><p class="faq-answer">Con el Diagnóstico Estratégico. Puedes hacerlo ahora mismo con el Scan de esta página (toma unos 4 minutos) o dejarnos tus datos en el formulario. En menos de 24 horas recibes una dirección inicial basada en tu contexto.</p>
       </details>
     </div>
     <div class="faq-item">
@@ -1629,7 +1643,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 <section id="cta-final">
   <div class="cta-inner">
     <div class="cta-left reveal">
-      <div class="s-eye">Si prefieres escribirlo</div><h2 class="s-h2">Hablemos del problema<br>que quieres<br><em>resolver.</em></h2><p class="cta-sub">El camino corto es el <a href="#ai-agent" onclick="return startDiagnostico(event)" style="color:var(--champagne);text-decoration:none;border-bottom:1px solid rgba(216,192,138,.45)">Diagnóstico Estratégico de arriba</a>: toma dos minutos y sales con tu Radiografía Empresarial. Si prefieres dejarlo por escrito, cuéntame cómo opera tu empresa y qué te está frenando — te respondo con el diagnóstico de tu situación y el alcance recomendado.</p>
+      <div class="s-eye">Si prefieres escribirlo</div><h2 class="s-h2">Hablemos del problema<br>que quieres<br><em>resolver.</em></h2><p class="cta-sub">El camino corto es el <a href="#ai-agent" onclick="return startDiagnostico(event)" style="color:var(--champagne);text-decoration:none;border-bottom:1px solid rgba(216,192,138,.45)">Diagnóstico Estratégico de arriba</a>: toma unos 4 minutos y sales con tu Radiografía Empresarial. Si prefieres dejarlo por escrito, cuéntame cómo opera tu empresa y qué te está frenando — te respondo con el diagnóstico de tu situación y el alcance recomendado.</p>
       <div class="trust-row">
         <div class="trust-item">Radiografía Empresarial inicial</div>
         <div class="trust-item">Respuesta en menos de 24 horas</div>
@@ -2161,7 +2175,15 @@ async function completarLead() {
         id: aiState.leadId,
         firma: aiState.leadFirma,
         entendido: aiState.entendido || null,
-        descripcion: aiTranscript(1500),
+        /* 8000, y no 1500, desde el diagnóstico conversado.
+           Con los cuatro toques la transcripción eran tres turnos fabricados a
+           mano y cabía de sobra. Con hasta seis respuestas escritas se pasa de
+           1500 en la tercera, y lo que se quedaba fuera era el FINAL: impacto,
+           ticket y volumen — tres de las seis señales por las que el expediente
+           escala sin precio. El corte no se veía desde ninguna pantalla: la
+           conversación salía entera del navegador y llegaba a medias.
+           `api/lead.js` acepta 8000 en `MAX_DESCRIPCION` y la columna es `text`. */
+        descripcion: aiTranscript(8000),
       }),
     });
     const d = await r.json().catch(() => ({}));
@@ -2228,77 +2250,90 @@ function cerrarConversacion() {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   EL DIAGNÓSTICO EN CUATRO PASOS
+   EL DIAGNÓSTICO CONVERSADO
 
-   Sustituye a la conversación libre como puerta de entrada, por la corrección
-   1: pedir texto libre en la primera pregunta es la fricción máxima en el punto
-   más frágil, y en móvil es donde llega el tráfico.
+   La versión de cuatro toques duró un día: se desplegó el 12-08-2026 por la
+   mañana y por la tarde ya se sabía que un toque en «Restaurante» no dice nada
+   que no supiéramos. Una frase suya dice cómo piensa, qué le duele y con qué
+   palabras lo nombra — y con eso los hallazgos salen de otra categoría.
 
-   EL EQUILIBRIO entre fricción y calidad está en el paso 3, no en el número de
-   pasos: un texto libre de verdad —que es lo que el modelo analiza para que la
-   radiografía no salga genérica— más dos toques que aseguran lo básico. Cuatro
-   pantallas, no seis.
+   SE CONSERVA TODO EL ARMAZÓN de aquella mañana: el titular que se escribe
+   solo, la columna del documento, los bloques que se ensamblan, el contador, el
+   stream que solo enseña lo que de verdad corre y el asomo de móvil. Cambia la
+   entrada: donde había botones hay un campo de texto y un agente que repregunta.
 
-   Y esos dos toques no son solo para la radiografía: `empleados` y
-   `volumen_mensual` son dos de las seis señales de PRICING-VERTICE.md §3.1, las
-   mismas por las que hoy TODOS los expedientes escalan sin precio. Con el canal
-   del paso 2 son tres de seis aseguradas sin escribir una letra.
+   POR QUÉ ESTAS PREGUNTAS Y NO OTRAS. No las elegí yo: salen de
+   `modules/expediente/precio.ts` en la Consola. `clasificar()` deja el
+   expediente sin cifra en cuanto faltan DOS de las seis señales de PRICING
+   §3.1 — empleados, canal_comercial, sistemas_actuales, volumen_mensual,
+   vende_a, ticket_promedio. El flujo de toques recogía tres, así que TODOS los
+   expedientes escalaban, siempre, desde el primer día, y nadie lo había medido.
+   La lista completa y el criterio de cierre viven en `guiaDiagnostico()`, en
+   `api/chat.js`, que es quien conduce.
 
-   NO TOCA EL TUBO. Al llegar al paso 4 se llama a `registrarLead()` —el mismo
-   de siempre— y se alimenta `aiState` para que `completarLead()`, el aviso a la
-   Consola y el expediente funcionen exactamente igual que hoy.
+   EL RIESGO, ASUMIDO: la primera pregunta vuelve a ser un campo vacío, que es
+   donde más gente abandona en móvil. La mitigación es el documento armándose en
+   vivo — se ve que escribir produce algo. Si la caída sube, se sabrá por qué.
+
+   NO TOCA EL TUBO. Al final se llama a `registrarLead()` y se alimenta
+   `aiState` para que `completarLead()`, el aviso a la Consola y el expediente
+   funcionen exactamente igual que antes. El payload no cambia de forma.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const DX_PASOS = [
-  {
-    n: 1,
-    campo: 'sector',
-    pregunta: '¿A qué se dedica tu negocio?',
-    ayuda: 'Elige lo más parecido. Con eso empiezo a leer tu contexto.',
-    tipo: 'opciones',
-    opciones: ['Comercio o tienda', 'Restaurante o comida', 'Salud o consultorio',
-               'Servicios profesionales', 'Inmobiliaria', 'Otro'],
-    nota: 'Sin registro, sin teléfono, sin correo. Los datos se piden al final y solo para enviarte el documento.',
-  },
-  {
-    n: 2,
-    campo: 'canal',
-    pregunta: '¿Por dónde te escriben tus clientes?',
-    ayuda: 'El canal principal. Si son varios, el que más pesa.',
-    tipo: 'opciones',
-    opciones: ['WhatsApp', 'Instagram', 'Llamada', 'Página web', 'Presencial'],
-    nota: 'Con esto ya puedo decirte algo cierto sobre tu operación.',
-  },
-  {
-    n: 3,
-    campo: 'dolor',
-    pregunta: '¿Qué te está costando tiempo o ventas?',
-    ayuda: 'Cuéntalo con tus palabras, como se lo dirías a un socio. Esto es lo que de verdad leo.',
-    tipo: 'libre',
-    // Los dos toques que aseguran lo básico sin pedir que nadie escriba cifras.
-    extras: [
-      { campo: 'empleados', etiqueta: '¿Cuántas personas trabajan contigo?',
-        opciones: ['Solo yo', '2 a 5', '6 a 20', 'Más de 20'] },
-      { campo: 'volumen', etiqueta: '¿Cuántos pedidos o mensajes recibes al mes?',
-        opciones: ['Menos de 50', '50 a 200', '200 a 1.000', 'Más de 1.000'] },
-    ],
-    nota: 'Todavía no te pido ningún dato de contacto.',
-  },
-  {
-    n: 4,
-    campo: 'contacto',
-    pregunta: '¿A nombre de quién va la Radiografía?',
-    ayuda: 'Te llega en menos de 24 horas al WhatsApp que indiques.',
-    tipo: 'contacto',
-    nota: 'Nombre y celular no son peaje de entrada: son el sobre donde llega algo que ya está escrito. Al continuar aceptas la <a href="/privacidad">política de datos</a>.',
-  },
+/* El tope duro de preguntas. Viaja a `api/chat.js` en cada petición a propósito:
+   si el contador de la pantalla y el criterio del agente discreparan, el
+   visitante vería «Pregunta 6 de máx. 6» y después una séptima. El agente cierra
+   antes si ya tiene material — esto es el techo, no la meta. */
+const DX_TOPE_PREGUNTAS = 6;
+
+/* La primera pregunta la hacemos nosotros, no el agente. Dos razones: no puede
+   encadenar con lo que el visitante «acaba de decir» cuando todavía no ha dicho
+   nada, y una llamada al modelo antes de que escriba una letra son cuatro
+   segundos de espera en el punto exacto donde más gente se va. De la segunda en
+   adelante conduce él. */
+const DX_PRIMERA = '¿A qué se dedica tu negocio y a quién le vendes?';
+
+/* LAS PREGUNTAS DE RESERVA — para cuando el consultor no contesta.
+   No encadenan con lo que acaba de decir, que es justo lo que las hace peores:
+   son las mismas para todos. Pero cubren los seis territorios, así que el
+   expediente sigue recibiendo las señales que necesita para no escalar.
+
+   Sin esto, una caída del modelo en el primer turno mandaba al visitante
+   directo al formulario de contacto después de UNA respuesta: se le pedía el
+   teléfono sin haberle dado nada y la radiografía nacía con una frase. El
+   agente puede caerse; las preguntas no tienen por qué caerse con él. */
+const DX_RESERVA = [
+  '¿Por dónde te llegan hoy los clientes, y con qué te apoyas para atenderlos?',
+  '¿Qué es lo que más tiempo o ventas te está costando ahora mismo?',
+  '¿Has intentado ya resolverlo de alguna forma? Cuéntame qué pasó.',
+  '¿Cada cuánto te pasa eso, y cuánto deja más o menos un cliente como ese?',
+  '¿Cuánta gente trabaja contigo y cuántos pedidos o mensajes mueves al mes?',
 ];
 
+/* En qué turnos se pide un hallazgo. Ni en todos ni en uno.
+   En todos serían doce llamadas al modelo por diagnóstico: el doble de coste y
+   el doble de superficie de fallo para llenar una columna que no necesita seis
+   bloques. Si al probarlo el documento se ve vacío entre pregunta y pregunta,
+   se pone [1,2,3,4,5,6] aquí y no hay que tocar nada más. */
+const DX_TURNOS_CON_HALLAZGO = [2, 4, 6];
+
+const DX_NOTA_PREGUNTAS =
+  'Sin registro, sin teléfono, sin correo. Los datos se piden al final y solo para enviarte el documento.';
+const DX_NOTA_CONTACTO =
+  'Nombre y celular no son peaje de entrada: son el sobre donde llega algo que ya está escrito. ' +
+  'Al continuar aceptas la <a href="/privacidad">política de datos</a>.';
+
 const dx = {
-  abierto: false, paso: 1,
-  sector: null, canal: null, dolor: '', empleados: null, volumen: null,
+  abierto: false,
+  pregunta: 0,            // cuántas preguntas se han hecho ya
+  respuestas: [],         // lo que escribió, en orden
   sesionId: null, sesionFirma: null,
+  pasoMedido: 0,          // el último escalón 1-4 notificado a `sesiones_diagnostico`
+  sectorPendiente: null,  // la clasificación del agente, esperando a viajar con un paso
   bloques: 0,
+  enviando: false,
+  tituloPintado: '',
+  tecleando: null,        // el intervalo que escribe el titular, para poder pararlo
 };
 
 const $dx = (id) => document.getElementById(id);
@@ -2317,6 +2352,25 @@ async function dxSesion(cuerpo) {
   } catch (e) { return {}; }
 }
 
+/* El escalón del embudo. Sigue siendo 1-4 como cuando había cuatro pasos —la
+   tabla lo tiene en un CHECK y comparar con los datos de esta mañana vale más
+   que una escala nueva—, pero ahora significan:
+     1 · contestó la primera            3 · terminó el interrogatorio
+     2 · contestó la segunda            4 · dejó el contacto
+   El sector, cuando el agente ya lo ha clasificado, viaja pegado a un avance:
+   el filtro `paso_alcanzado=lt.N` del endpoint descarta lo que no avanza, y
+   mandarlo solo lo perdería en silencio. */
+function dxMedir(paso) {
+  if (!dx.sesionId || paso <= dx.pasoMedido) return;
+  dx.pasoMedido = paso;
+  const cuerpo = { id: dx.sesionId, firma: dx.sesionFirma, paso: paso };
+  if (dx.sectorPendiente) {
+    cuerpo.sector = dx.sectorPendiente;
+    dx.sectorPendiente = null;
+  }
+  dxSesion(cuerpo);
+}
+
 function dxAbrir(e) {
   if (e && e.preventDefault) e.preventDefault();
   if (dx.abierto) { $dx('dx').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
@@ -2324,127 +2378,138 @@ function dxAbrir(e) {
   document.getElementById('hero').classList.add('dx-abierto');
   $dx('dx').hidden = false;
   track('dx_iniciado', {});
-  dxPintar(1);
+  dxPreguntar(DX_PRIMERA, '');
   $dx('dx').scrollIntoView({ behavior: 'smooth', block: 'center' });
   return false;
 }
 
-function dxPintar(n) {
-  const p = DX_PASOS[n - 1];
-  dx.paso = n;
-  $dx('dx-paso').textContent = n + ' de 4';
-  $dx('dx-pregunta').textContent = p.pregunta;
-  $dx('dx-ayuda').textContent = p.ayuda;
-  $dx('dx-nota').innerHTML = p.nota || '';
+/* ── Pintar un turno ──────────────────────────────────────────────────────
+   `dice` es lo que el consultor observó antes de preguntar; va encima de la
+   pregunta porque ese es el orden en que piensa. En la primera va vacío: aún
+   no ha observado nada, y fingir que sí sería el mismo pecado que el stream
+   que dice «leyendo tu sitio web». */
+function dxPreguntar(pregunta, dice) {
+  dx.pregunta++;
+  $dx('dx-paso').textContent = 'Pregunta ' + dx.pregunta + ' de máx. ' + DX_TOPE_PREGUNTAS;
+  $dx('dx-dice').textContent = dice || '';
+  $dx('dx-pregunta').textContent = pregunta;
+  $dx('dx-nota').innerHTML = DX_NOTA_PREGUNTAS;
+  $dx('dx-nota').style.color = '';
 
-  const cajas = { opciones: $dx('dx-opciones'), libre: $dx('dx-libre'), contacto: $dx('dx-contacto') };
-  cajas.opciones.innerHTML = '';
-  cajas.opciones.hidden = p.tipo !== 'opciones';
-  cajas.libre.hidden = p.tipo !== 'libre';
-  cajas.contacto.hidden = p.tipo !== 'contacto';
+  $dx('dx-libre').hidden = false;
+  $dx('dx-contacto').hidden = true;
+  const campo = $dx('dx-respuesta');
+  campo.value = '';
+  campo.disabled = false;
 
-  if (p.tipo === 'opciones') {
-    p.opciones.forEach((o) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'dx-op'; b.textContent = o;
-      b.onclick = () => dxElegir(p.campo, o, b);
-      cajas.opciones.appendChild(b);
-    });
-    // En los pasos de toque el botón sobra: elegir ES continuar. Un clic menos.
-    $dx('dx-seguir').hidden = true;
-  } else {
-    $dx('dx-seguir').hidden = false;
-    $dx('dx-seguir').textContent = n === 4 ? 'Enviar la Radiografía' : 'Continuar';
-    $dx('dx-seguir').disabled = false;
-  }
+  const b = $dx('dx-seguir');
+  b.hidden = false;
+  b.disabled = false;
+  b.textContent = 'Continuar';
 
-  if (p.tipo === 'libre') dxExtras(p.extras);
-  if (p.tipo === 'contacto') setTimeout(() => $dx('dx-nombre') && $dx('dx-nombre').focus(), 60);
+  if (window.matchMedia('(min-width:821px)').matches) setTimeout(() => campo.focus(), 60);
 }
 
-/* Los dos toques del paso 3, bajo el campo libre. */
-function dxExtras(extras) {
-  const cont = $dx('dx-extra');
-  if (cont.dataset.hecho) return;
-  cont.dataset.hecho = '1';
-  extras.forEach((ex) => {
-    const bloque = document.createElement('div');
-    bloque.style.marginTop = '18px';
-    const et = document.createElement('div');
-    et.className = 'dx-ayuda';
-    et.style.marginBottom = '9px';
-    et.textContent = ex.etiqueta;
-    const fila = document.createElement('div');
-    fila.className = 'dx-opciones';
-    fila.style.marginBottom = '0';
-    ex.opciones.forEach((o) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'dx-op'; b.textContent = o;
-      b.style.padding = '9px 15px'; b.style.fontSize = '13px';
-      b.onclick = () => {
-        dx[ex.campo] = o;
-        [...fila.children].forEach((c) => c.classList.remove('dx-elegida'));
-        b.classList.add('dx-elegida');
-      };
-      fila.appendChild(b);
-    });
-    bloque.appendChild(et); bloque.appendChild(fila);
-    cont.appendChild(bloque);
-  });
-}
+/* El último paso: el contacto. `dice` trae la lectura del negocio con la que el
+   agente cerró — primero se da, después se pide. */
+function dxPedirContacto(dice) {
+  $dx('dx-paso').textContent = 'Último paso';
+  $dx('dx-dice').textContent = dice || '';
+  $dx('dx-pregunta').textContent = '¿A nombre de quién va la Radiografía?';
+  $dx('dx-nota').innerHTML = DX_NOTA_CONTACTO;
+  $dx('dx-nota').style.color = '';
 
-async function dxElegir(campo, valor, btn) {
-  dx[campo] = valor;
-  [...btn.parentElement.children].forEach((c) => c.classList.remove('dx-elegida'));
-  btn.classList.add('dx-elegida');
-  track('dx_paso', { paso: dx.paso, campo: campo });
+  $dx('dx-libre').hidden = true;
+  $dx('dx-contacto').hidden = false;
 
-  if (dx.paso === 1) {
-    dxTitular(valor, null);
-    dxPie('Leyendo tu contexto');
-    // La sesión nace aquí, con el sector y nada más.
-    const d = await dxSesion({ sector: valor });
-    if (d && d.id) { dx.sesionId = d.id; dx.sesionFirma = d.firma; }
-    setTimeout(() => dxPintar(2), 260);
-    return;
-  }
+  const b = $dx('dx-seguir');
+  b.hidden = false;
+  b.disabled = false;
+  b.textContent = 'Enviar la Radiografía';
 
-  if (dx.paso === 2) {
-    dxTitular(dx.sector, valor);
-    dxSesion({ id: dx.sesionId, firma: dx.sesionFirma, paso: 2, canal: valor });
-    await dxHallazgo();
-    setTimeout(() => dxPintar(3), 260);
+  dxMedir(3);
+  track('dx_interrogatorio_fin', { preguntas: dx.pregunta, respuestas: dx.respuestas.length });
+  if (window.matchMedia('(min-width:821px)').matches) {
+    setTimeout(() => $dx('dx-nombre') && $dx('dx-nombre').focus(), 60);
   }
 }
 
 /* ── El titular que se compone (mecanismo 4 del encargo) ──────────────────
    Se escribe carácter a carácter y, al terminar, la palabra clave pasa a
    itálica dorada — como si el sistema decidiera en ese instante qué importa.
-   Dos segundos, un solo efecto. Con `prefers-reduced-motion` aparece y ya. */
-function dxTitular(sector, canal) {
+   Dos segundos, un solo efecto. Con `prefers-reduced-motion` aparece y ya.
+
+   La clave puede ser nula, y entonces no se dora nada. Antes era el canal, que
+   salía de un botón; ahora sale de la clasificación del agente, y si esa
+   palabra no aparece en el titular NO se dora otra al azar: subrayar en dorado
+   una palabra cualquiera es peor que no subrayar ninguna. */
+function dxTitular(texto, clave) {
   const el = $dx('dx-titular');
-  const texto = canal ? sector + ' que vende por ' + canal : sector;
-  const clave = canal || sector;
+  if (!texto || texto === dx.tituloPintado) return;
+  dx.tituloPintado = texto;
+  // El titular se escribe dos veces: primero con sus palabras y después con la
+  // lectura del agente. Si la segunda empieza con la primera todavía en marcha,
+  // las dos escriben en el mismo elemento y sale un texto mezclado.
+  if (dx.tecleando) clearInterval(dx.tecleando);
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   $dx('dx-sub').textContent = new Date().toLocaleDateString('es-CO',
     { day: 'numeric', month: 'long', year: 'numeric' }) + ' · en curso';
 
   const dorar = () => {
-    el.innerHTML = esc(texto).replace(esc(clave), '<em>' + esc(clave) + '</em>');
+    const seguro = esc(texto);
+    if (!clave) { el.innerHTML = seguro; return; }
+    const patron = esc(clave).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    el.innerHTML = seguro.replace(new RegExp(patron, 'i'), (m) => '<em>' + m + '</em>');
   };
   if (quieto) { dorar(); return; }
 
   el.textContent = '';
   let i = 0;
   const paso = Math.max(18, Math.round(2000 / Math.max(texto.length, 1)));
-  const t = setInterval(() => {
+  dx.tecleando = setInterval(() => {
     el.textContent = texto.slice(0, ++i);
-    if (i >= texto.length) { clearInterval(t); dorar(); }
+    if (i >= texto.length) { clearInterval(dx.tecleando); dx.tecleando = null; dorar(); }
   }, paso);
 }
 
-/* ── El documento: un bloque más ──────────────────────────────────────── */
+/* QUÉ PALABRA SE DORA. La primera versión doraba la clasificación del agente
+   —«comercio»—, y caminando el flujo se vio que casi nunca aparece en el
+   titular: «Distribuidora de insumos para restaurantes» no contiene la palabra
+   comercio, así que no se doraba nada y el mecanismo se perdía.
+
+   Se dora la palabra más larga que el titular COMPARTE con lo primero que él
+   escribió. Aquí sale «Distribuidora», que es exactamente como él nombró su
+   negocio — que era el punto: el documento habla con sus palabras, no con las
+   nuestras. Si no comparten ninguna, no se dora ninguna. */
+const DX_VACIAS = ['somos', 'tenemos', 'vendemos', 'nuestra', 'nuestro', 'nuestros',
+  'para', 'con', 'una', 'unos', 'unas', 'los', 'las', 'del', 'que', 'por', 'como',
+  'desde', 'hasta', 'sobre', 'todo', 'tambien', 'pero', 'entre', 'cada', 'mas', 'muy'];
+
+function dxClave(titular) {
+  const limpia = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const primera = limpia(dx.respuestas[0] || '');
+  if (!primera) return null;
+  let mejor = '';
+  String(titular || '').split(/[^\p{L}\p{M}]+/u).forEach((p) => {
+    const n = limpia(p);
+    if (n.length < 5 || DX_VACIAS.indexOf(n) !== -1) return;
+    if (primera.indexOf(n) === -1) return;
+    if (n.length > mejor.length) mejor = p;
+  });
+  return mejor || null;
+}
+
+/* Un titular provisional con sus propias palabras, mientras el agente no haya
+   clasificado nada. Se corta por la primera pausa: «vendemos ropa por internet,
+   sobre todo a mujeres jóvenes» → «vendemos ropa por internet». */
+function dxTitularProvisional(texto) {
+  const corte = String(texto || '').split(/[.,;\n]/)[0].trim();
+  if (!corte) return;
+  dxTitular(corte.length > 64 ? corte.slice(0, 64).trim() + '…' : corte, null);
+}
+
+/* ── El documento: un bloque más ──────────────────────────────────────────── */
 const DX_MARCAS = { hecho: '●', inferencia: '◐', hipotesis: '○' };
 const DX_TIPOS = { hecho: 'Hecho', inferencia: 'Inferencia', hipotesis: 'Hipótesis' };
 
@@ -2465,13 +2530,22 @@ function dxBloque({ marca, titulo, nota, velado }) {
     '</div>';
   cont.appendChild(d);
 
-  $dx('dx-conteo').textContent = dx.bloques + ' de 3 bloques';
-  dxPie(dx.bloques + (dx.bloques === 1 ? ' hallazgo' : ' hallazgos'));
+  // Se cuenta lo que hay, nunca lo que se esperaba tener: el número de bloques
+  // depende de la conversación y no se sabe hasta que termina.
+  //
+  // Y el pie cuenta solo los VISIBLES, que es lo que él puede leer. Con el
+  // modelo de hallazgos caído el documento acaba con un único bloque velado, y
+  // un pie que anunciara «1 hallazgo» sobre algo que está borroso sería la
+  // misma clase de mentira pequeña que el «1 de 3 visibles» de esta mañana.
+  const visibles = document.querySelectorAll('.dx-bloque:not(.dx-velado)').length;
+  $dx('dx-conteo').textContent = dx.bloques + (dx.bloques === 1 ? ' bloque' : ' bloques');
+  dxPie(visibles === 0
+    ? 'Sin hallazgos aún'
+    : visibles + (visibles === 1 ? ' hallazgo' : ' hallazgos'));
   d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   // En móvil el documento queda debajo y no se ve: el hallazgo asoma sobre la
-  // conversación dos segundos y se pliega. Es lo que el mockup resolvía con un
-  // cajón arrastrable — el arrastre es la parte cara y no bloquea publicar.
+  // conversación dos segundos y se pliega.
   if (window.matchMedia('(max-width:820px)').matches && !velado) dxAsomar(titulo, nota);
   return d;
 }
@@ -2511,76 +2585,216 @@ function dxStream(pasos) {
   };
 }
 
-
 /* ── Los hallazgos: lo que el modelo observa de lo ya contestado ──────────
-   El stream de arriba lista SOLO lo que de verdad ocurre mientras esto corre.
-   Nada de «leyendo tu sitio web» ni «comparando con tu competencia»: el backend
-   no hace ninguna de las dos, y un sistema que exige fuente para cada dato no
-   puede tener una interfaz que finge trabajo. */
-async function dxHallazgo() {
-  const conDolor = Boolean(dx.dolor);
-  const pasos = conDolor
-    ? ['Leyendo lo que escribiste', 'Buscando el patrón', 'Redactando el hallazgo']
-    : ['Leyendo tus respuestas', 'Redactando el hallazgo'];
-  const stream = dxStream(pasos);
-  stream.hecha(0);
-
+   Se le manda lo mismo que sabe leer desde el primer día: la primera respuesta
+   como «a qué se dedica» y el resto como «qué le está costando». El contrato
+   del modo hallazgo NO se toca, y la regla del marcador —hecho / inferencia /
+   hipótesis, y ante la duda se baja— tampoco: hay una prueba que la exige. */
+async function dxHallazgo(stream) {
   let hallazgos = [];
   try {
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        sector: dx.sector, canal: dx.canal, dolor: dx.dolor,
-        empleados: dx.empleados, volumen: dx.volumen,
+        sector: dx.respuestas[0] || '',
+        dolor: dx.respuestas.slice(1).join('\n\n'),
       }),
     });
     const d = await r.json().catch(() => ({}));
     hallazgos = Array.isArray(d.hallazgos) ? d.hallazgos : [];
   } catch (e) { hallazgos = []; }
 
-  pasos.forEach((_, i) => stream.hecha(i));
+  if (stream) stream.hecha(1);
 
   // Lista vacía = el modelo no colaboró o la clave está caída. El flujo sigue:
   // quedarse sin un bloque es feo, romper el diagnóstico por eso sería peor.
   hallazgos.forEach((h) => dxBloque({ marca: h.marca, titulo: h.titulo, nota: h.nota }));
-  if (hallazgos.length) track('dx_hallazgo', { paso: dx.paso, n: hallazgos.length });
+  if (hallazgos.length) track('dx_hallazgo', { pregunta: dx.pregunta, n: hallazgos.length });
   return hallazgos.length;
 }
 
-/* ── El paso 3 y el 4 ─────────────────────────────────────────────────── */
-async function dxSeguirPaso() {
-  const b = $dx('dx-seguir');
+/* ── El consultor: la siguiente pregunta ──────────────────────────────────
+   Es el MISMO agente de `api/chat.js`, con su conversación por fases y su voz.
+   Lo único que cambia es `modo:'dx'`, que le dice cuántos turnos se le piden y
+   qué tiene que haber recogido antes de callarse.
 
-  if (dx.paso === 3) {
-    const t = ($dx('dx-dolor').value || '').trim();
-    // No se exige: quien no quiera escribir pasa igual. La fricción cero manda
-    // sobre la calidad del dato — el hallazgo saldrá más flojo y ya está.
-    dx.dolor = t;
-    b.disabled = true;
-    dxSesion({ id: dx.sesionId, firma: dx.sesionFirma, paso: 3 });
-    track('dx_paso', { paso: 3, conTexto: Boolean(t), largo: t.length });
-    await dxHallazgo();
-    b.disabled = false;
-    dxPintar(4);
+   Falla en silencio hacia adelante: si el modelo no contesta, no se le enseña
+   un error al visitante — se pasa al contacto con lo que haya. Una radiografía
+   con huecos vale más que un visitante plantado delante de un fallo. */
+async function dxConsultor() {
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: aiState.history,
+        modo: 'dx',
+        tope: DX_TOPE_PREGUNTAS,
+      }),
+    });
+    if (!r.ok) return null;
+    const d = await r.json().catch(() => null);
+    if (!d || typeof d.reply !== 'string' || !d.reply.trim()) return null;
+    return d;
+  } catch (e) { return null; }
+}
+
+/* Parte la respuesta del consultor en «lo que observa» y «lo que pregunta».
+   Su instrucción es exactamente esa forma —una observación y UNA pregunta—, así
+   que se corta por la última frase que termina en interrogante. Si no hay
+   ninguna, todo va como pregunta: es preferible una pregunta larga a perder
+   media respuesta por un corte que no encajó.
+
+   `hayPregunta` va aparte de `dice` a propósito. Una respuesta puede ser una
+   pregunta pelada, sin observación delante —«¿Qué te está costando tiempo o
+   ventas?»— y eso es perfectamente legítimo; lo que significa que la
+   conversación terminó es que no haya NINGUNA pregunta, no que no haya
+   observación. Confundir las dos cosas cerraba el diagnóstico a mitad. */
+function dxPartir(texto) {
+  const t = String(texto || '').replace(/\s+/g, ' ').trim();
+  const fin = t.lastIndexOf('?');
+  if (fin === -1) return { dice: '', pregunta: t, hayPregunta: false };
+  const inicio = Math.max(
+    t.lastIndexOf('. ', fin), t.lastIndexOf('¿', fin) - 1,
+    t.lastIndexOf('! ', fin), t.lastIndexOf(': ', fin)
+  );
+  if (inicio <= 0) return { dice: '', pregunta: t, hayPregunta: true };
+  return {
+    dice: t.slice(0, inicio + 1).trim(),
+    pregunta: t.slice(inicio + 1).trim(),
+    hayPregunta: true,
+  };
+}
+
+/* ── El turno: lo que pasa cuando el visitante contesta ───────────────────── */
+async function dxEnviarRespuesta() {
+  if (dx.enviando) return;
+  const campo = $dx('dx-respuesta');
+  const texto = (campo.value || '').trim();
+  if (texto.length < 2) { dxAviso('Cuéntame aunque sea una frase: es lo que se lee.'); return; }
+
+  dx.enviando = true;
+  dx.respuestas.push(texto);
+  aiState.history.push({ role: 'user', content: texto });
+  aiState.turns = dx.respuestas.length;
+
+  const b = $dx('dx-seguir');
+  b.disabled = true;
+  b.textContent = 'Un momento…';
+  campo.disabled = true;
+  track('dx_respuesta', { pregunta: dx.pregunta, largo: texto.length });
+
+  // La sesión nace con la primera respuesta, no antes: una sesión de alguien
+  // que abrió el diagnóstico y no escribió nada no es un escalón del embudo,
+  // es un scroll.
+  if (dx.respuestas.length === 1) {
+    dxTitularProvisional(texto);
+    dxPie('Leyendo tu contexto');
+    const d = await dxSesion({});
+    if (d && d.id) { dx.sesionId = d.id; dx.sesionFirma = d.firma; dx.pasoMedido = 1; }
+  } else {
+    dxMedir(2);
+  }
+
+  const conHallazgo = DX_TURNOS_CON_HALLAZGO.indexOf(dx.respuestas.length) !== -1;
+  const pasos = conHallazgo
+    ? ['Leyendo lo que escribiste', 'Redactando el hallazgo', 'Preparando la siguiente pregunta']
+    : ['Leyendo lo que escribiste', 'Preparando la siguiente pregunta'];
+  const stream = dxStream(pasos);
+  stream.hecha(0);
+
+  // Las dos llamadas van EN PARALELO porque son independientes: el hallazgo
+  // mira lo que ya contestó y el consultor prepara lo siguiente. En serie, el
+  // visitante esperaría las dos esperas seguidas para ver lo mismo.
+  const [d] = await Promise.all([
+    dxConsultor(),
+    conHallazgo ? dxHallazgo(stream) : Promise.resolve(0),
+  ]);
+  stream.hecha(pasos.length - 1);
+
+  if (d && d.entendido) {
+    aiState.entendido = d.entendido;
+    // El titular se reescribe con la lectura del agente, que es la frase que
+    // mejor nombra el negocio, y ahí sí se dora — con la palabra que él mismo
+    // usó para nombrarlo. Ver `dxClave()`.
+    dxTitular(d.entendido.empresa, dxClave(d.entendido.empresa));
+  }
+  if (d && d.sector) dx.sectorPendiente = d.sector;
+
+  dx.enviando = false;
+  campo.disabled = false;
+
+  // El modelo no contestó: se sigue con las preguntas de reserva, que no son
+  // tan buenas pero recogen lo mismo. Solo se cierra si además se acabaron.
+  if (!d) {
+    const reserva = DX_RESERVA[dx.respuestas.length - 1];
+    track('dx_consultor_caido', { pregunta: dx.pregunta, hayReserva: Boolean(reserva) });
+    if (reserva && dx.respuestas.length < DX_TOPE_PREGUNTAS) {
+      // La pregunta de reserva entra en el historial como turno del consultor:
+      // es la que el visitante vio de verdad, y sin ella los mensajes dejarían
+      // de alternar y la siguiente llamada al modelo se caería por la forma.
+      aiState.history.push({ role: 'assistant', content: reserva });
+      dxPreguntar(reserva, '');
+      return;
+    }
+    dxPedirContacto('');
     return;
   }
 
-  if (dx.paso === 4) {
-    const nombre = ($dx('dx-nombre').value || '').trim();
-    const tel = ($dx('dx-tel').value || '').trim();
-    if (!nombre) { dxAviso('Dime tu nombre para poder enviártela.'); return; }
-    if ((tel.match(/\d/g) || []).length < 7) { dxAviso('Ese número parece incompleto.'); return; }
+  const partes = dxPartir(d.reply);
+  const seAcabo =
+    d.done ||                               // el servidor dice que era el último turno
+    Boolean(d.entendido) ||                 // ver abajo: el marcador ES el cierre
+    !partes.hayPregunta ||                  // no preguntó nada: es una despedida
+    dx.respuestas.length >= DX_TOPE_PREGUNTAS;
 
-    b.disabled = true; b.textContent = 'Preparando…';
-    await dxCerrar(nombre, tel);
+  /* POR QUÉ `entendido` CIERRA, y no la puntuación.
+     La primera versión miraba si la respuesta traía un interrogante. Caminando
+     el flujo entero salió lo que no se ve probando funciones sueltas: el cierre
+     del agente —«el problema no es conseguir más clientes: tu cuello está en el
+     relevo»— no lleva ni una pregunta, así que se pintó como la sexta pregunta,
+     con su campo vacío debajo esperando una respuesta a nada.
+
+     En este flujo el marcador [CONTEXTO] SÍ es la señal de cierre, al revés que
+     en la conversación libre —donde ofrecer la radiografía a propósito no
+     termina nada—, porque `guiaDiagnostico()` le pide emitirlo justo cuando
+     cierra y sin preguntas nuevas. Y el servidor no lo honra antes del tercer
+     turno, así que no puede cerrar de más. */
+
+  if (seAcabo) {
+    // Su última respuesta entera es la lectura del negocio: se enseña completa,
+    // sin partir, encima de la petición de contacto.
+    aiState.history.push({ role: 'assistant', content: d.reply });
+    dxPedirContacto(String(d.reply).replace(/\s+/g, ' ').trim());
+    return;
   }
+
+  aiState.history.push({ role: 'assistant', content: d.reply });
+  dxPreguntar(partes.pregunta, partes.dice);
 }
 
 function dxAviso(t) {
   const n = $dx('dx-nota');
   n.textContent = t;
   n.style.color = 'var(--champagne)';
+}
+
+/* El botón hace dos cosas distintas según dónde esté el flujo. Una sola puerta
+   para que no pueda quedarse ninguna abierta por descuido — que es exactamente
+   el fallo que se coló esta mañana. */
+async function dxSeguirPaso() {
+  if ($dx('dx-contacto').hidden) { await dxEnviarRespuesta(); return; }
+
+  const nombre = ($dx('dx-nombre').value || '').trim();
+  const tel = ($dx('dx-tel').value || '').trim();
+  if (!nombre) { dxAviso('Dime tu nombre para poder enviártela.'); return; }
+  if ((tel.match(/\d/g) || []).length < 7) { dxAviso('Ese número parece incompleto.'); return; }
+
+  const b = $dx('dx-seguir');
+  b.disabled = true;
+  b.textContent = 'Preparando…';
+  await dxCerrar(nombre, tel);
 }
 
 /* ── EL CIERRE: aquí se engancha todo lo que ya funcionaba ────────────────
@@ -2591,51 +2805,44 @@ function dxAviso(t) {
      completarLead()  la completa, y AHÍ dentro se avisa a la Consola, que
                       prepara el expediente con Opus
 
-   Las cuatro respuestas se traducen a turnos de conversación porque eso es lo
-   que `api/radiografia.js` sabe leer, y porque ES lo que pasó: son cuatro cosas
-   que el visitante contestó. */
+   Y ahora `aiState.history` ES la conversación, turno por turno, tal como
+   ocurrió: ya no hay que fabricar turnos de mentira para que
+   `api/radiografia.js` tenga algo que leer. */
 async function dxCerrar(nombre, tel) {
   aiState.nombre = nombre;
   aiState.telefono = tel;
-  track('dx_paso', { paso: 4 });
+  track('dx_contacto', { preguntas: dx.pregunta, respuestas: dx.respuestas.length });
 
   await registrarLead(nombre, tel);
 
+  // El paso 4 va a mano y no por `dxMedir()`: es el único que además enlaza la
+  // sesión con la fila del lead, y ese id no existe hasta la línea de arriba.
   if (dx.sesionId) {
-    dxSesion({
+    dx.pasoMedido = 4;
+    const cuerpo = {
       id: dx.sesionId, firma: dx.sesionFirma, paso: 4,
       diagnostico_id: aiState.leadId || undefined,
-    });
+    };
+    // Si el agente clasificó tarde —o si no hubo paso 3 porque se cerró de
+    // golpe—, el sector se sube aquí. Es su última oportunidad de viajar.
+    if (dx.sectorPendiente) { cuerpo.sector = dx.sectorPendiente; dx.sectorPendiente = null; }
+    dxSesion(cuerpo);
   }
 
-  // Los turnos, en el orden en que ocurrieron.
-  const turnos = [
-    ['Mi negocio es: ' + dx.sector, '¿Por dónde te escriben tus clientes?'],
-    ['Me escriben por ' + dx.canal, '¿Qué te está costando tiempo o ventas?'],
-  ];
-  const tercero = [
-    dx.dolor || '(no lo detalló)',
-    dx.empleados ? 'Somos ' + dx.empleados : null,
-    dx.volumen ? 'Recibimos ' + dx.volumen + ' al mes' : null,
-  ].filter(Boolean).join('. ');
-  turnos.push([tercero, 'Gracias. Preparo tu Radiografía.']);
-
-  aiState.history = [];
-  turnos.forEach(([u, a]) => {
-    aiState.history.push({ role: 'user', content: u });
-    aiState.history.push({ role: 'assistant', content: a });
-  });
-  aiState.turns = turnos.length;
-
-  // Lo que `completarLead` escribe en la fila. Sale de lo que él contestó, no
-  // de una interpretación: `empresa` es su sector porque nunca le preguntamos
-  // el nombre del negocio, y decirlo así es más honesto que inventarlo.
-  aiState.entendido = {
-    empresa: dx.sector + (dx.empleados ? ' · ' + dx.empleados : ''),
-    problema: dx.dolor || ('Opera por ' + dx.canal + ' sin sistema de seguimiento'),
-    impacto: dx.volumen ? 'Mueve ' + dx.volumen + ' al mes' : 'Sin cuantificar todavía',
-    hipotesis: '',
-  };
+  /* SIN `entendido` NO HAY EXPEDIENTE. `api/lead.js` solo avisa a la Consola
+     cuando el contexto viene completo, así que si el agente nunca llegó a
+     emitir su marcador —se cayó, o el visitante contestó con monosílabos— se
+     arma con lo que él escribió. Sus palabras crudas son peores que la lectura
+     del agente, pero infinitamente mejores que una fila que nadie procesa. */
+  if (!aiState.entendido) {
+    track('dx_entendido_de_respaldo', { respuestas: dx.respuestas.length });
+    aiState.entendido = {
+      empresa: dx.respuestas[0] || 'No alcanzó a contarlo',
+      problema: dx.respuestas.slice(1).join(' · ') || 'No alcanzó a contarlo',
+      impacto: 'Sin cuantificar: la conversación no llegó hasta ahí',
+      hipotesis: '',
+    };
+  }
 
   dxFinal();
   await completarLead();
@@ -2644,58 +2851,41 @@ async function dxCerrar(nombre, tel) {
 /* La pantalla de cierre: el documento ya está pedido y se dice qué sigue. */
 function dxFinal() {
   $dx('dx-paso').textContent = 'Listo';
+  $dx('dx-dice').textContent = '';
   $dx('dx-pregunta').textContent = 'Tu Radiografía está en camino';
-  $dx('dx-ayuda').textContent =
+  $dx('dx-nota').innerHTML =
     'Llega a tu WhatsApp en menos de 24 horas, con los hallazgos completos y por dónde empezar.';
-  $dx('dx-opciones').hidden = true;
+  $dx('dx-nota').style.color = '';
   $dx('dx-libre').hidden = true;
   $dx('dx-contacto').hidden = true;
   $dx('dx-seguir').hidden = true;
 
-  // El tercer bloque, velado: existe, está escrito, y llega en el documento.
+  // El último bloque, velado: existe, está escrito, y llega en el documento.
   dxBloque({
     marca: 'hipotesis',
     titulo: 'Lo que te está costando cada mes',
     nota: 'Con sus supuestos a la vista, para que puedas discutirlo.',
     velado: true,
   });
-  // Se cuenta, no se escribe a mano: el visitante ve dos hallazgos si contó qué
-  // le duele y uno si no, y el rótulo tiene que decir lo que hay. Un documento
-  // que promete tres y enseña uno con la etiqueta equivocada es el tipo de
-  // detalle que hace dudar de todo lo demás.
+  // Se cuenta, no se escribe a mano: el visitante ve los bloques que hay, y el
+  // rótulo tiene que decir lo que hay. Un documento que promete tres y enseña
+  // uno con la etiqueta equivocada es el tipo de detalle que hace dudar de todo
+  // lo demás.
   const visibles = document.querySelectorAll('.dx-bloque:not(.dx-velado)').length;
   $dx('dx-conteo').textContent = visibles + ' de ' + dx.bloques + ' visibles';
-
-  // LA PROFUNDIZACIÓN, OPCIONAL. Aquí `chat.js` conserva su trabajo de
-  // consultor: quien quiera seguir alimenta la conversación completa y su
-  // radiografía sale mucho mejor. Quien no, ya terminó y no ve fricción.
-  const n = $dx('dx-nota');
-  n.innerHTML =
-    'Si quieres, <a href="#" id="dx-mas">cuéntame un poco más</a> y la radiografía sale más afinada. ' +
-    'Ya está pedida: esto es opcional.';
-  n.style.color = '';
-  const mas = document.getElementById('dx-mas');
-  if (mas) mas.onclick = (e) => { e.preventDefault(); dxProfundizar(); };
 }
 
-/* Devuelve la conversación de siempre, con todo lo ya contestado como contexto. */
-function dxProfundizar() {
-  track('dx_profundizar', {});
-  document.getElementById('hero').classList.remove('dx-abierto');
-  $dx('dx').hidden = true;
-  const ag = document.getElementById('ai-agent');
-  ag.hidden = false;
-  document.getElementById('ai-puerta').hidden = true;
-  document.getElementById('ai-log').hidden = false;
-  document.getElementById('ai-form').hidden = false;
-  aiState.history.forEach((m) => appendAiMsg(m.role === 'user' ? 'user' : 'bot', m.content));
-  appendAiMsg('bot',
-    'Cuéntame lo que quieras añadir, ' + (aiState.nombre || '').split(' ')[0] +
-    '. Cada detalle hace la radiografía más precisa.');
-  ag.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  const i = document.getElementById('ai-input');
-  if (i && window.matchMedia('(min-width:701px)').matches) i.focus();
-}
+/* NO QUEDA NINGUNA OTRA PUERTA AL DIAGNÓSTICO, y es el punto entero de este
+   comentario. Aquí vivía `dxProfundizar()`, que al terminar mandaba al visitante
+   a la conversación libre de `#ai-agent` desde un enlace de letra chica. Se fue
+   con el rediseño: la conversación dejó de ser un extra escondido al final y
+   pasó a ser el producto, así que ya no hay nada a lo que profundizar.
+
+   `#ai-agent` sigue en el DOM, oculto y sin una sola puerta que lo abra —
+   comprobado: los seis CTA de la página entran todos por `startDiagnostico()`.
+   Se retira entero, con sus ~700 líneas, cuando este flujo lleve unos días
+   midiéndose. Amputar y cambiar comportamiento en el mismo movimiento es cómo
+   se pierden tardes enteras. */
 
 function aiLog() { return document.getElementById('ai-log'); }
 
@@ -2995,8 +3185,13 @@ function esc(s) {
   ));
 }
 
+/* El formato `Visitante: … | Consultor: …` es contrato: `api/radiografia.js` y
+   la generación del expediente lo leen así. No se toca.
+   El techo por defecto sí subió de 1200 a 8000: quedarse en 1200 aquí era una
+   trampa esperando a la próxima persona que llamara a esta función sin pasar
+   el largo, y el corte no se ve desde ninguna pantalla. */
 function aiTranscript(maxLen) {
-  return aiState.history.map(m => (m.role === 'user' ? 'Visitante: ' : 'Consultor: ') + m.content).join(' | ').slice(0, maxLen || 1200);
+  return aiState.history.map(m => (m.role === 'user' ? 'Visitante: ' : 'Consultor: ') + m.content).join(' | ').slice(0, maxLen || 8000);
 }
 
 function radiografiaResumen(r) {

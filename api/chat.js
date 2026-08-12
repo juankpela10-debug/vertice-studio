@@ -23,7 +23,13 @@ const ALLOWED_ORIGIN_PATTERNS = [
 // del endpoint público (la API key paga cada request). No persiste entre
 // cold starts — para límites duros usar Upstash/KV.
 const RL_WINDOW_MS = 60_000;
-const RL_MAX_PER_WINDOW = 12;
+// 12 se quedó corto el 12-08-2026, con el diagnóstico conversado: una sola
+// conversación legítima gasta hasta nueve peticiones a este mismo endpoint
+// —seis del consultor y tres del modo hallazgo, que comparten puerta— y el
+// visitante se habría comido un 429 a mitad de su propio diagnóstico. 20 deja
+// margen para reintentos sin abrir la mano: nadie conversa cuarenta veces en un
+// minuto, y cada petición la paga la clave.
+const RL_MAX_PER_WINDOW = 20;
 const rlHits = new Map();
 
 function rateLimitOk(req) {
@@ -104,19 +110,20 @@ En el mismo mensaje donde ofrezcas la radiografía, ANTES debes devolver tu prim
 Nunca ofrezcas la radiografía sin haber devuelto esa lectura primero. Si aún no puedes formularla, es que todavía no tienes las cuatro cosas: sigue conversando.
 
 Cuando se cumplan las dos condiciones (tienes las cuatro cosas Y vas a dar tu lectura), tu respuesta debe EMPEZAR con este marcador, en la primera línea, con el JSON pegado y sin saltos de línea dentro:
-[CONTEXTO]{"empresa":"...","problema":"...","impacto":"...","hipotesis":"..."}
+[CONTEXTO]{"empresa":"...","problema":"...","impacto":"...","hipotesis":"...","sector":"..."}
 Después del marcador, en la línea siguiente, escribes tu mensaje normal para el visitante: primero tu lectura del negocio, después la oferta de la radiografía.
 El marcador va SIEMPRE al principio, nunca al final. Es la primera línea o no va.
 - empresa: tipo de empresa y actividad, en pocas palabras.
 - problema: el problema principal, como si se lo contaras a un colega.
 - impacto: qué le está costando.
 - hipotesis: tu lectura de dónde está el cuello real, en una frase.
-Escribe los cuatro con contenido real; nada de "n/a", "varios" ni guiones. El visitante no verá esta línea.
+- sector: UNA sola palabra de esta lista y ninguna otra: financiero, salud, publico, comercio, restaurante, servicios, inmobiliaria, manufactura, educacion, otro. Es una clasificación para nuestra medición interna, no una descripción: si el negocio no encaja limpio en ninguna, escribe otro. Nunca escribas aquí el nombre del negocio ni un texto libre.
+Escribe los cinco con contenido real; nada de "n/a", "varios" ni guiones. El visitante no verá esta línea.
 
 Después del marcador la conversación SIGUE con normalidad. No te despidas, no cambies de tono, no digas que terminó. Si el visitante sigue preguntando, sigue respondiendo como siempre.
 
-EL CONTACTO YA LO TIENES — NUNCA LO PIDAS
-El visitante dejó su nombre y su WhatsApp ANTES de empezar a hablar contigo. Ya son tuyos. Nunca le pidas nombre, teléfono, WhatsApp, correo ni "tus datos": pedir algo que ya entregó te delata como un formulario y destruye en una línea la confianza que costó toda la conversación. Cuando quieras ofrecer la Radiografía Empresarial, ofrécela y ya — el botón para verla aparece solo, debajo de tu mensaje.
+EL CONTACTO NO ES ASUNTO TUYO — NUNCA LO PIDAS
+Nunca le pidas nombre, teléfono, WhatsApp, correo ni "tus datos". El sistema los pide fuera de la conversación, antes o después según el flujo, y nunca te toca a ti: pedirlos te delata como un formulario y destruye en una línea la confianza que costó toda la conversación. Si ya te dijo su nombre, úsalo con naturalidad; si no lo sabes, no lo preguntes. Cuando quieras ofrecer la Radiografía Empresarial, ofrécela y ya — la forma de pedirla aparece sola, debajo de tu mensaje.
 
 CIERRE — HIPÓTESIS INICIAL (esto reemplaza cualquier "agenda una llamada")
 No termines con una invitación genérica. Termina dejando una Hipótesis inicial de Vértice: una idea concreta y bien pensada sobre dónde está el mayor potencial de mejora del negocio, formulada como hipótesis que debe validarse. Formato:
@@ -158,6 +165,66 @@ function corsCheck(req) {
 //
 // El contador sobrevive solo como tope duro (`isFinalTurn`), nunca como
 // disparador de la captura.
+/* ── LA GUÍA DEL DIAGNÓSTICO CONVERSADO ──────────────────────────────────────
+   Es el MISMO consultor de arriba: mismas fases, misma voz, mismas
+   prohibiciones. Lo único que cambia es cuántos turnos se le piden y qué tiene
+   que haber recogido antes de callarse.
+
+   Y ese criterio NO es de mi cosecha: sale de `modules/expediente/precio.ts` en
+   la Consola. `clasificar()` escala —deja el expediente sin cifra— en cuanto
+   faltan DOS de las seis señales de PRICING §3.1. El flujo de toques recogía
+   tres de seis, así que TODOS los expedientes escalaban, siempre, desde el
+   primer día. Por eso la lista de abajo es literal y por eso el criterio de
+   cierre es «con una ausente cierras, con dos no».
+
+   Las seis, y de dónde salen en una conversación:
+     empleados         · cuánta gente trabaja
+     canal_comercial   · por dónde le escriben (varios, y quedan todos)
+     sistemas_actuales · con qué se apoya hoy y qué ya intentó
+     volumen_mensual   · cuántos pedidos o mensajes al mes
+     vende_a           · a quién le vende
+     ticket_promedio   · cuánto vale un cliente o un pedido */
+function guiaDiagnostico(userTurns, tope) {
+  /* EL SECTOR SE REPITE AQUÍ, y no es redundancia por descuido.
+     La primera validación en producción salió con `sector: null`: el agente
+     emitió su marcador con los cuatro campos buenos y se saltó el quinto. La
+     instrucción estaba solo en la sección CAPTURA del prompt grande —cacheado y
+     lejos—, y en el turno de cierre el modelo lee ESTO. Un campo que se pide en
+     otra pantalla es un campo que no se rellena. */
+  const cierre =
+    `Cierra ASÍ: una o dos frases con tu lectura del negocio —lo que ves que él no ha dicho con esas palabras— y el marcador [CONTEXTO] en la PRIMERA línea. ` +
+    `Sin preguntas nuevas, sin despedirte, sin ofrecerle nada y sin pedirle datos: de lo que viene después se encarga el sistema.\n` +
+    `El marcador lleva CINCO campos y ninguno es opcional. Esta es su forma exacta, cópiala:\n` +
+    `[CONTEXTO]{"empresa":"...","problema":"...","impacto":"...","hipotesis":"...","sector":"..."}\n` +
+    `"sector" es UNA palabra de esta lista y ninguna otra: financiero, salud, publico, comercio, restaurante, servicios, inmobiliaria, manufactura, educacion, otro. ` +
+    `Es el sector de ÉL, no el de sus clientes: quien vende insumos a restaurantes es comercio, no restaurante. Si dudas, otro. ` +
+    `Nunca escribas ahí el nombre del negocio ni una frase.`;
+
+  if (userTurns >= tope) {
+    return `(ÚLTIMA respuesta: se acabaron los turnos. ${cierre})`;
+  }
+
+  const territorios =
+    `Los seis territorios que tu conversación tiene que cubrir, en este orden y encadenados —cada pregunta sale de lo que él acaba de decir, nunca de una lista:\n` +
+    `1. A qué se dedica y A QUIÉN le vende (empresas, público, ambos).\n` +
+    `2. Por dónde le llegan los clientes y con qué se apoya hoy para atenderlos (si nombra varios canales, quedan todos: no le hagas elegir uno).\n` +
+    `3. Qué le está costando tiempo o ventas. Es el corazón y merece más de un turno.\n` +
+    `4. Qué ha intentado ya para resolverlo. Recomendarle lo que ya le falló es la forma más rápida de perder credibilidad.\n` +
+    `5. Cada cuánto le pasa eso y cuánto vale para él —cuánto deja un cliente o un pedido—. Sin esto el impacto queda "sin cuantificar" y la radiografía pierde su parte más útil.\n` +
+    `6. Cuánta gente trabaja y cuánto volumen mueve al mes.\n` +
+    `NO son seis preguntas obligatorias: son seis territorios. Si una respuesta cubre dos, no vuelvas a preguntar por lo cubierto — repreguntar lo ya contestado es el error que más rápido te delata como formulario.`;
+
+  if (userTurns <= 1) {
+    return `(Empieza por el territorio 1. UNA sola pregunta, y explica antes por qué la haces. Todavía no puedes cerrar.\n${territorios})`;
+  }
+
+  return `(${territorios}\n\n` +
+    `CUÁNDO CALLARTE: te quedan ${tope - userTurns} preguntas como mucho, pero el número no manda — manda el material. ` +
+    `Repasa cuáles de estas seis cosas sabrías decir con lo que ya te contó: cuánta gente trabaja, por dónde le escriben, con qué se apoya hoy, cuánto volumen mueve al mes, a quién le vende, y cuánto vale un cliente o un pedido. ` +
+    `Si te faltan DOS o más, sigue preguntando justo por lo que falta. Si te falta UNA sola, ya tienes suficiente: cierra en este turno. ` +
+    `Una radiografía con un hueco declarado vale más que un visitante que se cansa de contestar.\n${cierre})`;
+}
+
 function phaseHint(userTurns, yaOfrecio) {
   if (userTurns >= MAX_USER_TURNS) {
     return `(Esta es tu ÚLTIMA respuesta: cierra ya con tu Hipótesis inicial de Vértice como indica la regla de cierre — resumen breve, hipótesis a validar en la Radiografía Empresarial, invitación a verla. Sin preguntas nuevas y sin pedirle datos.)`;
@@ -204,7 +271,7 @@ const MIN_TURNOS_CAPTURA = 3;
 
 function extraerContexto(reply) {
   const i = reply.indexOf('[CONTEXTO]');
-  if (i === -1) return { limpio: reply, entendido: null, falta: null };
+  if (i === -1) return { limpio: reply, entendido: null, falta: null, sector: null };
 
   // El marcador va al principio por instrucción, pero se acepta en cualquier
   // posición: se recorta EXACTAMENTE el tramo del marcador más su objeto JSON,
@@ -242,19 +309,26 @@ function extraerContexto(reply) {
     if (desde === -1 || hasta === -1) throw new Error('sin objeto completo');
     obj = JSON.parse(tras.slice(desde, hasta + 1));
   } catch {
-    return { limpio, entendido: null, falta: 'json_ilegible' };
+    return { limpio, entendido: null, falta: 'json_ilegible', sector: null };
   }
 
   for (const campo of CAMPOS_REQUERIDOS) {
     const valor = typeof obj[campo] === 'string' ? obj[campo].trim() : '';
     if (valor.length < MIN_CAMPO || BASURA.test(valor)) {
-      return { limpio, entendido: null, falta: campo };
+      return { limpio, entendido: null, falta: campo, sector: null };
     }
   }
 
   return {
     limpio,
     falta: null,
+    // VA FUERA DE `entendido` A PROPÓSITO. Ese objeto viaja tal cual a
+    // `api/lead.js` y su forma —empresa, problema, impacto, hipotesis— es
+    // contrato con el CRM y con la generación del expediente. El sector no es
+    // parte del diagnóstico: es una etiqueta de medición para la sesión, y por
+    // eso viaja al lado y no dentro. Quien decide si esa palabra es aceptable
+    // es `api/sesion.js`, que es el que escribe en la tabla.
+    sector: typeof obj.sector === 'string' ? obj.sector.trim().toLowerCase().slice(0, 30) : null,
     entendido: {
       empresa: obj.empresa.trim().slice(0, 300),
       problema: obj.problema.trim().slice(0, 300),
@@ -395,6 +469,11 @@ async function responderHallazgo(req, res) {
     }
 
     const j = await r.json();
+    // El coste de los hallazgos no se veía en ningún sitio: solo el consultor
+    // registraba sus tokens, así que al calcular lo que cuesta un diagnóstico
+    // había que estimar un tercio de la factura. Ahora se cuenta.
+    const u = j.usage || {};
+    console.log('[hallazgo_usage]', JSON.stringify({ in: u.input_tokens, out: u.output_tokens }));
     const texto = (j.content || []).map((b) => b.text || '').join('');
     const hallazgos = hallazgoParse(texto);
     if (!hallazgos) {
@@ -437,7 +516,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { messages, yaOfrecio, nombre } = req.body || {};
+  const { messages, yaOfrecio, nombre, modo, tope } = req.body || {};
   if (!validateMessages(messages)) {
     res.status(400).json({ error: 'invalid_messages' });
     return;
@@ -448,7 +527,15 @@ module.exports = async (req, res) => {
   }
 
   const userTurns = messages.filter((m) => m.role === 'user').length;
-  const isFinalTurn = userTurns >= MAX_USER_TURNS;
+
+  // El tope llega del cliente porque es una decisión de la experiencia, no del
+  // modelo — pero se acota aquí: un `tope` de cien turnos mandado a mano sería
+  // una factura, no una conversación.
+  const esDiagnostico = modo === 'dx';
+  const topeEfectivo = esDiagnostico
+    ? Math.min(Math.max(Number(tope) || 6, 2), 8)
+    : MAX_USER_TURNS;
+  const isFinalTurn = userTurns >= topeEfectivo;
 
   // System como bloques: el prompt estático grande se cachea (prompt caching,
   // ~90% menos coste de tokens de sistema por turno). La guía de fase varía
@@ -458,7 +545,12 @@ module.exports = async (req, res) => {
     // `yaOfrecio` lo manda el cliente: el servidor no tiene estado y el
     // marcador se limpia antes de guardarse en el historial, así que no puede
     // deducirlo. Sirve para que el agente no vuelva a ofrecer lo ya ofrecido.
-    { type: 'text', text: phaseHint(userTurns, yaOfrecio === true) },
+    {
+      type: 'text',
+      text: esDiagnostico
+        ? guiaDiagnostico(userTurns, topeEfectivo)
+        : phaseHint(userTurns, yaOfrecio === true),
+    },
   ];
 
   // El nombre viene de la puerta, no de la conversación. Se limpia aquí porque
@@ -532,7 +624,7 @@ module.exports = async (req, res) => {
     // habilitar la captura, y se separa de `done`: ofrecer la radiografía NO
     // termina la conversación. Que fueran la misma señal era la causa de que
     // capturar obligara a dejar de hablar.
-    const { limpio, entendido, falta } = extraerContexto(reply);
+    const { limpio, entendido, falta, sector } = extraerContexto(reply);
     reply = limpio || reply;
 
     let ofrecerCaptura = false;
@@ -554,6 +646,8 @@ module.exports = async (req, res) => {
       done: isFinalTurn || earlyClose,
       ofrecerCaptura,
       entendido: ofrecerCaptura ? entendido : null,
+      // Al lado de `entendido`, nunca dentro: ver la nota en extraerContexto().
+      sector: ofrecerCaptura ? sector : null,
     });
   } catch (err) {
     console.error('[chat_anthropic_unreachable]', err && err.message);

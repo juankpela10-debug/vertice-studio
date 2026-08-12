@@ -4,8 +4,31 @@
     {
       "name": "vertice-static",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["--yes", "serve", "-l", "3000", "."],
+      "runtimeArgs": [
+        "--yes",
+        "serve",
+        "-l",
+        "3000",
+        "."
+      ],
       "port": 3000
+    },
+    {
+      "name": "vertice-doble",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/doble_local.js"
+      ],
+      "autoPort": true
+    },
+    {
+      "name": "vertice-doble-lento",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/doble_local.js",
+        "--lento"
+      ],
+      "autoPort": true
     },
     {
       "name": "consola-vertice",

@@ -1,8 +1,10 @@
 // SESIÓN DEL DIAGNÓSTICO — el escalón que hoy no deja rastro.
 //
-// El rediseño invierte el orden: el visitante elige su sector, elige su canal,
-// recibe un hallazgo cierto, y SOLO ENTONCES se le pide el contacto. «Dar antes
-// de pedir».
+// El rediseño invierte el orden: el visitante cuenta su negocio, recibe un
+// hallazgo cierto, y SOLO ENTONCES se le pide el contacto. «Dar antes de pedir».
+//
+// (12-08-2026: los cuatro toques duraron un día. Ahora conversa y escribe; el
+// sector ya no se elige de una lista, lo clasifica el agente. Ver SECTORES.)
 //
 // Eso abre un agujero de medición. Hoy la fila de `diagnosticos` nace al cruzar
 // la puerta —en el primer segundo— y por eso se puede contar quién empezó y no
@@ -91,6 +93,47 @@ function corto(v, max) {
   return t || null;
 }
 
+/* ── EL SECTOR: VOCABULARIO CERRADO ──────────────────────────────────────────
+   Con el diagnóstico conversado ya nadie elige su sector de una lista: lo
+   cuenta con sus palabras. Guardar aquí ESE texto rompería en una línea la
+   promesa que este archivo hace por escrito y que la tabla repite en su
+   comentario — «sin datos personales a propósito». «Salud» no es un dato
+   personal; «Consultorio del Dr. Pérez» sí, y llegaría crudo.
+
+   Así que se guarda la CLASIFICACIÓN, no el relato. El agente la emite dentro
+   del marcador [CONTEXTO] (ver api/chat.js), y aquí se comprueba contra esta
+   lista antes de escribir: lo que no esté, cae en `otro`. Nunca se guarda una
+   palabra que no esté abajo.
+
+   ESTA LISTA ES LA FUENTE. `api/chat.js` la repite dentro del prompt porque el
+   modelo necesita conocer las palabras, pero quien decide es este archivo, que
+   es el que toca la base. Si se añade un sector, se añade en los dos sitios y
+   en la migración que documenta la columna — ya sabemos lo que cuesta olvidar
+   la tercera copia de una lista.
+
+   Los tres primeros no son decorativos: `financiero`, `salud` y `publico` son
+   exactamente los `sectoresQueEscalan` de PRICING §3.3.3, y por eso tienen que
+   poder distinguirse aquí. */
+const SECTORES = [
+  'financiero',
+  'salud',
+  'publico',
+  'comercio',
+  'restaurante',
+  'servicios',
+  'inmobiliaria',
+  'manufactura',
+  'educacion',
+  'otro',
+];
+
+function sectorNormalizado(v) {
+  if (typeof v !== 'string') return null;
+  const t = v.trim().toLowerCase();
+  if (!t) return null;
+  return SECTORES.includes(t) ? t : 'otro';
+}
+
 async function supa(ruta, opciones) {
   const url = process.env.CONSOLE_SUPABASE_URL;
   const key = process.env.CONSOLE_SUPABASE_SERVICE_KEY;
@@ -138,7 +181,11 @@ module.exports = async (req, res) => {
 
     const cambios = { paso_alcanzado: paso };
     if (b.canal) cambios.canal = corto(b.canal);
-    if (b.sector) cambios.sector = corto(b.sector);
+    // El sector llega tarde y una sola vez: cuando el agente ya entendió el
+    // negocio y lo clasifica. Viaja pegado a un avance de paso a propósito —
+    // el filtro `paso_alcanzado=lt.N` de abajo descarta las peticiones que no
+    // avanzan, y un sector enviado solo se perdería en silencio.
+    if (b.sector) cambios.sector = sectorNormalizado(b.sector);
     if (b.diagnostico_id && UUID_RE.test(String(b.diagnostico_id))) {
       cambios.diagnostico_id = b.diagnostico_id;
     }
@@ -166,12 +213,19 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // ── PRIMER MOMENTO: nace la sesión con el sector ──────────────────────────
-  const sector = corto(b.sector);
-  if (!sector) {
-    res.status(400).json({ error: 'falta_sector' });
-    return;
-  }
+  // ── PRIMER MOMENTO: nace la sesión, ya sin sector ─────────────────────────
+  //
+  // Antes el sector era obligatorio porque era el primer toque: no había forma
+  // de llegar aquí sin haberlo elegido. Ahora la sesión nace cuando el visitante
+  // manda su PRIMERA RESPUESTA ESCRITA, y en ese instante nadie ha clasificado
+  // nada todavía; el sector llega después, en el PATCH, cuando el agente entiende
+  // el negocio. La columna es nula a propósito y una sesión sin sector es un
+  // dato cierto: alguien que se fue antes de que se pudiera clasificar.
+  //
+  // Exigirlo aquí obligaría a retrasar el nacimiento de la fila hasta la tercera
+  // o cuarta pregunta, y con ello se perdería justo la medición por la que existe
+  // esta tabla: quién empieza y no termina.
+  const sector = sectorNormalizado(b.sector);
 
   try {
     // Sin `tenant_id`: la columna lo tiene por defecto, igual que `diagnosticos`.
@@ -179,7 +233,7 @@ module.exports = async (req, res) => {
     const r = await supa('sesiones_diagnostico', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
-      body: JSON.stringify({ sector, paso_alcanzado: 1 }),
+      body: JSON.stringify(sector ? { sector, paso_alcanzado: 1 } : { paso_alcanzado: 1 }),
     });
     if (!r || !r.ok) {
       console.error('[sesion_insert_error]', r && r.status, r ? await r.text().catch(() => '') : '');

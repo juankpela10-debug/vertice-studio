@@ -28,6 +28,22 @@ const ALLOWED_ORIGIN_PATTERNS = [
 ];
 const MAX_FIELD = 2000;
 
+// LA DESCRIPCIÓN TIENE SU PROPIO TECHO, y mucho más alto que el resto.
+//
+// Con el diagnóstico de toques cabía de sobra en 2000: tres turnos fabricados a
+// mano. Con el diagnóstico conversado son hasta seis respuestas escritas por el
+// visitante, y `MAX_FIELD` cortaba por el FINAL — justo donde viven el impacto,
+// el ticket y el volumen, que son tres de las seis señales de PRICING §3.1. El
+// expediente habría seguido escalando por falta de señales que sí se
+// preguntaron, y el motivo no se habría visto en ningún sitio.
+//
+// 8000 caberá siempre: la columna es `text` en Postgres (sin límite) y son unos
+// 2000 tokens de entrada para el Opus que arma el expediente, ruido al lado de
+// los 8000 de salida que ese modelo ya gasta. Los demás campos —nombre,
+// teléfono, correo— siguen con `MAX_FIELD`: ahí un texto largo es un ataque, no
+// un diagnóstico.
+const MAX_DESCRIPCION = 8000;
+
 const RL_WINDOW_MS = 60_000;
 const RL_MAX_PER_WINDOW = 5;
 const rlHits = new Map();
@@ -66,6 +82,11 @@ function corsCheck(req) {
 
 function clean(v) {
   return typeof v === 'string' ? v.slice(0, MAX_FIELD) : '';
+}
+
+/** La transcripción completa. Ver `MAX_DESCRIPCION`: se corta por el final. */
+function limpiarDescripcion(v) {
+  return typeof v === 'string' ? v.slice(0, MAX_DESCRIPCION) : '';
 }
 
 // ── La firma del id ─────────────────────────────────────────────────────────
@@ -136,7 +157,7 @@ module.exports = async (req, res) => {
     negocio: clean(b.negocio),
     tipo: clean(b.tipo),
     presupuesto: clean(b.presupuesto),
-    descripcion: clean(b.descripcion),
+    descripcion: limpiarDescripcion(b.descripcion),
     origen: clean(b.origen) || 'desconocido',
   };
 
@@ -218,7 +239,7 @@ async function completarLead(b, res) {
   }
 
   const e = sanitizarEntendido(b.entendido);
-  const descripcion = clean(b.descripcion);
+  const descripcion = limpiarDescripcion(b.descripcion);
   if (!e && !descripcion) {
     res.status(400).json({ ok: false, error: 'nada_que_completar' });
     return;

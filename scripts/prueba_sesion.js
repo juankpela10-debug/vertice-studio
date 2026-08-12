@@ -52,7 +52,7 @@ const comprobar = (n, c, d) => {
 };
 
 (async () => {
-  console.log('\n1. NACE LA SESIÓN — solo con el sector, sin un dato personal');
+  console.log('\n1. NACE LA SESIÓN — sin un solo dato personal');
   escenario = { insertaOk: true, patchOk: true, baseCae: false };
   let r = await correr({ sector: 'restaurante' });
   comprobar('responde 200', r.codigo === 200, JSON.stringify(r.cuerpo));
@@ -65,9 +65,17 @@ const comprobar = (n, c, d) => {
   comprobar('nace en el paso 1', enviado.paso_alcanzado === 1);
   comprobar('no manda tenant_id: lo pone la columna', !('tenant_id' in enviado));
 
-  console.log('\n2. SIN SECTOR NO HAY SESIÓN');
+  console.log('\n2. LA SESIÓN NACE SIN SECTOR — y eso ahora es lo normal');
+  // Con el diagnóstico conversado nadie elige sector: la sesión nace con la
+  // primera respuesta escrita y la clasificación llega después, en el PATCH.
+  // Exigirlo aquí obligaría a retrasar la fila hasta la tercera pregunta y se
+  // perdería justo lo que esta tabla existe para contar: quién no termina.
   r = await correr({});
-  comprobar('responde 400', r.codigo === 400, JSON.stringify(r.cuerpo));
+  comprobar('responde 200', r.codigo === 200, JSON.stringify(r.cuerpo));
+  comprobar('devuelve id y firma igual', Boolean(r.cuerpo.id && r.cuerpo.firma));
+  comprobar('y no inventa un sector',
+    !('sector' in JSON.parse(ultimaPeticion.opciones.body)),
+    ultimaPeticion.opciones.body);
 
   console.log('\n3. AVANZAR — y que el paso NUNCA retroceda');
   r = await correr({ id: ID, firma: firmaDe(ID), paso: 3, canal: 'whatsapp' });
@@ -107,10 +115,38 @@ const comprobar = (n, c, d) => {
   r = await correr({ sector: 'x' }, { origin: 'https://sitio-ajeno.com' });
   comprobar('origen ajeno → 403', r.codigo === 403);
 
-  console.log('\n8. EL SECTOR NO ES CAMPO LIBRE');
-  r = await correr({ sector: 'x'.repeat(500) });
-  comprobar('se recorta a 60 caracteres',
-    JSON.parse(ultimaPeticion.opciones.body).sector.length === 60);
+  console.log('\n8. EL SECTOR ES VOCABULARIO CERRADO, NO CAMPO LIBRE');
+  // Esto es lo que sostiene la promesa escrita en la propia tabla: «sin datos
+  // personales a propósito». «Salud» no es un dato personal; «Consultorio del
+  // Dr. Pérez» sí, y antes habría entrado crudo por este mismo campo.
+  r = await correr({ id: ID, firma: firmaDe(ID), paso: 3, sector: 'salud' });
+  comprobar('una palabra de la lista pasa tal cual',
+    JSON.parse(ultimaPeticion.opciones.body).sector === 'salud');
+
+  r = await correr({ id: ID, firma: firmaDe(ID), paso: 3, sector: 'SALUD' });
+  comprobar('sin importar las mayúsculas',
+    JSON.parse(ultimaPeticion.opciones.body).sector === 'salud');
+
+  r = await correr({
+    id: ID, firma: firmaDe(ID), paso: 3,
+    sector: 'Consultorio del Dr. Pérez, en Laureles, atendemos por WhatsApp',
+  });
+  comprobar('el texto libre NO se guarda: cae en otro',
+    JSON.parse(ultimaPeticion.opciones.body).sector === 'otro',
+    ultimaPeticion.opciones.body);
+
+  r = await correr({ id: ID, firma: firmaDe(ID), paso: 3, sector: 'x'.repeat(500) });
+  comprobar('y un campo enorme tampoco se cuela',
+    JSON.parse(ultimaPeticion.opciones.body).sector === 'otro');
+
+  console.log('\n9. LOS TRES SECTORES QUE ESCALAN SE PUEDEN DISTINGUIR');
+  // PRICING §3.3.3: financiero, salud y publico escalan por regla propia. Si el
+  // vocabulario no los separara, esa regla no podría aplicarse nunca.
+  for (const s of ['financiero', 'salud', 'publico']) {
+    r = await correr({ id: ID, firma: firmaDe(ID), paso: 3, sector: s });
+    comprobar(s + ' sobrevive al normalizador',
+      JSON.parse(ultimaPeticion.opciones.body).sector === s);
+  }
 
   console.log(fallos ? `\n${fallos} FALLA(S)\n` : '\nTODO EN VERDE\n');
   process.exitCode = fallos ? 1 : 0;
