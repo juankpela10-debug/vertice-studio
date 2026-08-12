@@ -276,6 +276,11 @@ async function completarLead(b, res) {
       return;
     }
     console.log('[lead_completado]', JSON.stringify({ conContexto: Boolean(e) }));
+    // Ahora sí: la fila ya trae empresa, problema, hipótesis y transcripción.
+    // Solo con contexto —`e`—, nunca con una descripción suelta: sin la
+    // radiografía escrita, el expediente saldría hablando de nada y habría
+    // costado una llamada a Opus para decirlo.
+    if (e) await avisarConsola(id);
     res.status(200).json({ ok: true, completado: true });
   } catch (err) {
     console.error('[lead_completar_error]', err && err.message);
@@ -320,6 +325,11 @@ function sanitizarEntendido(v) {
 // CRM, prepara el expediente con Opus y manda un Telegram. Nada se le envía al
 // cliente — preparar no es publicar, y la propuesta no sale de la Consola hasta
 // que un humano la apruebe.
+//
+// CUÁNDO SE LLAMA, que es donde estuvo el error del primer día: desde
+// `completarLead` y no desde `forwardToConsole`. El embudo tiene dos momentos y
+// solo el segundo trae la radiografía; avisar en el primero producía
+// expedientes sobre una fila con nombre, teléfono y ningún contexto.
 //
 // SÍ SE ESPERA LA RESPUESTA, y es deliberado. La Consola contesta 202 en
 // milisegundos y hace el trabajo lento después de responder, así que esperar no
@@ -457,7 +467,12 @@ async function forwardToConsole(body, payload) {
     const filas = await insertRes.json().catch(() => null);
     const id = Array.isArray(filas) && filas[0] && filas[0].id ? String(filas[0].id) : null;
     console.log('[lead_console_saved]', JSON.stringify({ conId: Boolean(id) }));
-    if (id) await avisarConsola(id);
+    // Aquí NO se avisa a la Consola, y es el arreglo del 11-08-2026. Este es el
+    // primer momento: la fila acaba de nacer con nombre y teléfono y nada más.
+    // Avisar aquí hacía que Opus escribiera un expediente sobre un negocio del
+    // que no se sabía nada — literalmente "Daniel dejó sus datos pero no quedó
+    // registro de lo que contó". El aviso vive en `completarLead`, que es donde
+    // la radiografía ya está escrita.
     return { guardado: true, id: id };
   } catch (err) {
     console.error('[lead_console_error]', err && err.message);
