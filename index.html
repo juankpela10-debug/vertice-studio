@@ -841,6 +841,141 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   .brand img,.brand-mark{width:56px;height:56px}
   .brand-mark{width:auto;font-size:22px}
 }
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIAGNÓSTICO — la experiencia de cuatro pasos (dirección 1b: bloques que se
+   ensamblan). Ver PROMPT-AGENTE-DIAGNOSTICO.md y sus cinco correcciones.
+
+   El héroe NO cambia hasta que el visitante arranca: `#hero.dx-abierto` es lo
+   que lo convierte en pantalla partida. Antes de eso la página se ve como
+   siempre — nada de lo que ya funcionaba se pierde por llegar aquí.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* El gris del mockup, más oscuro que el --muted de la landing: 5,4:1 sobre
+   marfil. Aquí se usa el del diseño y no el del sitio, que no cumple AA. */
+:root{ --dx-gris:#6B675F; --dx-marfil:#F7F3EA; }
+
+#hero.dx-abierto .hero-h1,
+#hero.dx-abierto .hero-sub,
+#hero.dx-abierto .ai-cue,
+#hero.dx-abierto .hero-stats,
+#hero.dx-abierto .avail-tag{ display:none }
+#hero.dx-abierto .hero-full{ max-width:1240px }
+#hero.dx-abierto{ padding-top:96px }
+
+/* ── El armazón: conversación | documento ───────────────────────────────── */
+.dx{ display:none; width:100%; grid-template-columns:1fr 1fr; align-items:stretch;
+     border:1px solid rgba(216,192,138,.28); box-shadow:0 30px 90px rgba(0,0,0,.5) }
+#hero.dx-abierto .dx{ display:grid }
+#hero.dx-abierto .ai-agent{ display:none }
+
+.dx-izq{ background:var(--carbon); padding:38px 34px; display:flex; flex-direction:column; min-height:520px }
+.dx-der{ background:var(--dx-marfil); padding:34px 32px; display:flex; flex-direction:column; min-height:520px }
+
+/* ── Cabecera de la conversación ────────────────────────────────────────── */
+.dx-eyebrow{ display:flex; justify-content:space-between; align-items:baseline;
+  font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.45) }
+.dx-paso{ color:var(--champagne); font-weight:600 }
+
+.dx-pregunta{ font-family:'Playfair Display',serif; font-size:clamp(24px,2.6vw,34px);
+  line-height:1.15; color:#fff; margin:26px 0 10px; letter-spacing:-.6px }
+.dx-pregunta em{ font-style:italic; color:var(--champagne) }
+.dx-ayuda{ font-size:13.5px; line-height:1.65; color:rgba(255,255,255,.55); margin-bottom:22px }
+
+/* ── Las opciones de toque ──────────────────────────────────────────────── */
+.dx-opciones{ display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px }
+.dx-op{ font-family:inherit; font-size:14px; color:rgba(255,255,255,.9);
+  background:rgba(255,255,255,.05); border:1px solid rgba(216,192,138,.3);
+  padding:13px 20px; cursor:pointer; transition:background .18s,border-color .18s,color .18s }
+.dx-op:hover{ background:rgba(216,192,138,.14); border-color:var(--champagne) }
+.dx-op:focus-visible{ outline:2px solid var(--champagne); outline-offset:2px }
+.dx-op.dx-elegida{ background:var(--champagne); border-color:var(--champagne); color:var(--carbon); font-weight:600 }
+
+/* ── El único campo libre del flujo, y el contacto ──────────────────────── */
+.dx-campo{ width:100%; font-family:inherit; font-size:15px; line-height:1.6; color:#fff;
+  background:rgba(255,255,255,.05); border:1px solid rgba(216,192,138,.3);
+  padding:14px 16px; resize:vertical; min-height:104px }
+.dx-campo::placeholder{ color:rgba(255,255,255,.32) }
+.dx-campo:focus{ outline:none; border-color:var(--champagne) }
+.dx-fila{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:14px }
+.dx-fila input{ font-family:inherit; font-size:15px; color:#fff; background:rgba(255,255,255,.05);
+  border:1px solid rgba(216,192,138,.3); padding:13px 15px }
+.dx-fila input::placeholder{ color:rgba(255,255,255,.32) }
+.dx-fila input:focus{ outline:none; border-color:var(--champagne) }
+
+.dx-seguir{ font-family:inherit; font-size:13px; font-weight:600; letter-spacing:2.4px;
+  text-transform:uppercase; color:var(--carbon); background:var(--champagne);
+  border:0; padding:15px 26px; cursor:pointer; align-self:flex-start; margin-top:4px }
+.dx-seguir:hover{ background:#e6d2a6 }
+.dx-seguir:disabled{ opacity:.45; cursor:default }
+
+.dx-nota{ font-size:11.5px; line-height:1.6; color:rgba(255,255,255,.42); margin-top:14px }
+.dx-nota a{ color:var(--champagne) }
+
+/* ── La máquina, trabajando. Solo líneas que corresponden a trabajo real. ── */
+.dx-stream{ margin-top:auto; padding-top:22px; border-top:1px solid rgba(255,255,255,.08) }
+.dx-stream-t{ font-size:9.5px; letter-spacing:3px; text-transform:uppercase;
+  color:rgba(255,255,255,.3); margin-bottom:10px }
+.dx-linea{ display:flex; justify-content:space-between; align-items:center; gap:12px;
+  font-size:10px; letter-spacing:2.2px; text-transform:uppercase;
+  color:rgba(255,255,255,.4); padding:5px 0 }
+.dx-linea .dx-estado{ color:var(--champagne); font-size:9px }
+.dx-linea.dx-hecha{ color:rgba(255,255,255,.62) }
+.dx-linea.dx-hecha .dx-estado{ color:var(--gold) }
+
+/* ── El documento: tres huecos que se van llenando ─────────────────────── */
+.dx-doc-head{ display:flex; justify-content:space-between; align-items:baseline;
+  padding-bottom:14px; border-bottom:1px solid rgba(0,0,0,.14);
+  font-size:9.5px; letter-spacing:3px; text-transform:uppercase; color:var(--dx-gris) }
+.dx-doc-head b{ color:var(--gold-800); font-weight:600 }
+
+.dx-titular{ font-family:'Playfair Display',serif; font-size:clamp(21px,2.1vw,27px);
+  line-height:1.15; color:var(--ink); margin:22px 0 4px; letter-spacing:-.5px; min-height:1.2em }
+.dx-titular em{ font-style:italic; color:var(--gold-800) }
+.dx-sub{ font-size:11px; letter-spacing:2.2px; text-transform:uppercase; color:var(--dx-gris); margin-bottom:22px }
+
+.dx-bloques{ display:flex; flex-direction:column; gap:14px; flex:1 }
+
+/* El hueco vacío: comunica cuánto falta sin necesidad de un contador. */
+.dx-hueco{ border:1px dashed rgba(0,0,0,.16); min-height:74px; display:flex;
+  align-items:center; padding:0 18px; font-size:11px; letter-spacing:2.2px;
+  text-transform:uppercase; color:rgba(0,0,0,.22) }
+
+.dx-bloque{ display:grid; grid-template-columns:auto 1fr; gap:14px;
+  border-left:2px solid var(--gold-800); padding:14px 0 14px 16px;
+  background:rgba(255,255,255,.55);
+  animation:dxEntra .3s ease both }
+@keyframes dxEntra{ from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:none } }
+.dx-marca{ font-size:13px; line-height:1; color:var(--gold-800); padding-top:3px }
+.dx-tipo{ font-size:9px; letter-spacing:2.4px; text-transform:uppercase; color:var(--dx-gris); margin-bottom:5px }
+.dx-b-titulo{ font-family:'Playfair Display',serif; font-size:16px; line-height:1.3; color:var(--ink); margin-bottom:5px }
+.dx-b-nota{ font-size:12.5px; line-height:1.6; color:var(--dx-gris) }
+.dx-bloque.dx-velado .dx-b-titulo{ filter:blur(4px); user-select:none }
+.dx-bloque.dx-velado .dx-b-nota{ filter:blur(3px); user-select:none }
+.dx-velo{ font-size:9px; letter-spacing:2.4px; text-transform:uppercase; color:var(--gold-800); margin-top:7px }
+
+.dx-doc-pie{ margin-top:22px; padding-top:14px; border-top:1px solid rgba(0,0,0,.14);
+  display:flex; justify-content:space-between;
+  font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--dx-gris) }
+
+/* ── Móvil: el documento debajo, sin cajón arrastrable ──────────────────── */
+@media (max-width:820px){
+  .dx{ grid-template-columns:1fr }
+  .dx-izq,.dx-der{ min-height:auto; padding:28px 22px }
+  .dx-fila{ grid-template-columns:1fr }
+  #hero.dx-abierto{ padding-top:84px }
+  /* El hallazgo recién nacido asoma sobre la conversación 2 s y se pliega al
+     documento. Es lo que el mockup resolvía con un cajón arrastrable; el
+     arrastre es la parte cara y no bloquea publicar. */
+  .dx-asomo{ position:fixed; left:14px; right:14px; bottom:14px; z-index:60;
+    background:var(--dx-marfil); border-left:2px solid var(--gold-800);
+    padding:14px 16px; box-shadow:0 20px 50px rgba(0,0,0,.4);
+    animation:dxAsoma .3s ease both }
+  @keyframes dxAsoma{ from{ opacity:0; transform:translateY(16px) } to{ opacity:1; transform:none } }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .dx-bloque,.dx-asomo{ animation:none }
+}
 </style>
 </head>
 <body>
@@ -889,6 +1024,80 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     <div class="ai-cue" aria-hidden="true">
       <span class="ai-cue-txt">Empieza aquí · el agente te guía</span>
       <i class="ph ph-arrow-down"></i>
+    </div>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         EL DIAGNÓSTICO EN CUATRO PASOS (dirección 1b del mockup).
+
+         Vive dentro del héroe y está oculto hasta que alguien lo abre: el
+         `.ai-agent` de siempre sigue justo debajo y sigue siendo lo que se ve
+         al llegar. Nada del tubo que ya funciona depende de este bloque.
+
+         Los identificadores `ai-*` NO se tocan ni se mueven: `registrarLead`,
+         `completarLead` y el aviso a la Consola siguen encontrando lo suyo.
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="dx" id="dx" hidden>
+
+      <!-- ── Izquierda: la conversación ──────────────────────────────── -->
+      <div class="dx-izq">
+        <div class="dx-eyebrow">
+          <span>Diagnóstico Estratégico</span>
+          <span class="dx-paso" id="dx-paso">1 de 4</span>
+        </div>
+
+        <h2 class="dx-pregunta" id="dx-pregunta"></h2>
+        <p class="dx-ayuda" id="dx-ayuda"></p>
+
+        <!-- Los tres cuerpos posibles de un paso. Solo uno visible a la vez. -->
+        <div class="dx-opciones" id="dx-opciones"></div>
+
+        <div id="dx-libre" hidden>
+          <textarea class="dx-campo" id="dx-dolor" maxlength="600"
+            placeholder="Ej: los pedidos entran por WhatsApp a cualquier hora y se nos pierden; termino contestando yo de noche."></textarea>
+          <div id="dx-extra"></div>
+        </div>
+
+        <div id="dx-contacto" hidden>
+          <div class="dx-fila">
+            <input type="text" id="dx-nombre" placeholder="Tu nombre" autocomplete="name" maxlength="80">
+            <input type="tel" id="dx-tel" placeholder="+57 300 123 4567" autocomplete="tel" maxlength="30">
+          </div>
+        </div>
+
+        <button class="dx-seguir" id="dx-seguir" type="button" hidden>Continuar</button>
+        <p class="dx-nota" id="dx-nota"></p>
+
+        <!-- LA MÁQUINA, TRABAJANDO. Corrección 4: aquí solo aparecen líneas
+             que corresponden a trabajo que de verdad ocurre. Se rellenan desde
+             el guion, nunca de adorno. -->
+        <div class="dx-stream" id="dx-stream" hidden>
+          <div class="dx-stream-t">La máquina, trabajando</div>
+          <div id="dx-lineas"></div>
+        </div>
+      </div>
+
+      <!-- ── Derecha: el documento que se ensambla ───────────────────── -->
+      <aside class="dx-der">
+        <div class="dx-doc-head">
+          <span>Radiografía Empresarial</span>
+          <b id="dx-conteo">0 de 3 bloques</b>
+        </div>
+
+        <div class="dx-titular" id="dx-titular"></div>
+        <div class="dx-sub" id="dx-sub"></div>
+
+        <div class="dx-bloques" id="dx-bloques">
+          <div class="dx-hueco">Tres huecos esperando</div>
+          <div class="dx-hueco">Cada respuesta ensambla uno</div>
+          <div class="dx-hueco">El tercero llega al final</div>
+        </div>
+
+        <div class="dx-doc-pie">
+          <span>Vértice Studio</span>
+          <span id="dx-pie-estado">Sin hallazgos aún</span>
+        </div>
+      </aside>
     </div>
 
     <div class="ai-agent idle" id="ai-agent">
@@ -2006,6 +2215,291 @@ function cerrarConversacion() {
   const nota = document.querySelector('.ai-agent-note');
   if (form) form.style.display = 'none';
   if (nota) nota.style.display = 'none';
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL DIAGNÓSTICO EN CUATRO PASOS
+
+   Sustituye a la conversación libre como puerta de entrada, por la corrección
+   1: pedir texto libre en la primera pregunta es la fricción máxima en el punto
+   más frágil, y en móvil es donde llega el tráfico.
+
+   EL EQUILIBRIO entre fricción y calidad está en el paso 3, no en el número de
+   pasos: un texto libre de verdad —que es lo que el modelo analiza para que la
+   radiografía no salga genérica— más dos toques que aseguran lo básico. Cuatro
+   pantallas, no seis.
+
+   Y esos dos toques no son solo para la radiografía: `empleados` y
+   `volumen_mensual` son dos de las seis señales de PRICING-VERTICE.md §3.1, las
+   mismas por las que hoy TODOS los expedientes escalan sin precio. Con el canal
+   del paso 2 son tres de seis aseguradas sin escribir una letra.
+
+   NO TOCA EL TUBO. Al llegar al paso 4 se llama a `registrarLead()` —el mismo
+   de siempre— y se alimenta `aiState` para que `completarLead()`, el aviso a la
+   Consola y el expediente funcionen exactamente igual que hoy.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+const DX_PASOS = [
+  {
+    n: 1,
+    campo: 'sector',
+    pregunta: '¿A qué se dedica tu negocio?',
+    ayuda: 'Elige lo más parecido. Con eso empiezo a leer tu contexto.',
+    tipo: 'opciones',
+    opciones: ['Comercio o tienda', 'Restaurante o comida', 'Salud o consultorio',
+               'Servicios profesionales', 'Inmobiliaria', 'Otro'],
+    nota: 'Sin registro, sin teléfono, sin correo. Los datos se piden al final y solo para enviarte el documento.',
+  },
+  {
+    n: 2,
+    campo: 'canal',
+    pregunta: '¿Por dónde te escriben tus clientes?',
+    ayuda: 'El canal principal. Si son varios, el que más pesa.',
+    tipo: 'opciones',
+    opciones: ['WhatsApp', 'Instagram', 'Llamada', 'Página web', 'Presencial'],
+    nota: 'Con esto ya puedo decirte algo cierto sobre tu operación.',
+  },
+  {
+    n: 3,
+    campo: 'dolor',
+    pregunta: '¿Qué te está costando tiempo o ventas?',
+    ayuda: 'Cuéntalo con tus palabras, como se lo dirías a un socio. Esto es lo que de verdad leo.',
+    tipo: 'libre',
+    // Los dos toques que aseguran lo básico sin pedir que nadie escriba cifras.
+    extras: [
+      { campo: 'empleados', etiqueta: '¿Cuántas personas trabajan contigo?',
+        opciones: ['Solo yo', '2 a 5', '6 a 20', 'Más de 20'] },
+      { campo: 'volumen', etiqueta: '¿Cuántos pedidos o mensajes recibes al mes?',
+        opciones: ['Menos de 50', '50 a 200', '200 a 1.000', 'Más de 1.000'] },
+    ],
+    nota: 'Todavía no te pido ningún dato de contacto.',
+  },
+  {
+    n: 4,
+    campo: 'contacto',
+    pregunta: '¿A nombre de quién va la Radiografía?',
+    ayuda: 'Te llega en menos de 24 horas al WhatsApp que indiques.',
+    tipo: 'contacto',
+    nota: 'Nombre y celular no son peaje de entrada: son el sobre donde llega algo que ya está escrito. Al continuar aceptas la <a href="/privacidad">política de datos</a>.',
+  },
+];
+
+const dx = {
+  abierto: false, paso: 1,
+  sector: null, canal: null, dolor: '', empleados: null, volumen: null,
+  sesionId: null, sesionFirma: null,
+  bloques: 0,
+};
+
+const $dx = (id) => document.getElementById(id);
+
+/* ── La sesión: medición sin un solo dato personal ────────────────────────
+   Nunca bloquea ni rompe el flujo. Si falla, el visitante no se entera y lo
+   único que se pierde es saber dónde se cayó. */
+async function dxSesion(cuerpo) {
+  try {
+    const r = await fetch('/api/sesion', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+    });
+    return await r.json().catch(() => ({}));
+  } catch (e) { return {}; }
+}
+
+function dxAbrir(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (dx.abierto) { $dx('dx').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+  dx.abierto = true;
+  document.getElementById('hero').classList.add('dx-abierto');
+  $dx('dx').hidden = false;
+  track('dx_iniciado', {});
+  dxPintar(1);
+  $dx('dx').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return false;
+}
+
+function dxPintar(n) {
+  const p = DX_PASOS[n - 1];
+  dx.paso = n;
+  $dx('dx-paso').textContent = n + ' de 4';
+  $dx('dx-pregunta').textContent = p.pregunta;
+  $dx('dx-ayuda').textContent = p.ayuda;
+  $dx('dx-nota').innerHTML = p.nota || '';
+
+  const cajas = { opciones: $dx('dx-opciones'), libre: $dx('dx-libre'), contacto: $dx('dx-contacto') };
+  cajas.opciones.innerHTML = '';
+  cajas.opciones.hidden = p.tipo !== 'opciones';
+  cajas.libre.hidden = p.tipo !== 'libre';
+  cajas.contacto.hidden = p.tipo !== 'contacto';
+
+  if (p.tipo === 'opciones') {
+    p.opciones.forEach((o) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dx-op'; b.textContent = o;
+      b.onclick = () => dxElegir(p.campo, o, b);
+      cajas.opciones.appendChild(b);
+    });
+    // En los pasos de toque el botón sobra: elegir ES continuar. Un clic menos.
+    $dx('dx-seguir').hidden = true;
+  } else {
+    $dx('dx-seguir').hidden = false;
+    $dx('dx-seguir').textContent = n === 4 ? 'Enviar la Radiografía' : 'Continuar';
+    $dx('dx-seguir').disabled = false;
+  }
+
+  if (p.tipo === 'libre') dxExtras(p.extras);
+  if (p.tipo === 'contacto') setTimeout(() => $dx('dx-nombre') && $dx('dx-nombre').focus(), 60);
+}
+
+/* Los dos toques del paso 3, bajo el campo libre. */
+function dxExtras(extras) {
+  const cont = $dx('dx-extra');
+  if (cont.dataset.hecho) return;
+  cont.dataset.hecho = '1';
+  extras.forEach((ex) => {
+    const bloque = document.createElement('div');
+    bloque.style.marginTop = '18px';
+    const et = document.createElement('div');
+    et.className = 'dx-ayuda';
+    et.style.marginBottom = '9px';
+    et.textContent = ex.etiqueta;
+    const fila = document.createElement('div');
+    fila.className = 'dx-opciones';
+    fila.style.marginBottom = '0';
+    ex.opciones.forEach((o) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dx-op'; b.textContent = o;
+      b.style.padding = '9px 15px'; b.style.fontSize = '13px';
+      b.onclick = () => {
+        dx[ex.campo] = o;
+        [...fila.children].forEach((c) => c.classList.remove('dx-elegida'));
+        b.classList.add('dx-elegida');
+      };
+      fila.appendChild(b);
+    });
+    bloque.appendChild(et); bloque.appendChild(fila);
+    cont.appendChild(bloque);
+  });
+}
+
+async function dxElegir(campo, valor, btn) {
+  dx[campo] = valor;
+  [...btn.parentElement.children].forEach((c) => c.classList.remove('dx-elegida'));
+  btn.classList.add('dx-elegida');
+  track('dx_paso', { paso: dx.paso, campo: campo });
+
+  if (dx.paso === 1) {
+    dxTitular(valor, null);
+    dxPie('Leyendo tu contexto');
+    // La sesión nace aquí, con el sector y nada más.
+    const d = await dxSesion({ sector: valor });
+    if (d && d.id) { dx.sesionId = d.id; dx.sesionFirma = d.firma; }
+    setTimeout(() => dxPintar(2), 260);
+    return;
+  }
+
+  if (dx.paso === 2) {
+    dxTitular(dx.sector, valor);
+    dxSesion({ id: dx.sesionId, firma: dx.sesionFirma, paso: 2, canal: valor });
+    await dxHallazgo();
+    setTimeout(() => dxPintar(3), 260);
+  }
+}
+
+/* ── El titular que se compone (mecanismo 4 del encargo) ──────────────────
+   Se escribe carácter a carácter y, al terminar, la palabra clave pasa a
+   itálica dorada — como si el sistema decidiera en ese instante qué importa.
+   Dos segundos, un solo efecto. Con `prefers-reduced-motion` aparece y ya. */
+function dxTitular(sector, canal) {
+  const el = $dx('dx-titular');
+  const texto = canal ? sector + ' que vende por ' + canal : sector;
+  const clave = canal || sector;
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  $dx('dx-sub').textContent = new Date().toLocaleDateString('es-CO',
+    { day: 'numeric', month: 'long', year: 'numeric' }) + ' · en curso';
+
+  const dorar = () => {
+    el.innerHTML = esc(texto).replace(esc(clave), '<em>' + esc(clave) + '</em>');
+  };
+  if (quieto) { dorar(); return; }
+
+  el.textContent = '';
+  let i = 0;
+  const paso = Math.max(18, Math.round(2000 / Math.max(texto.length, 1)));
+  const t = setInterval(() => {
+    el.textContent = texto.slice(0, ++i);
+    if (i >= texto.length) { clearInterval(t); dorar(); }
+  }, paso);
+}
+
+/* ── El documento: un bloque más ──────────────────────────────────────── */
+const DX_MARCAS = { hecho: '●', inferencia: '◐', hipotesis: '○' };
+const DX_TIPOS = { hecho: 'Hecho', inferencia: 'Inferencia', hipotesis: 'Hipótesis' };
+
+function dxBloque({ marca, titulo, nota, velado }) {
+  const cont = $dx('dx-bloques');
+  // El primer bloque real retira los huecos que estaban esperando.
+  if (!dx.bloques) cont.innerHTML = '';
+  dx.bloques++;
+
+  const d = document.createElement('div');
+  d.className = 'dx-bloque' + (velado ? ' dx-velado' : '');
+  d.innerHTML =
+    '<div class="dx-marca">' + DX_MARCAS[marca] + '</div>' +
+    '<div><div class="dx-tipo">' + DX_TIPOS[marca] + '</div>' +
+    '<div class="dx-b-titulo">' + esc(titulo) + '</div>' +
+    '<div class="dx-b-nota">' + esc(nota || '') + '</div>' +
+    (velado ? '<div class="dx-velo">En la Radiografía completa</div>' : '') +
+    '</div>';
+  cont.appendChild(d);
+
+  $dx('dx-conteo').textContent = dx.bloques + ' de 3 bloques';
+  dxPie(dx.bloques + (dx.bloques === 1 ? ' hallazgo' : ' hallazgos'));
+  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  // En móvil el documento queda debajo y no se ve: el hallazgo asoma sobre la
+  // conversación dos segundos y se pliega. Es lo que el mockup resolvía con un
+  // cajón arrastrable — el arrastre es la parte cara y no bloquea publicar.
+  if (window.matchMedia('(max-width:820px)').matches && !velado) dxAsomar(titulo, nota);
+  return d;
+}
+
+function dxAsomar(titulo, nota) {
+  const a = document.createElement('div');
+  a.className = 'dx-asomo';
+  a.innerHTML = '<div class="dx-tipo">Nuevo hallazgo</div>' +
+    '<div class="dx-b-titulo">' + esc(titulo) + '</div>' +
+    '<div class="dx-b-nota">' + esc(nota || '') + '</div>';
+  document.body.appendChild(a);
+  setTimeout(() => a.remove(), 2400);
+}
+
+function dxPie(t) { $dx('dx-pie-estado').textContent = t; }
+
+/* ── La máquina, trabajando ───────────────────────────────────────────────
+   Corrección 4: solo se listan pasos que de verdad ocurren. Si algún día el
+   sistema deja de hacer uno, la línea desaparece — no se queda de adorno. */
+function dxStream(pasos) {
+  const cont = $dx('dx-lineas');
+  $dx('dx-stream').hidden = false;
+  cont.innerHTML = '';
+  pasos.forEach((p) => {
+    const l = document.createElement('div');
+    l.className = 'dx-linea';
+    l.innerHTML = '<span>' + esc(p) + '</span><span class="dx-estado">ejecutando</span>';
+    cont.appendChild(l);
+  });
+  return {
+    hecha(i) {
+      const l = cont.children[i];
+      if (!l) return;
+      l.classList.add('dx-hecha');
+      l.querySelector('.dx-estado').textContent = '✓';
+    },
+  };
 }
 
 function aiLog() { return document.getElementById('ai-log'); }
