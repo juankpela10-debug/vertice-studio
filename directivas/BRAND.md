@@ -16,7 +16,7 @@
 | **Audiencia** | Dueños y gerentes de empresas en LATAM que ya venden, pero cuya fricción operativa —mensajes sin responder, procesos manuales, información dispersa— les cuesta ventas, tiempo y control |
 | **Promesa** | Eliminamos los cuellos de botella que frenan el crecimiento de tu empresa. Vendemos resultados, nunca herramientas |
 | **Mecanismo** | Diagnóstico primero, tecnología después: Vértice AI Opportunity Scan → Radiografía Empresarial Vértice → Blueprint de Transformación → implementación medible. La prueba está en casa: nuestro propio sitio te diagnostica con el Scan, en vivo |
-| **Prueba** | +30 proyectos ejecutados: Lilika Shop, LicitaAI, WorkPilot, AdminIA, Diamond Inmobiliaria, Sentir Studio, Colibrí IT. Diagnóstico inicial en 24h. 30 días de acompañamiento |
+| **Prueba** | +30 proyectos ejecutados: Lilika Shop, LicitaAI, WorkPilot, AdminIA, Diamond Inmobiliaria, Sentir Studio. Diagnóstico inicial en 24h. 30 días de acompañamiento |
 
 ### Statement de posicionamiento
 
