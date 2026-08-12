@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Política de tratamiento de datos personales · Vértice Studio</title>
+<meta name="description" content="Cómo Vértice Studio recoge, usa y protege los datos personales de quienes hacen el Diagnóstico Estratégico. Ley 1581 de 2012.">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* Los mismos tokens de index.html. No se importa el CSS entero: esta página no
+   necesita el 95% de él y cargarlo la haría más lenta que la propia landing. */
+:root {
+  --bg:      #F8F5F0;
+  --bg2:     #FFFFFF;
+  --ink:     #0D0D0D;
+  --carbon:  #070707;
+  --gold:    #B8913A;
+  --gold800: #856520;
+  /* La landing usa #888880 para el texto secundario, que sobre este fondo da
+     3,28:1 y no cumple AA. Aquí se oscurece a propósito y solo aquí: lo que va
+     en gris en esta página —la vigencia con la ley aplicable, las cabeceras de
+     la tabla de encargados, el pie con quién responde— es información que la
+     ley obliga a poder leer, no adorno. El token de la landing es otra
+     conversación y no se toca desde aquí. */
+  --muted:   #6E6E66;
+  --border2: rgba(0,0,0,0.12);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  /* El cuerpo va en --ink y no en --muted a propósito: --muted da 3,57:1 sobre
+     este fondo y no cumple AA. En un documento que la ley obliga a poder leer,
+     eso no es una preferencia estética. */
+  color: var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif;
+  font-size:16px; line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.envoltura { max-width:74ch; margin:0 auto; padding:56px 24px 96px; }
+a { color:var(--gold800); text-decoration:underline; text-underline-offset:3px; }
+a:hover { color:var(--ink); }
+
+.volver {
+  display:inline-block; font-size:12px; letter-spacing:2.4px; text-transform:uppercase;
+  color:var(--muted); text-decoration:none; margin-bottom:48px;
+}
+.volver:hover { color:var(--ink); }
+
+h1 {
+  font-family:'Playfair Display',serif; font-weight:700;
+  font-size:clamp(30px,5vw,44px); line-height:1.1; letter-spacing:-1px;
+  margin-bottom:14px;
+}
+h1 em { font-style:italic; color:var(--gold800); }
+.vigencia { font-size:13px; color:var(--muted); margin-bottom:44px; }
+
+h2 {
+  font-family:'Playfair Display',serif; font-weight:700;
+  font-size:22px; line-height:1.25; letter-spacing:-.3px;
+  margin:44px 0 12px; padding-top:26px; border-top:1px solid var(--border2);
+}
+h3 { font-size:15px; font-weight:600; margin:24px 0 6px; }
+p { margin-bottom:14px; }
+ul { margin:0 0 14px 0; padding-left:0; list-style:none; }
+li { position:relative; padding-left:20px; margin-bottom:9px; }
+li::before { content:"·"; position:absolute; left:6px; color:var(--gold800); font-weight:700; }
+strong { font-weight:600; }
+
+.ficha {
+  background:var(--bg2); border:1px solid var(--border2);
+  padding:22px 24px; margin:22px 0;
+}
+.ficha p:last-child { margin-bottom:0; }
+
+table { width:100%; border-collapse:collapse; margin:18px 0 22px; font-size:14.5px; }
+th, td { text-align:left; padding:11px 12px 11px 0; border-bottom:1px solid var(--border2); vertical-align:top; }
+th { font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:var(--muted); font-weight:600; }
+td:first-child { font-weight:600; white-space:nowrap; padding-right:22px; }
+
+.pie {
+  margin-top:64px; padding-top:26px; border-top:1px solid var(--border2);
+  font-size:13px; color:var(--muted);
+}
+@media (max-width:600px) {
+  .envoltura { padding:36px 20px 72px; }
+  table, thead, tbody, tr, th, td { display:block; width:100%; }
+  thead { display:none; }
+  tr { border-bottom:1px solid var(--border2); padding:12px 0; }
+  th, td { border:0; padding:2px 0; }
+  td:first-child { padding-right:0; white-space:normal; }
+}
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+<a href="/" class="volver">← Vértice Studio</a>
+
+<h1>Política de tratamiento de <em>datos personales</em></h1>
+<p class="vigencia">Vigente desde el 12 de agosto de 2026 · Ley 1581 de 2012 y Decreto 1074 de 2015, República de Colombia</p>
+
+<p>Este documento explica qué datos personales recogemos cuando usas el Diagnóstico Estratégico de Vértice Studio, para qué los usamos, quién más los ve y cómo puedes controlarlos. Está escrito para que se entienda leyéndolo una vez.</p>
+
+<h2>Quién responde por tus datos</h2>
+
+<div class="ficha">
+  <p><strong>Juan Carlos Peláez</strong> — persona natural</p>
+  <p>NIT 1.037.579.126</p>
+  <p>Medellín, Colombia</p>
+  <p>Correo para asuntos de datos personales: <a href="mailto:info@verticestudioweb.com">info@verticestudioweb.com</a></p>
+</div>
+
+<p><strong>Vértice Studio</strong> es la marca comercial bajo la que opero. No es una sociedad, y ninguna otra empresa participa en ella ni tiene acceso a estos datos por el hecho de que yo trabaje en otro sitio.</p>
+
+<h2>Qué datos recogemos</h2>
+
+<h3>Los que tú nos das</h3>
+<ul>
+  <li><strong>Nombre y teléfono</strong>, para poder entregarte tu Radiografía Empresarial y hablar contigo después.</li>
+  <li><strong>Correo electrónico</strong>, si decides dejarlo. Es opcional.</li>
+  <li><strong>Lo que cuentas sobre tu negocio</strong> durante la conversación con el agente: a qué te dedicas, por dónde te llegan los clientes, qué te está costando tiempo o ventas. Esa conversación se guarda completa, porque es la materia prima del diagnóstico.</li>
+</ul>
+
+<h3>Los que se recogen solos</h3>
+<ul>
+  <li><strong>Datos de navegación</strong>: qué páginas ves, cuánto tiempo, desde qué tipo de dispositivo, y hasta qué punto del diagnóstico llegas. Se recogen con Google Analytics mediante cookies.</li>
+  <li><strong>Registros técnicos del servidor</strong>, que incluyen tu dirección IP. Los genera automáticamente el alojamiento y sirven para seguridad y diagnóstico de fallos.</li>
+</ul>
+
+<p>No pedimos ni queremos datos sensibles — salud, origen étnico, convicciones políticas o religiosas, orientación sexual, datos biométricos ni información financiera. Si los escribes en la conversación, se guardarán como parte de ella; te pedimos que no lo hagas.</p>
+
+<p>El diagnóstico no está dirigido a menores de edad.</p>
+
+<h2>Para qué los usamos</h2>
+
+<ul>
+  <li><strong>Generar y entregarte la Radiografía Empresarial</strong> que pediste.</li>
+  <li><strong>Contactarte después para conversar sobre lo que salió.</strong> Lo decimos con todas las letras: el diagnóstico es gratuito y no te obliga a nada, pero sí es la puerta de una conversación comercial. Si no quieres que te escribamos, dilo y no lo haremos.</li>
+  <li><strong>Preparar la propuesta</strong> si decides avanzar.</li>
+  <li><strong>Entender dónde falla la experiencia</strong> — en qué punto la gente abandona el diagnóstico — para mejorarla. Para esto usamos datos agregados, no tu caso concreto.</li>
+</ul>
+
+<p>No vendemos, alquilamos ni cedemos tus datos a terceros para que te ofrezcan sus productos. Nunca.</p>
+
+<h2>Quién más ve tus datos</h2>
+
+<p>Para funcionar, el diagnóstico se apoya en servicios de terceros que actúan como <strong>encargados del tratamiento</strong>: procesan datos por instrucción nuestra y para las finalidades de arriba, no para las suyas. Estos son todos, sin excepción:</p>
+
+<table>
+  <thead><tr><th>Servicio</th><th>Qué hace y qué ve</th></tr></thead>
+  <tbody>
+    <tr><td>Supabase</td><td>Guarda tu ficha: nombre, teléfono, correo y la conversación completa.</td></tr>
+    <tr><td>Anthropic</td><td>Su modelo de inteligencia artificial lee la conversación para conducir el diagnóstico y redactar la radiografía y la propuesta.</td></tr>
+    <tr><td>Vercel</td><td>Aloja el sitio y genera los registros técnicos, incluida tu IP.</td></tr>
+    <tr><td>Google Analytics</td><td>Mide el comportamiento de navegación mediante cookies.</td></tr>
+    <tr><td>Google (Apps&nbsp;Script y Sheets)</td><td>Guarda una copia de respaldo de tu contacto y la descripción de tu negocio.</td></tr>
+    <tr><td>Telegram</td><td>Nos avisa al instante de que llegó un diagnóstico nuevo. El aviso incluye tu nombre, tu teléfono y la descripción de tu negocio.</td></tr>
+    <tr><td>ImprovMX</td><td>Reenvía a un buzón personal los correos que escribas a nuestra dirección de contacto.</td></tr>
+  </tbody>
+</table>
+
+<h3>Transferencia internacional</h3>
+<p>Todos esos proveedores tienen servidores fuera de Colombia, principalmente en Estados Unidos y en la Unión Europea. Al usar el diagnóstico autorizas esa transferencia, que se hace bajo los contratos de tratamiento de datos de cada proveedor, conforme al artículo 26 de la Ley 1581 de 2012.</p>
+
+<h2>Cuánto tiempo los conservamos</h2>
+<p>Mientras exista una relación o un interés comercial razonable, y después durante el tiempo que exija la ley para las obligaciones contables o legales que se hayan generado. Si nos pides que los eliminemos y no hay una obligación legal que lo impida, los eliminamos.</p>
+
+<h2>Cookies</h2>
+<p>Usamos únicamente las cookies de Google Analytics, para medir cómo se navega el sitio. No usamos cookies de publicidad ni de redes sociales, y no hacemos seguimiento de tu actividad en otros sitios. Puedes bloquearlas desde la configuración de tu navegador; el diagnóstico funciona igual sin ellas.</p>
+
+<h2>Tus derechos</h2>
+
+<p>Como titular de tus datos, la ley colombiana te da derecho a:</p>
+<ul>
+  <li><strong>Conocer</strong> qué datos tuyos tenemos y cómo los usamos.</li>
+  <li><strong>Actualizarlos y rectificarlos</strong> si están incompletos o equivocados.</li>
+  <li><strong>Pedir prueba</strong> de la autorización que nos diste, salvo cuando la ley no la exija.</li>
+  <li><strong>Ser informado</strong> del uso que les hemos dado, cuando lo solicites.</li>
+  <li><strong>Revocar la autorización y pedir que los eliminemos</strong>, cuando no exista un deber legal o contractual que lo impida.</li>
+  <li><strong>Acceder gratuitamente</strong> a tus datos.</li>
+  <li><strong>Presentar quejas</strong> ante la Superintendencia de Industria y Comercio, si consideras que incumplimos.</li>
+</ul>
+
+<h2>Cómo ejercerlos</h2>
+
+<p>Escribe a <a href="mailto:info@verticestudioweb.com">info@verticestudioweb.com</a> desde el correo o indicando el teléfono con el que hiciste el diagnóstico, para poder identificarte. Cuéntanos qué quieres: consultar, corregir, o que borremos tus datos. No necesitas ningún formato especial.</p>
+
+<p>Los plazos son los que fija la ley y los cumplimos:</p>
+<ul>
+  <li><strong>Consultas:</strong> respuesta en máximo <strong>diez (10) días hábiles</strong>. Si no alcanzamos, te avisamos por qué y nos tomamos hasta cinco (5) días hábiles más.</li>
+  <li><strong>Reclamos:</strong> respuesta en máximo <strong>quince (15) días hábiles</strong>. Si no alcanzamos, te avisamos y nos tomamos hasta ocho (8) días hábiles más.</li>
+</ul>
+
+<h2>Cambios en esta política</h2>
+<p>Si cambia, cambia también la fecha de vigencia de arriba. Cuando el cambio afecte de verdad a cómo usamos tus datos, te lo avisaremos por el mismo canal con el que nos hablaste.</p>
+
+<div class="pie">
+  <p>Vértice Studio · Juan Carlos Peláez · NIT 1.037.579.126 · Medellín, Colombia</p>
+  <p>Última actualización: 12 de agosto de 2026</p>
+</div>
+
+</div>
+</body>
+</html>
