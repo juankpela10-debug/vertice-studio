@@ -33,7 +33,34 @@ La experiencia de cuatro pasos con botones se desplegó hoy y Juank la usó. Tre
 
 ## El flujo nuevo
 
-**Dos o tres preguntas abiertas, encadenadas.** Encadenadas quiere decir que la siguiente pregunta sale de lo que el visitante acaba de decir, no de una lista fija. Si cuenta que se le pierden pedidos de noche, la repregunta es sobre eso, no la siguiente casilla de un cuestionario.
+**Las preguntas que hagan falta para una radiografía bien estructurada.** Juank lo precisó el 12 de agosto: *«nada demasiado largo pero tampoco 3 preguntas»*. En la práctica, **entre cuatro y seis**.
+
+**Encadenadas.** La siguiente pregunta sale de lo que el visitante acaba de decir, no de una lista fija. Si cuenta que se le pierden pedidos de noche, la repregunta es sobre eso, no la siguiente casilla de un cuestionario.
+
+### «Bien estructurada» no es una opinión: es comprobable
+
+La radiografía la genera Opus en la Consola a partir de lo que sale de aquí, y **el precio lo calcula `modules/expediente/precio.ts` con las señales que encuentre**. Cuando faltan señales, el expediente **se escala** en vez de dar una cifra: `senalesQueFaltan()` existe justo para eso, y la pantalla «Qué cobrar» lo muestra como un guion de llamada.
+
+Ese es el criterio: **la conversación tiene que recoger material suficiente para que el expediente no se escale por falta de señales.**
+
+Antes de decidir las preguntas, **lee `modules/expediente/precio.ts` en el repo `vertice-console`** —en concreto `clasificar()`, `estimarHoras()` y `senalesQueFaltan()`— y deriva de ahí qué hace falta preguntar. No inventes el cuestionario: sácalo de lo que el cálculo necesita.
+
+Como orientación, los territorios que la radiografía necesita cubrir:
+
+1. **Qué hace el negocio** — alimenta `entendido.empresa`.
+2. **Cómo opera hoy y por dónde le llegan los clientes.** Aquí, si dice *«me escriben por WhatsApp y por Instagram»*, quedan los dos: por eso el problema de «solo un canal» desaparece.
+3. **Qué le está costando tiempo o ventas** — `entendido.problema`. Es el corazón y merece más de un turno.
+4. **Cuánto le cuesta y cada cuánto pasa** — `entendido.impacto`. Sin esto el impacto queda en «sin cuantificar» y la radiografía pierde su parte más vendedora.
+5. **Qué ha intentado ya.** Evita recomendarle lo que ya le falló, que es la forma más rápida de perder credibilidad.
+6. **Tamaño** — cuánta gente, cuánto volumen. Es lo que dimensiona la solución.
+
+No son seis preguntas obligatorias: son seis territorios. Si una respuesta cubre dos, no se vuelve a preguntar. **El agente decide cuándo ya tiene con qué y cierra.**
+
+### El tope
+
+Con más preguntas, la promesa de **«2 min»** del encabezado deja de ser cierta. Mídelo con el flujo real y **ajusta el encabezado a la verdad** — nunca al revés. Si salen tres minutos, dice tres.
+
+Y pon un límite duro de turnos para que una conversación no se haga eterna si el visitante contesta con monosílabos. Al llegar al tope, se cierra con lo que haya: **una radiografía con huecos declarados vale más que un visitante que abandona.**
 
 Después, el contacto. Igual que ahora.
 
