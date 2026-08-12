@@ -1065,7 +1065,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
           </div>
         </div>
 
-        <button class="dx-seguir" id="dx-seguir" type="button" hidden>Continuar</button>
+        <button class="dx-seguir" id="dx-seguir" type="button" onclick="dxSeguirPaso()" hidden>Continuar</button>
         <p class="dx-nota" id="dx-nota"></p>
 
         <!-- LA MÁQUINA, TRABAJANDO. Corrección 4: aquí solo aparecen líneas
@@ -2502,12 +2502,208 @@ function dxStream(pasos) {
   };
 }
 
+
+/* ── Los hallazgos: lo que el modelo observa de lo ya contestado ──────────
+   El stream de arriba lista SOLO lo que de verdad ocurre mientras esto corre.
+   Nada de «leyendo tu sitio web» ni «comparando con tu competencia»: el backend
+   no hace ninguna de las dos, y un sistema que exige fuente para cada dato no
+   puede tener una interfaz que finge trabajo. */
+async function dxHallazgo() {
+  const conDolor = Boolean(dx.dolor);
+  const pasos = conDolor
+    ? ['Leyendo lo que escribiste', 'Buscando el patrón', 'Redactando el hallazgo']
+    : ['Leyendo tus respuestas', 'Redactando el hallazgo'];
+  const stream = dxStream(pasos);
+  stream.hecha(0);
+
+  let hallazgos = [];
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sector: dx.sector, canal: dx.canal, dolor: dx.dolor,
+        empleados: dx.empleados, volumen: dx.volumen,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    hallazgos = Array.isArray(d.hallazgos) ? d.hallazgos : [];
+  } catch (e) { hallazgos = []; }
+
+  pasos.forEach((_, i) => stream.hecha(i));
+
+  // Lista vacía = el modelo no colaboró o la clave está caída. El flujo sigue:
+  // quedarse sin un bloque es feo, romper el diagnóstico por eso sería peor.
+  hallazgos.forEach((h) => dxBloque({ marca: h.marca, titulo: h.titulo, nota: h.nota }));
+  if (hallazgos.length) track('dx_hallazgo', { paso: dx.paso, n: hallazgos.length });
+  return hallazgos.length;
+}
+
+/* ── El paso 3 y el 4 ─────────────────────────────────────────────────── */
+async function dxSeguirPaso() {
+  const b = $dx('dx-seguir');
+
+  if (dx.paso === 3) {
+    const t = ($dx('dx-dolor').value || '').trim();
+    // No se exige: quien no quiera escribir pasa igual. La fricción cero manda
+    // sobre la calidad del dato — el hallazgo saldrá más flojo y ya está.
+    dx.dolor = t;
+    b.disabled = true;
+    dxSesion({ id: dx.sesionId, firma: dx.sesionFirma, paso: 3 });
+    track('dx_paso', { paso: 3, conTexto: Boolean(t), largo: t.length });
+    await dxHallazgo();
+    b.disabled = false;
+    dxPintar(4);
+    return;
+  }
+
+  if (dx.paso === 4) {
+    const nombre = ($dx('dx-nombre').value || '').trim();
+    const tel = ($dx('dx-tel').value || '').trim();
+    if (!nombre) { dxAviso('Dime tu nombre para poder enviártela.'); return; }
+    if ((tel.match(/\d/g) || []).length < 7) { dxAviso('Ese número parece incompleto.'); return; }
+
+    b.disabled = true; b.textContent = 'Preparando…';
+    await dxCerrar(nombre, tel);
+  }
+}
+
+function dxAviso(t) {
+  const n = $dx('dx-nota');
+  n.textContent = t;
+  n.style.color = 'var(--champagne)';
+}
+
+/* ── EL CIERRE: aquí se engancha todo lo que ya funcionaba ────────────────
+   No se reimplementa nada. Se alimenta `aiState` —el mismo objeto que llenaba
+   la conversación libre— y se llaman las mismas funciones de siempre:
+
+     registrarLead()  crea la fila en `diagnosticos` y devuelve id + firma
+     completarLead()  la completa, y AHÍ dentro se avisa a la Consola, que
+                      prepara el expediente con Opus
+
+   Las cuatro respuestas se traducen a turnos de conversación porque eso es lo
+   que `api/radiografia.js` sabe leer, y porque ES lo que pasó: son cuatro cosas
+   que el visitante contestó. */
+async function dxCerrar(nombre, tel) {
+  aiState.nombre = nombre;
+  aiState.telefono = tel;
+  track('dx_paso', { paso: 4 });
+
+  await registrarLead(nombre, tel);
+
+  if (dx.sesionId) {
+    dxSesion({
+      id: dx.sesionId, firma: dx.sesionFirma, paso: 4,
+      diagnostico_id: aiState.leadId || undefined,
+    });
+  }
+
+  // Los turnos, en el orden en que ocurrieron.
+  const turnos = [
+    ['Mi negocio es: ' + dx.sector, '¿Por dónde te escriben tus clientes?'],
+    ['Me escriben por ' + dx.canal, '¿Qué te está costando tiempo o ventas?'],
+  ];
+  const tercero = [
+    dx.dolor || '(no lo detalló)',
+    dx.empleados ? 'Somos ' + dx.empleados : null,
+    dx.volumen ? 'Recibimos ' + dx.volumen + ' al mes' : null,
+  ].filter(Boolean).join('. ');
+  turnos.push([tercero, 'Gracias. Preparo tu Radiografía.']);
+
+  aiState.history = [];
+  turnos.forEach(([u, a]) => {
+    aiState.history.push({ role: 'user', content: u });
+    aiState.history.push({ role: 'assistant', content: a });
+  });
+  aiState.turns = turnos.length;
+
+  // Lo que `completarLead` escribe en la fila. Sale de lo que él contestó, no
+  // de una interpretación: `empresa` es su sector porque nunca le preguntamos
+  // el nombre del negocio, y decirlo así es más honesto que inventarlo.
+  aiState.entendido = {
+    empresa: dx.sector + (dx.empleados ? ' · ' + dx.empleados : ''),
+    problema: dx.dolor || ('Opera por ' + dx.canal + ' sin sistema de seguimiento'),
+    impacto: dx.volumen ? 'Mueve ' + dx.volumen + ' al mes' : 'Sin cuantificar todavía',
+    hipotesis: '',
+  };
+
+  dxFinal();
+  await completarLead();
+}
+
+/* La pantalla de cierre: el documento ya está pedido y se dice qué sigue. */
+function dxFinal() {
+  $dx('dx-paso').textContent = 'Listo';
+  $dx('dx-pregunta').textContent = 'Tu Radiografía está en camino';
+  $dx('dx-ayuda').textContent =
+    'Llega a tu WhatsApp en menos de 24 horas, con los hallazgos completos y por dónde empezar.';
+  $dx('dx-opciones').hidden = true;
+  $dx('dx-libre').hidden = true;
+  $dx('dx-contacto').hidden = true;
+  $dx('dx-seguir').hidden = true;
+
+  // El tercer bloque, velado: existe, está escrito, y llega en el documento.
+  dxBloque({
+    marca: 'hipotesis',
+    titulo: 'Lo que te está costando cada mes',
+    nota: 'Con sus supuestos a la vista, para que puedas discutirlo.',
+    velado: true,
+  });
+  // Se cuenta, no se escribe a mano: el visitante ve dos hallazgos si contó qué
+  // le duele y uno si no, y el rótulo tiene que decir lo que hay. Un documento
+  // que promete tres y enseña uno con la etiqueta equivocada es el tipo de
+  // detalle que hace dudar de todo lo demás.
+  const visibles = document.querySelectorAll('.dx-bloque:not(.dx-velado)').length;
+  $dx('dx-conteo').textContent = visibles + ' de ' + dx.bloques + ' visibles';
+
+  // LA PROFUNDIZACIÓN, OPCIONAL. Aquí `chat.js` conserva su trabajo de
+  // consultor: quien quiera seguir alimenta la conversación completa y su
+  // radiografía sale mucho mejor. Quien no, ya terminó y no ve fricción.
+  const n = $dx('dx-nota');
+  n.innerHTML =
+    'Si quieres, <a href="#" id="dx-mas">cuéntame un poco más</a> y la radiografía sale más afinada. ' +
+    'Ya está pedida: esto es opcional.';
+  n.style.color = '';
+  const mas = document.getElementById('dx-mas');
+  if (mas) mas.onclick = (e) => { e.preventDefault(); dxProfundizar(); };
+}
+
+/* Devuelve la conversación de siempre, con todo lo ya contestado como contexto. */
+function dxProfundizar() {
+  track('dx_profundizar', {});
+  document.getElementById('hero').classList.remove('dx-abierto');
+  $dx('dx').hidden = true;
+  const ag = document.getElementById('ai-agent');
+  ag.hidden = false;
+  document.getElementById('ai-puerta').hidden = true;
+  document.getElementById('ai-log').hidden = false;
+  document.getElementById('ai-form').hidden = false;
+  aiState.history.forEach((m) => appendAiMsg(m.role === 'user' ? 'user' : 'bot', m.content));
+  appendAiMsg('bot',
+    'Cuéntame lo que quieras añadir, ' + (aiState.nombre || '').split(' ')[0] +
+    '. Cada detalle hace la radiografía más precisa.');
+  ag.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const i = document.getElementById('ai-input');
+  if (i && window.matchMedia('(min-width:701px)').matches) i.focus();
+}
+
 function aiLog() { return document.getElementById('ai-log'); }
 
 /* Todos los CTA "Iniciar diagnóstico" llevan al agente, no al formulario:
    el diagnóstico se hace conversando. */
 function startDiagnostico(e) {
   if (e && e.preventDefault) e.preventDefault();
+
+  // TODOS los CTA de la página entran por aquí, así que este es el único sitio
+  // donde hay que decidir a qué experiencia llevan. Desde el 12-08-2026 llevan
+  // a los cuatro pasos; la conversación libre sigue viva detrás, como
+  // profundización opcional al final del flujo.
+  if (typeof dxAbrir === 'function' && document.getElementById('dx')) {
+    track('cta_diagnostico', { destino: 'dx' });
+    return dxAbrir(e);
+  }
+
   const agent = document.getElementById('ai-agent');
   if (!agent) return true;
   track('cta_diagnostico', { destino: 'agente' });

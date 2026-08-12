@@ -264,6 +264,154 @@ function extraerContexto(reply) {
   };
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODO HALLAZGO — el analista que redacta los bloques del documento.
+
+   Vive dentro de chat.js y no en un endpoint propio a propósito: así reusa la
+   lista de orígenes, el límite de peticiones y la clave, en vez de crear una
+   cuarta copia de todo eso. Ya sabemos lo que cuesta esa duplicación — cambiar
+   de dominio sin tocar los tres endpoints los tumba con 403 en silencio.
+
+   NO ES EL CONSULTOR. El de arriba conduce una conversación de seis fases; este
+   recibe lo que el visitante ya contestó y escribe una o dos observaciones
+   ciertas. Comparten la voz de la marca y la prohibición de inventar; no
+   comparten el trabajo.
+
+   LA REGLA QUE LO GOBIERNA es el marcador. Cada hallazgo declara de qué está
+   hecho:
+     hecho       — se puede señalar el dato del que sale. Hoy casi nunca:
+                   sin el escaneo de Instagram no tenemos ningún dato duro
+                   del negocio, solo lo que el visitante declaró.
+     inferencia  — se deduce de lo que contestó, y se dice de dónde.
+     hipotesis   — es una sospecha que hay que confirmar. Se dice.
+   Un sistema que exige fuente para cada cifra no puede tener una interfaz que
+   presente deducciones como hechos.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+const HALLAZGO_MAX_TOKENS = 700;
+const HALLAZGO_MAX_CAMPO = 600;
+
+const HALLAZGO_PROMPT = `Eres el analista senior de Vértice Studio (firma de transformación empresarial mediante IA, Medellín, Colombia). Español de Colombia, tuteo. Sin emojis.
+
+Recibes lo que un visitante acaba de contestar en el diagnóstico de la landing. Tu trabajo: escribir observaciones CIERTAS sobre su operación, de las que se puedan defender delante de él.
+
+CADA OBSERVACIÓN LLEVA UN MARCADOR, y es lo más importante de tu respuesta:
+- "hecho": solo si puedes señalar el dato exacto del que sale. Si el visitante declaró algo, ese algo es un hecho sobre lo que declaró, no sobre su negocio.
+- "inferencia": se deduce razonablemente de lo que contestó. La mayoría van aquí.
+- "hipotesis": es una sospecha que hay que confirmar hablando con él.
+
+Marcar una inferencia como hecho es el único error grave que puedes cometer. Ante la duda, baja el marcador.
+
+CÓMO ESCRIBES CADA UNA:
+- titulo: una frase corta, en las palabras del cliente, que se pueda decir en voz alta. Nunca lenguaje de consultor.
+- nota: una línea que diga DE DÓNDE sale la observación. Es lo que la hace auditable.
+
+QUÉ NO HACES:
+- No inventas cifras de su negocio. Ni ventas, ni pedidos, ni porcentajes. Si no te lo dijo, no lo sabes.
+- No hablas de precio, ni de inversión, ni de lo que cuesta trabajar con Vértice. Eso lo decide otro sistema con otras reglas.
+- No prometes resultados ni pones plazos.
+- No recetas herramientas ("necesitas un CRM"). Hablas de lo que le está pasando.
+
+Devuelve SOLO un objeto JSON, sin texto alrededor y sin bloque de código:
+{"hallazgos":[{"marca":"inferencia","titulo":"...","nota":"..."}]}
+
+Una observación si solo tienes el sector y el canal. Hasta dos si además te contó qué le está costando.`;
+
+function hallazgoTexto(d) {
+  const trozo = (v) => (typeof v === 'string' ? v.trim().slice(0, HALLAZGO_MAX_CAMPO) : '');
+  return [
+    'Esto es lo que contestó, y es TODO lo que sabemos de él:',
+    '',
+    d.sector ? 'A qué se dedica: ' + trozo(d.sector) : null,
+    d.canal ? 'Por dónde le escriben sus clientes: ' + trozo(d.canal) : null,
+    d.empleados ? 'Cuántas personas trabajan: ' + trozo(d.empleados) : null,
+    d.volumen ? 'Pedidos o mensajes al mes: ' + trozo(d.volumen) : null,
+    d.dolor ? '\nQué dice que le está costando tiempo o ventas:\n' + trozo(d.dolor) : null,
+    '',
+    d.dolor
+      ? 'Escribe DOS observaciones: una sobre lo que te contó con sus palabras, y otra sobre lo que eso implica para su operación.'
+      : 'Escribe UNA sola observación. Todavía no te ha contado qué le duele, así que no te inventes que lo sabes.',
+  ].filter((x) => x !== null).join('\n');
+}
+
+/** Saca el JSON aunque el modelo lo envuelva en prosa o en un bloque de código. */
+function hallazgoParse(texto) {
+  const i = texto.indexOf('{');
+  const j = texto.lastIndexOf('}');
+  if (i === -1 || j <= i) return null;
+  try {
+    const o = JSON.parse(texto.slice(i, j + 1));
+    if (!o || !Array.isArray(o.hallazgos)) return null;
+    const validas = ['hecho', 'inferencia', 'hipotesis'];
+    const limpios = o.hallazgos
+      .filter((h) => h && typeof h.titulo === 'string' && h.titulo.trim())
+      .slice(0, 2)
+      .map((h) => ({
+        // Ante un marcador que no reconozcamos se baja a inferencia, nunca se
+        // sube a hecho: equivocarse hacia abajo es honesto, hacia arriba miente.
+        marca: validas.includes(h.marca) ? h.marca : 'inferencia',
+        titulo: String(h.titulo).trim().slice(0, 120),
+        nota: String(h.nota || '').trim().slice(0, 220),
+      }));
+    return limpios.length ? limpios : null;
+  } catch (e) { return null; }
+}
+
+async function responderHallazgo(req, res) {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    res.status(503).json({ error: 'ai_not_configured' });
+    return;
+  }
+  const d = req.body || {};
+  if (!d.sector) {
+    res.status(400).json({ error: 'falta_sector' });
+    return;
+  }
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': process.env.ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: HALLAZGO_MAX_TOKENS,
+        system: HALLAZGO_PROMPT,
+        messages: [{ role: 'user', content: hallazgoTexto(d) }],
+      }),
+    });
+
+    if (!r.ok) {
+      // Se registra POR QUÉ. Dos días de agosto con la clave caducada y cinco
+      // respuestas 502 sin una línea en los registros enseñaron la lección.
+      const detalle = await r.text().catch(() => '');
+      console.error('[hallazgo_anthropic_error]', r.status, detalle.slice(0, 300));
+      res.status(200).json({ hallazgos: [] });
+      return;
+    }
+
+    const j = await r.json();
+    const texto = (j.content || []).map((b) => b.text || '').join('');
+    const hallazgos = hallazgoParse(texto);
+    if (!hallazgos) {
+      console.error('[hallazgo_sin_forma]', texto.slice(0, 200));
+      res.status(200).json({ hallazgos: [] });
+      return;
+    }
+    res.status(200).json({ hallazgos });
+  } catch (e) {
+    console.error('[hallazgo_error]', e && e.message);
+    // Nunca se le devuelve un error al visitante por esto: quedarse sin un
+    // hallazgo es feo; romperle el diagnóstico por eso sería peor. La interfaz
+    // sabe seguir con la lista vacía.
+    res.status(200).json({ hallazgos: [] });
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'method_not_allowed' });
@@ -278,6 +426,14 @@ module.exports = async (req, res) => {
       error: 'rate_limited',
       reply: 'Vamos con calma — dame unos segundos y seguimos. Si prefieres, escríbeme directo por WhatsApp: +57 321 893 9542.',
     });
+    return;
+  }
+
+  // El modo hallazgo entra por aqui: mismas puertas --origen, limite, metodo--
+  // y de ahi en adelante otro trabajo. Se decide por la forma del cuerpo y no
+  // por un campo  que el cliente podria olvidar.
+  if (req.body && req.body.sector && !req.body.messages) {
+    await responderHallazgo(req, res);
     return;
   }
 
