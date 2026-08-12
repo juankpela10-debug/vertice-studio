@@ -736,7 +736,10 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 /* --- AGENTE COMO PRIMER PASO: SEÑAL VISUAL --- */
 /* El agente es el punto de entrada del embudo, no el formulario: tiene que
    leerse como el siguiente movimiento natural después del titular. */
-.ai-cue{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 auto 20px}
+/* Es un botón, no un adorno: es la invitación visible del hero y tiene que
+   abrir el diagnóstico. Se le quita la piel de botón del navegador. */
+.ai-cue{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 auto 20px;background:none;border:0;padding:4px 10px;font:inherit;cursor:pointer}
+.ai-cue:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
 .ai-cue-txt{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--champagne);font-weight:600}
 .ai-cue i{font-size:15px;color:rgba(216,192,138,.65);animation:cueBob 2.4s ease-in-out infinite}
 @keyframes cueBob{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
@@ -1021,10 +1024,10 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
     <h1 class="hero-h1"><span class="line"><span>Eliminamos los</span></span><span class="line"><span>cuellos de botella</span></span><span class="line"><span>que frenan tu</span></span><span class="line"><span><em class="shiny">crecimiento.</em></span></span></h1>
     <p class="hero-sub">Ayudamos a empresas a vender más, operar mejor y crecer. Diseñamos el sistema —IA, automatización y software alrededor de tu negocio— que elimina lo que hoy te cuesta ventas, tiempo y control. <strong>Empieza aquí abajo: nuestro agente te hace las preguntas correctas y te entrega tu diagnóstico en minutos.</strong></p>
 
-    <div class="ai-cue" aria-hidden="true">
+    <button type="button" class="ai-cue" onclick="return startDiagnostico(event)">
       <span class="ai-cue-txt">Empieza aquí · el agente te guía</span>
-      <i class="ph ph-arrow-down"></i>
-    </div>
+      <i class="ph ph-arrow-down" aria-hidden="true"></i>
+    </button>
 
 
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -1100,7 +1103,13 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       </aside>
     </div>
 
-    <div class="ai-agent idle" id="ai-agent">
+    <!-- LA CONVERSACIÓN LIBRE, YA NO ES LA PUERTA (12-08-2026).
+         Nace oculta. Antes vivía aquí como sección visible y eso creaba DOS
+         entradas al diagnóstico: los CTA llevaban a los cuatro pasos y quien
+         bajaba scrolleando se topaba con esta y conversaba con la versión
+         vieja. Se detectó en producción el mismo día del despliegue.
+         `dxProfundizar()` la muestra al final, como profundización opcional. -->
+    <div class="ai-agent idle" id="ai-agent" hidden>
       <div class="ai-agent-head">
         <span class="ai-agent-dot"></span>
         <span class="ai-agent-label">Diagnóstico Estratégico Vértice · en vivo</span>
