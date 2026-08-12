@@ -26,13 +26,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <!-- ── ANALÍTICA (Google Analytics 4) ──────────────────────
-     Para activar: pon tu ID de medición (G-XXXXXXXXXX) en GA4_ID.
-     Lo consigues gratis en analytics.google.com → Administrar → Flujos de datos.
-     Con eso queda midiendo: visitas, agente iniciado, agente completado y leads. -->
+     Encendida el 12-08-2026. Hasta hoy los 19 eventos del embudo se emitían
+     contra un ID vacío: `track()` los descartaba en silencio y llevábamos
+     meses midiendo nada.
+
+     El ID de medición NO es un secreto —viaja en el HTML de cualquier sitio
+     que use GA4— así que vive aquí y no en una variable de entorno, que en un
+     sitio estático sin build tampoco existiría.
+
+     Lo que esto responde y la base no: DÓNDE dentro de la conversación se cae
+     la gente. El embudo grueso —cuántos entran y cuántos se llevan su
+     radiografía— ya se cuenta desde `diagnosticos`, porque la fila nace al
+     cruzar la puerta.
+
+     AVISO: a ~3 visitantes por semana, la interfaz de GA4 no va a decir nada
+     concluyente en meses. Esto arranca el reloj; no es un panel para mirar el
+     martes. -->
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-var GA4_ID = ''; // ← pega aquí tu ID G-XXXXXXXXXX
+var GA4_ID = 'G-C0SHCV6EBE';
 if (GA4_ID) {
   var _ga = document.createElement('script');
   _ga.async = true;
