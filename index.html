@@ -738,9 +738,17 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
    leerse como el siguiente movimiento natural después del titular. */
 /* Es un botón, no un adorno: es la invitación visible del hero y tiene que
    abrir el diagnóstico. Se le quita la piel de botón del navegador. */
-.ai-cue{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 auto 20px;background:none;border:0;padding:4px 10px;font:inherit;cursor:pointer}
-.ai-cue:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
-.ai-cue-txt{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--champagne);font-weight:600}
+/* EL BOTÓN QUE ABRE EL PRODUCTO ENTERO.
+   Vivía a 10px, en versalitas y sin borde: maquetado como un pie de foto
+   cuando es lo único de la página que lleva al diagnóstico. El titular de al
+   lado mide 18px y el héroe 128px — a esa escala, 10px no es discreto, es
+   invisible. Ahora es un botón: 14px, con filete que se rellena al pasar. */
+.ai-cue{display:flex;flex-direction:column;align-items:center;gap:11px;margin:0 auto 26px;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.ai-cue:focus-visible{outline:2px solid var(--champagne);outline-offset:4px}
+.ai-cue-txt{display:inline-block;font-size:14px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--champagne);font-weight:600;border:1px solid rgba(216,192,138,.55);padding:15px 30px;
+  transition:background .22s,color .22s,border-color .22s}
+.ai-cue:hover .ai-cue-txt{background:var(--champagne);border-color:var(--champagne);color:var(--carbon)}
 .ai-cue i{font-size:15px;color:rgba(216,192,138,.65);animation:cueBob 2.4s ease-in-out infinite}
 @keyframes cueBob{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
 
@@ -775,8 +783,8 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   .hero-full .hero-h1{font-size:clamp(36px,10.5vw,48px);line-height:.92;letter-spacing:-1px;margin-bottom:16px}
   .hero-full .hero-h1 .line{padding:2px 0 6px}
   .hero-full .hero-sub{font-size:14px;line-height:1.7;margin-bottom:18px}
-  .ai-cue{margin-bottom:13px;gap:5px}
-  .ai-cue-txt{font-size:9px;letter-spacing:2px}
+  .ai-cue{margin-bottom:20px;gap:9px}
+  .ai-cue-txt{font-size:13px;letter-spacing:1.6px;padding:14px 24px}
   .ai-agent::before{inset:-10px}
   .ai-agent-body{max-height:200px;min-height:92px}
   .ai-agent-head{padding:14px 16px;gap:8px}
