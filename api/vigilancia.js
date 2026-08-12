@@ -28,6 +28,25 @@
 // y ninguno llegue a completarse. Que la mitad no converse es un martes; que
 // nadie de los últimos diez lo haga, con volumen suficiente para descartar la
 // casualidad, es que el segundo momento de api/lead.js dejó de funcionar.
+//
+// SEGUNDO REAJUSTE (12-08-2026), antes de que el rediseño lo rompa. La alarma 2
+// medía `empresa_texto is not null`. Con el flujo nuevo —sector y canal por
+// toque ANTES de pedir el contacto— la fila nace ya sabiendo el sector, así que
+// ese campo estaría lleno desde el primer instante y la alarma no podría
+// dispararse nunca. Una alarma que no puede sonar es peor que no tenerla: ocupa
+// el sitio de la que sí serviría.
+//
+// Pasa a mirar `radiografia_resumen`, que es literalmente lo que la alarma dice
+// vigilar —«¿llegó el diagnóstico?»— y que HOY se llena en el mismo bloque y con
+// la misma condición que `empresa_texto` (ver `cambios` en api/lead.js). O sea
+// que el cambio no altera nada del comportamiento actual y sobrevive al
+// rediseño. Se hace ahora y no después justamente por eso: cuando ya haya roto,
+// el silencio se confunde con normalidad.
+//
+// Y se añade una cuarta comprobación sobre `sesiones_diagnostico`: con el
+// contacto al final, alguien puede recorrer tres pasos y no dejar rastro en
+// `diagnosticos`. Sin mirar las sesiones no se distingue «no entra nadie» de
+// «entran y se caen antes de dar el teléfono», que son averías distintas.
 
 const DIAS_SILENCIO = Number(process.env.VIGILANCIA_DIAS || 3);
 // Una hora de margen: un lead recién entrado todavía está conversando y es
@@ -107,7 +126,7 @@ module.exports = async (req, res) => {
     });
     const maduros = leerConteo(rMaduros.headers.get('content-range'));
 
-    const rComp = await consultar(url, key, 'select=id&empresa_texto=not.is.null&' + base, {
+    const rComp = await consultar(url, key, 'select=id&radiografia_resumen=not.is.null&' + base, {
       Prefer: 'count=exact',
       Range: '0-0',
     });
@@ -117,7 +136,7 @@ module.exports = async (req, res) => {
 
     if (maduros !== null && completados === 0 && maduros >= MUESTRA_MINIMA) {
       alarmas.push(
-        `ninguno de los últimos ${maduros} leads recibió su diagnóstico: el completado de api/lead.js puede estar fallando`
+        `ninguno de los últimos ${maduros} leads recibió su radiografía: el completado de api/lead.js puede estar fallando`
       );
     }
 

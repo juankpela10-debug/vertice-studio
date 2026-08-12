@@ -25,9 +25,13 @@ globalThis.fetch = async (url) => {
     };
   }
   const cuenta = (n) => ({ status: 206, json: async () => [], text: async () => '', headers: { get: () => '0-0/' + n } });
-  // El orden importa: la consulta de completados lleva ADEMÁS el filtro de
-  // empresa_texto, así que se comprueba primero.
-  if (u.includes('empresa_texto=not.is.null')) return cuenta(escenario.completados);
+  // El orden importa: la consulta de completados lleva ADEMÁS el filtro de la
+  // radiografía, así que se comprueba primero.
+  //
+  // Miraba `empresa_texto` hasta el 12-08-2026. Se cambió a `radiografia_resumen`
+  // porque con el flujo nuevo el sector se conoce antes de crear la fila, y
+  // `empresa_texto` estaría lleno siempre: la alarma no habría podido sonar.
+  if (u.includes('radiografia_resumen=not.is.null')) return cuenta(escenario.completados);
   if (u.includes('origen=eq.agente-ia')) return cuenta(escenario.maduros);
   return cuenta(escenario.total);
 };
@@ -76,7 +80,12 @@ const comprobar = (n, c, d) => {
   escenario = { ultimoHaceDias: 0, maduros: 9, completados: 0, total: 20, tablaCae: false };
   r = await correr();
   comprobar('responde 500', r.codigo === 500, JSON.stringify(r.cuerpo));
-  comprobar('señala el completado', /recibió su diagnóstico/.test(r.cuerpo.alarmas.join(' ')));
+  // Se comprueba que nombre EL COMPONENTE que falla y no solo que grite: una
+  // alarma que dice «algo va mal» obliga a investigar desde cero a las once
+  // de la noche.
+  const texto = r.cuerpo.alarmas.join(' ');
+  comprobar('señala el completado', /recibió su radiografía/.test(texto));
+  comprobar('y dice dónde mirar', /api\/lead\.js/.test(texto), texto);
 
   console.log('\n4b. LO NORMAL CON LA PUERTA — muchos entran, pocos conversan');
   /* Este es el caso que la primera versión de la alarma daba por roto. Con la
