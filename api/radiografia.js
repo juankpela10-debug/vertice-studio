@@ -163,6 +163,12 @@ module.exports = async (req, res) => {
     });
     const data = await anthropicRes.json();
     if (!anthropicRes.ok) {
+      // Mismo motivo que en chat.js: sin esto, un fallo de la API sale por el
+      // navegador del visitante y no deja rastro en los registros.
+      console.error('[radiografia_anthropic_error]', JSON.stringify({
+        status: anthropicRes.status,
+        motivo: data.error?.message || 'sin mensaje',
+      }));
       res.status(502).json({ error: data.error?.message || 'anthropic_error' });
       return;
     }
@@ -176,11 +182,13 @@ module.exports = async (req, res) => {
       : null;
     const radiografia = parseRadiografia(textBlock?.text?.trim());
     if (!radiografia) {
+      console.error('[radiografia_parse_error]', (textBlock?.text || '').slice(0, 200));
       res.status(502).json({ error: 'radiografia_parse_error' });
       return;
     }
     res.status(200).json({ radiografia });
   } catch (err) {
+    console.error('[radiografia_anthropic_unreachable]', err && err.message);
     res.status(502).json({ error: 'anthropic_unreachable' });
   }
 };

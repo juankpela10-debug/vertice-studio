@@ -338,6 +338,17 @@ module.exports = async (req, res) => {
     });
     const data = await anthropicRes.json();
     if (!anthropicRes.ok) {
+      // El motivo va al registro y no solo al cuerpo de la respuesta.
+      //
+      // El 11-08-2026 el agente llevaba días caído con "API key is invalid." y
+      // en los logs de Vercel solo se veía `502 (no message)`: el motivo
+      // viajaba al navegador del visitante y a ningún sitio más. Las
+      // radiografías seguían llegando a la Consola sin la descripción del
+      // negocio y nadie sabía por qué.
+      console.error('[chat_anthropic_error]', JSON.stringify({
+        status: anthropicRes.status,
+        motivo: data.error?.message || 'sin mensaje',
+      }));
       res.status(502).json({ error: data.error?.message || 'anthropic_error' });
       return;
     }
@@ -390,6 +401,7 @@ module.exports = async (req, res) => {
       entendido: ofrecerCaptura ? entendido : null,
     });
   } catch (err) {
+    console.error('[chat_anthropic_unreachable]', err && err.message);
     res.status(502).json({ error: 'anthropic_unreachable' });
   }
 };
