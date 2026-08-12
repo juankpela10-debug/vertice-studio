@@ -309,6 +309,64 @@ function sanitizarEntendido(v) {
 // Devuelve el ID de la fila creada, o null si no se pudo guardar. Antes
 // devolvía un booleano; ahora hace falta el id porque la fila nace incompleta
 // —en la puerta solo hay nombre y teléfono— y se completa más tarde.
+// ── El aviso a la Consola ───────────────────────────────────────────────────
+//
+// Hasta hoy la radiografía caía en `diagnosticos` y ahí se quedaba: nadie se
+// enteraba, y el expediente no se preparaba hasta que alguien abría la pantalla
+// y pulsaba un botón. Las ocho que había llevaban entre 4 y 26 días esperando,
+// contra la promesa pública de entregar en menos de 24 horas.
+//
+// Con esto, la llegada dispara el trabajo: la Consola recibe al cliente en el
+// CRM, prepara el expediente con Opus y manda un Telegram. Nada se le envía al
+// cliente — preparar no es publicar, y la propuesta no sale de la Consola hasta
+// que un humano la apruebe.
+//
+// SÍ SE ESPERA LA RESPUESTA, y es deliberado. La Consola contesta 202 en
+// milisegundos y hace el trabajo lento después de responder, así que esperar no
+// cuesta nada. Lo contrario sí costaría: en una función serverless, una promesa
+// que nadie espera se muere cuando la función responde, y el aviso podría no
+// salir nunca. Por eso hay un tope de 3 segundos y no un fuego a discreción.
+//
+// NUNCA LANZA. Se llama desde dentro del `try` de forwardToConsole: si esto
+// lanzara, el catch de fuera devolvería `guardado: false` y estaría mintiendo
+// —el lead ya está guardado— y el navegador vería un error que no ocurrió.
+async function avisarConsola(id) {
+  const url = process.env.CONSOLA_ENTRANTE_URL;
+  const secreto = process.env.CONSOLA_ENTRANTE_SECRET;
+  if (!url || !secreto) {
+    console.error('[aviso_consola_sin_config]', JSON.stringify({
+      url: Boolean(url),
+      secreto: Boolean(secreto),
+    }));
+    return;
+  }
+
+  const ts = Date.now();
+  // El sello va DENTRO de la firma: sin eso, una firma capturada serviría para
+  // siempre reenviándola con una marca de tiempo nueva.
+  const firma = crypto.createHmac('sha256', secreto).update(id + '.' + ts).digest('hex');
+
+  const corte = new AbortController();
+  const reloj = setTimeout(() => corte.abort(), 3000);
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id, ts: ts, firma: firma }),
+      signal: corte.signal,
+    });
+    if (!r.ok) {
+      console.error('[aviso_consola_error]', JSON.stringify({ status: r.status }));
+    }
+  } catch (err) {
+    // Incluye el corte por tiempo. La Consola caída o lenta no puede costar un
+    // lead: aquí solo se anota y se sigue.
+    console.error('[aviso_consola_error]', err && err.message);
+  } finally {
+    clearTimeout(reloj);
+  }
+}
+
 async function forwardToConsole(body, payload) {
   const url = process.env.CONSOLE_SUPABASE_URL;
   const key = process.env.CONSOLE_SUPABASE_SERVICE_KEY;
@@ -399,6 +457,7 @@ async function forwardToConsole(body, payload) {
     const filas = await insertRes.json().catch(() => null);
     const id = Array.isArray(filas) && filas[0] && filas[0].id ? String(filas[0].id) : null;
     console.log('[lead_console_saved]', JSON.stringify({ conId: Boolean(id) }));
+    if (id) await avisarConsola(id);
     return { guardado: true, id: id };
   } catch (err) {
     console.error('[lead_console_error]', err && err.message);
