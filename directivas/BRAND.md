@@ -56,7 +56,9 @@ Secuencia comercial: **Scan → oportunidades → Radiografía Empresarial → B
 - **Valores operativos** (no decorativos — cada uno tiene una conducta verificable):
   1. **Demostrar, no prometer.** El Scan del sitio es la demo. Cada caso se cuenta como problema → solución → resultado, en pasado.
   2. **Diagnóstico antes que cotización.** Al lead se le da valor real (Radiografía Empresarial + dirección) antes de pedirle nada.
-  3. **Inversión, nunca precio.** Prohibidas las palabras "precio", "desde" y "paquete". Referencia por niveles: proyectos de entrada COP $1.5M–$4M · de crecimiento $4M–$12M · de transformación $12M–$30M+ / a medida. El alcance definitivo se define después del diagnóstico. 30 días de acompañamiento siempre.
+  3. **Inversión, nunca precio.** Prohibidas las palabras "precio", "desde" y "paquete". Referencia por niveles, **tomada del catálogo de `PRICING-VERTICE.md` §4** —que es la fuente de verdad y lo que la Consola cotiza—: proyectos de entrada COP $1.1M–$2.2M · de crecimiento $2.9M–$4.9M · de transformación $7.9M o más / a medida. Valores antes de IVA, vigentes para proyectos iniciados antes del 31 de diciembre de 2026. El alcance definitivo se define después del diagnóstico. 30 días de acompañamiento siempre.
+
+     > Corregido el 12-08-2026. Aquí decía $1.5M–$4M / $4M–$12M / $12M–$30M+, una escala que nadie derivó de horas de trabajo y que tenía el suelo por encima del valor real de dos de las siete soluciones del catálogo: una landing son $1.1M y un sitio $2.2M. Si estos números vuelven a moverse, se mueven en `PRICING-VERTICE.md` primero y aquí después — nunca al revés.
   4. **Velocidad con oficio.** 24h para el diagnóstico inicial; entrada en días, crecimiento en semanas, transformación por fases medibles.
 
 ---

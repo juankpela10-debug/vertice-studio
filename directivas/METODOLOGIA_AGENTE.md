@@ -58,8 +58,9 @@ En lugar de un "agenda una llamada", el agente deja una hipótesis concreta a va
 de botella no está en [lo que se cree] sino en [lo que realmente frena]; debe validarse
 en la Radiografía"). Eso demuestra criterio y hace que el siguiente paso tenga sentido,
 porque ya existe una hipótesis que merece confirmarse. Inversión: nunca "precio",
-"desde" ni "paquetes"; referencia por niveles solo si insisten (entrada COP $1.5M–$4M ·
-crecimiento $4M–$12M · transformación $12M+).
+"desde" ni "paquetes"; referencia por niveles solo si insisten, tomada del catálogo de
+`PRICING-VERTICE.md` §4 (entrada COP $1.1M–$2.2M · crecimiento $2.9M–$4.9M ·
+transformación $7.9M o más, antes de IVA).
 
 El servidor (`phaseHint` en `api/chat.js`) inyecta una guía de fase por turno
 ("Turno 4 de 10: FASE 2") en un bloque de sistema sin caché, porque el modelo no
