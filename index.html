@@ -743,14 +743,28 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
    cuando es lo único de la página que lleva al diagnóstico. El titular de al
    lado mide 18px y el héroe 128px — a esa escala, 10px no es discreto, es
    invisible. Ahora es un botón: 14px, con filete que se rellena al pasar. */
-.ai-cue{display:flex;flex-direction:column;align-items:center;gap:11px;margin:0 auto 26px;background:none;border:0;padding:0;font:inherit;cursor:pointer}
-.ai-cue:focus-visible{outline:2px solid var(--champagne);outline-offset:4px}
-.ai-cue-txt{display:inline-block;font-size:14px;letter-spacing:2px;text-transform:uppercase;
-  color:var(--champagne);font-weight:600;border:1px solid rgba(216,192,138,.55);padding:15px 30px;
-  transition:background .22s,color .22s,border-color .22s}
-.ai-cue:hover .ai-cue-txt{background:var(--champagne);border-color:var(--champagne);color:var(--carbon)}
-.ai-cue i{font-size:15px;color:rgba(216,192,138,.65);animation:cueBob 2.4s ease-in-out infinite}
-@keyframes cueBob{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
+/* EL BOTON DE ENTRADA AL DIAGNOSTICO. Rehecho el 15-08-2026 porque no se veia.
+   Era un contorno champan sobre carbon: en el lenguaje de esta misma pagina, un
+   boton con solo borde es la accion SECUNDARIA —el primario es relleno, como
+   `.nav-cta`—. La accion mas importante del sitio estaba pintada como la menos
+   importante. Y las versalitas con tracking de 2px son el lenguaje de las
+   MICRO-ETIQUETAS del brandbook, no el de una accion: el ojo lo leia como un
+   rotulo decorativo y lo saltaba. */
+.ai-cue{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 auto 26px;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.ai-cue:focus-visible{outline:2px solid var(--champagne);outline-offset:6px}
+/* Champan relleno sobre carbon: 10,95:1, el mayor contraste de esta paleta, y
+   el unico elemento relleno de dorado de toda la vista — que es justo como el
+   brandbook quiere el dorado: quirurgico y una sola vez. */
+.ai-cue-txt{display:inline-flex;align-items:center;gap:12px;font-size:17px;letter-spacing:.2px;
+  color:var(--carbon);font-weight:600;background:var(--champagne);border:1px solid var(--champagne);
+  padding:19px 40px;transition:background .22s,transform .22s}
+.ai-cue:hover .ai-cue-txt{background:#e7d5a9;transform:translateY(-2px)}
+.ai-cue:active .ai-cue-txt{transform:translateY(0)}
+.ai-cue-txt i{font-size:16px;transition:transform .22s}
+.ai-cue:hover .ai-cue-txt i{transform:translateX(4px)}
+/* Lo que quita el miedo a pulsar va DEBAJO y pequeno: la objecion real no es
+   que no se entienda el boton, es no saber en que se esta metiendo uno. */
+.ai-cue-nota{font-size:12.5px;letter-spacing:.2px;color:rgba(255,255,255,.52)}
 
 .ai-agent{position:relative;border-color:rgba(216,192,138,.5);border-top:2px solid var(--champagne);background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 60px rgba(216,192,138,.07)}
 .ai-agent::before{content:'';position:absolute;inset:-16px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(216,192,138,.20),rgba(216,192,138,0) 72%);opacity:.35}
@@ -770,7 +784,7 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
 .ai-next li{font-size:12px;line-height:1.5;color:rgba(255,255,255,.75)}
 .ai-next li::marker{color:var(--champagne)}
 @media(prefers-reduced-motion:reduce){
-  .ai-cue i,.ai-agent.idle::before,.ai-agent.idle .ai-agent-input input,.ai-agent.attn{animation:none}
+  .ai-agent.idle::before,.ai-agent.idle .ai-agent-input input,.ai-agent.attn{animation:none}
 }
 
 @media(max-width:900px){
@@ -783,8 +797,11 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
   .hero-full .hero-h1{font-size:clamp(36px,10.5vw,48px);line-height:.92;letter-spacing:-1px;margin-bottom:16px}
   .hero-full .hero-h1 .line{padding:2px 0 6px}
   .hero-full .hero-sub{font-size:14px;line-height:1.7;margin-bottom:18px}
-  .ai-cue{margin-bottom:20px;gap:9px}
-  .ai-cue-txt{font-size:13px;letter-spacing:1.6px;padding:14px 24px}
+  /* En movil ocupa el ancho entero: en una pantalla estrecha, un boton que no
+     llega a los bordes se lee como una tarjeta mas, no como la accion. */
+  .ai-cue{margin-bottom:20px;gap:10px;width:100%}
+  .ai-cue-txt{width:100%;justify-content:center;font-size:16px;letter-spacing:.2px;padding:18px 20px}
+  .ai-cue-nota{font-size:12px}
   .ai-agent::before{inset:-10px}
   .ai-agent-body{max-height:200px;min-height:92px}
   .ai-agent-head{padding:14px 16px;gap:8px}
@@ -1031,11 +1048,14 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
       <span>Transformación empresarial con IA · Medellín / LATAM</span>
     </div>
     <h1 class="hero-h1"><span class="line"><span>Eliminamos los</span></span><span class="line"><span>cuellos de botella</span></span><span class="line"><span>que frenan tu</span></span><span class="line"><span><em class="shiny">crecimiento.</em></span></span></h1>
-    <p class="hero-sub">Ayudamos a empresas a vender más, operar mejor y crecer. Diseñamos el sistema —IA, automatización y software alrededor de tu negocio— que elimina lo que hoy te cuesta ventas, tiempo y control. <strong>Empieza aquí abajo: nuestro agente te hace las preguntas correctas y te entrega tu diagnóstico en minutos.</strong></p>
+    <p class="hero-sub">Ayudamos a empresas a vender más, operar mejor y crecer. Diseñamos el sistema —IA, automatización y software alrededor de tu negocio— que elimina lo que hoy te cuesta ventas, tiempo y control. <strong>En minutos sabes qué te está costando ventas, tiempo y control.</strong></p>
 
     <button type="button" class="ai-cue" onclick="return startDiagnostico(event)">
-      <span class="ai-cue-txt">Empieza aquí · el agente te guía</span>
-      <i class="ph ph-arrow-down" aria-hidden="true"></i>
+      <!-- La flecha era HACIA ABAJO y mentia: este boton no baja la pagina,
+           abre el diagnostico aqui mismo. Una flecha hacia abajo dice «sigue
+           bajando», que es lo contrario de «pulsa esto». -->
+      <span class="ai-cue-txt">Empezar mi diagnóstico <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+      <span class="ai-cue-nota">Sin formularios · el agente pregunta, tú respondes</span>
     </button>
 
 
