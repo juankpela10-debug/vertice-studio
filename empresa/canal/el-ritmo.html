@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El ritmo · Dos al dia · Vertice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F7F3EA;--bg2:#FFF;--bg3:#F0EDE8;--bg4:#E8E4DC;--carbon:#070707;--graphite:#151515;
+--ink:#0D0D0D;--ink2:#2A2A2A;--muted:#888880;--muted2:#BBBAB5;--gold:#B8913A;--gold-700:#8F6E24;--champagne:#D8C08A;
+--ok:#3D6B4F;--warn:#9A6B2F;--err:#8C3A32;--border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.14);--line:rgba(255,255,255,.12);
+--display:'Playfair Display',Georgia,serif;--body:'DM Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;background:var(--ivory);color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 26px}
+@media(max-width:640px){.wrap{padding:0 15px}}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:4.5px;color:var(--gold-700);font-weight:500;display:block}
+h1{font-family:var(--display);font-weight:900;line-height:1.03;font-size:clamp(31px,5.4vw,54px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.16}
+h3{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.2}
+em{font-style:italic;color:var(--gold)}
+p{margin-bottom:13px}strong{font-weight:600}
+section{padding:48px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--bg3);padding:1px 5px}
+
+header{background:var(--carbon);color:var(--ivory);padding:66px 0 52px}
+header p{color:#B9B4AA;max-width:62ch}header .lbl{color:var(--champagne);margin-bottom:18px}
+header .rule{width:56px;height:1px;background:var(--champagne);margin:26px 0}
+header strong{color:var(--champagne);font-weight:500}
+
+.barra{position:sticky;top:0;z-index:40;background:var(--ivory);border-bottom:1px solid var(--border2);padding:11px 0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.barra .c{font-family:var(--display);font-size:19px;font-weight:700}.barra .c span{color:var(--gold-700)}
+.barra .sub{font-size:12px;color:var(--muted)}
+.pista{flex:1 1 110px;height:2px;background:var(--bg4);min-width:80px}
+.pista i{display:block;height:2px;background:var(--gold);width:0;transition:width .25s}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;padding:0 10px 9px 0;border-bottom:1px solid var(--ink)}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+
+.dia{margin:38px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dia h2{font-size:26px}
+.dia .m{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+.item{border:1px solid var(--border2);background:var(--bg2);margin-bottom:18px}
+.item.d-ok{border-color:var(--ok);border-left:3px solid var(--ok)}
+.item.d-cor{border-color:var(--warn);border-left:3px solid var(--warn)}
+.item.d-no{border-color:var(--muted2);border-left:3px solid var(--muted2);background:var(--bg3);opacity:.58}
+.item.feed{border-top:3px solid var(--ink)}
+.cab{padding:19px 22px 0}
+.cab .q{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.cab h3{margin-top:6px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.b{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;padding:3px 7px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.b.t{border-color:var(--gold);color:var(--gold-700)}
+.b.k{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.b.r{border-color:var(--err);color:var(--err)}
+
+.bl{margin:16px 22px 0;border:1px solid var(--border2);background:var(--ivory)}
+.bl .top{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.bl .top span{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.bl .top button{background:transparent;border:1px solid var(--border2);font-family:var(--body);font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.bl .top button:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.bl pre{padding:15px 17px;font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.bl.h pre{font-size:13px;color:var(--ink2)}
+
+.mas{border-top:1px solid var(--border);margin:15px 22px 0;padding-top:12px}
+.mas summary{cursor:pointer;font-size:10.5px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:500;list-style:none;padding:3px 0}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary::before{content:"+ ";color:var(--gold-700)}
+.mas[open] summary::before{content:"− "}
+.mas dl{margin-top:9px;font-size:13.5px;color:var(--ink2)}
+.mas dt{font-size:9.5px;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold-700);font-weight:500;margin-top:11px}
+.mas dd{margin-top:2px}
+.mas .av{border-left:2px solid var(--err);padding-left:13px;margin-top:12px;font-size:13.5px}
+
+.dec{display:flex;border-top:1px solid var(--border2);margin-top:17px}
+.dec button{flex:1;border:0;border-right:1px solid var(--border2);background:transparent;font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;padding:15px 5px;cursor:pointer;color:var(--muted)}
+.dec button:last-child{border-right:0}
+.dec button:hover{background:var(--bg3);color:var(--ink)}
+.dec button.on{color:var(--bg2)}
+.dec button[data-d="ok"].on{background:var(--ok)}
+.dec button[data-d="cor"].on{background:var(--warn)}
+.dec button[data-d="no"].on{background:var(--muted)}
+.corr{display:none;padding:16px 22px 20px;background:var(--bg3);border-top:1px solid var(--border2)}
+.item.d-cor .corr,.item.d-no .corr{display:block}
+.corr label{font-size:9.5px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:7px}
+.corr textarea{width:100%;min-height:80px;font-family:var(--body);font-size:14.5px;line-height:1.5;padding:11px 13px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical}
+.corr textarea:focus{outline:none;border-color:var(--gold)}
+
+.nota{border-left:2px solid var(--gold);padding:2px 0 2px 19px;margin:22px 0}
+.nota p{font-family:var(--display);font-style:italic;font-size:18px;color:var(--ink2);line-height:1.45;margin:0}
+.regla{background:var(--bg3);border:1px solid var(--gold);border-left:3px solid var(--gold);padding:20px 24px;margin-top:22px}
+.regla .lbl{margin-bottom:8px}
+
+.cierre{background:var(--carbon);color:var(--ivory);padding:52px 0}
+.cierre h2{color:var(--ivory)}.cierre p{color:#B9B4AA}.cierre strong{color:var(--champagne);font-weight:500}
+.cierre .lbl{color:var(--champagne);margin-bottom:15px}
+.cierre ol{margin:16px 0 0 19px;color:#B9B4AA}.cierre ol li{margin-bottom:9px;padding-left:5px}
+#copiar{margin-top:22px;background:var(--champagne);color:var(--carbon);border:0;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;padding:17px 30px;cursor:pointer}
+#copiar:hover{background:#e6d2a4}
+#copiar:disabled{background:#3a3a38;color:#7d7a72;cursor:not-allowed}
+#aviso{font-size:13px;color:var(--champagne);margin-top:12px;min-height:19px}
+#salida{width:100%;min-height:140px;margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;padding:14px;background:var(--graphite);color:#C9C4B9;border:1px solid var(--line);display:none;resize:vertical}
+footer{padding:30px 0 52px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border2)}
+@media print{header,.cierre{background:#fff!important;color:#000!important}
+header h1,header p,.cierre h2,.cierre p,.cierre ol{color:#000!important}
+.barra,.dec,.corr,#copiar,#salida,#aviso,.bl .top button{display:none!important}
+.item{break-inside:avoid}section{padding:16px 0}}
+
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border2);border:1px solid var(--border2);margin-top:22px}
+.calc div{background:var(--bg2);padding:20px 18px}
+.calc .n{font-family:var(--display);font-size:38px;font-weight:900;line-height:1}
+.calc .n.z{color:var(--muted2)}
+.calc .k{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500;margin-bottom:9px}
+.calc .d{font-size:13px;color:var(--ink2);margin-top:8px;line-height:1.45}
+@media(max-width:640px){.calc{grid-template-columns:1fr}}
+pre.cod{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;background:var(--graphite);color:#C9C4B9;padding:17px 19px;overflow-x:auto;margin-top:14px;white-space:pre}
+pre.cod b{color:var(--champagne);font-weight:400}
+pre.cod i{color:#7d7a72;font-style:normal}
+.ok-box{border-left:3px solid var(--ok);background:var(--bg3);padding:17px 21px;margin-top:20px}
+.no-box{border-left:3px solid var(--err);background:var(--bg3);padding:17px 21px;margin-top:20px}
+.ok-box .lbl,.no-box .lbl{margin-bottom:7px}
+.no-box .lbl{color:var(--err)}
+.ref{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+.ruta{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:700px){.ruta{grid-template-columns:1fr}}
+.ruta > div{border:1px solid var(--border2);background:var(--bg2);padding:22px}
+.ruta h3{font-size:20px}
+.ruta ul{margin:13px 0 0 17px;font-size:14px;color:var(--ink2)}
+.ruta li{margin-bottom:7px}
+.eleccion{display:flex;flex-direction:column;gap:0;border:1px solid var(--border2);margin-top:24px}
+.eleccion button{background:var(--bg2);border:0;border-bottom:1px solid var(--border2);text-align:left;padding:20px 24px;cursor:pointer;font-family:var(--body);color:var(--ink)}
+.eleccion button:last-child{border-bottom:0}
+.eleccion button:hover{background:var(--bg3)}
+.eleccion button.on{background:var(--ink);color:var(--ivory)}
+.eleccion button.on .et{color:var(--champagne)}
+.eleccion .et{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500;display:block}
+.eleccion .ti{font-family:var(--display);font-size:21px;font-weight:700;margin-top:6px;display:block}
+.eleccion .de{font-size:13.5px;margin-top:6px;display:block;opacity:.85}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="lbl">Decisión de dirección · 20 de agosto de 2026</span>
+    <h1>Dos al día.<br><em>La cuenta real</em>, y lo único<br>que hay que tocar.</h1>
+    <div class="rule"></div>
+    <p>Pediste dos publicaciones diarias en Instagram feed, Instagram historias y Facebook feed,
+    con los tamaños correctos. Abrí tu código antes de responder. <strong>Los tamaños ya están
+    resueltos, las historias a dos por día ya están escritas, y Facebook no cuesta una sola pieza
+    nueva.</strong> Lo que sí cuesta es el feed: sale a catorce piezas permanentes por semana, y ahí
+    hay una decisión que es tuya.</p>
+  </div>
+</header>
+
+<section class="wrap">
+  <span class="lbl">Uno · la aritmética</span>
+  <h2>Dos por tres <em>no son cuarenta y dos</em></h2>
+  <p>Facebook no es contenido nuevo. Es la misma pieza del feed enviada a otro destino, y tu
+  publicador ya lo hace: <code>programaciones</code> guarda una fila por destino y
+  <code>publicarLoVencido()</code> las recorre todas.</p>
+  <span class="ref">modules/meta/meta.ts:22 · modules/voz/publicador.server.ts:64</span>
+
+  <div class="calc">
+    <div><span class="k">Instagram feed</span><span class="n">14</span><span class="d">piezas nuevas por semana. Permanentes: quedan en el perfil y son portafolio.</span></div>
+    <div><span class="k">Instagram historias</span><span class="n">14</span><span class="d">por semana. <strong>Ya escritas</strong>, las catorce, en la semana del 24 al 30.</span></div>
+    <div><span class="k">Facebook página</span><span class="n z">0</span><span class="d">piezas nuevas. Catorce <em>rutas</em> de las mismas piezas del feed. Coste cero.</span></div>
+  </div>
+
+  <div class="nota"><p>La semana entera son 28 piezas, no 42. Y de esas 28, catorce ya existen.</p></div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Dos · los tamaños</span>
+  <h2>Ya están resueltos en <em>tu propio código</em></h2>
+  <table>
+    <thead><tr><th>Destino</th><th>Proporción</th><th>Tamaño</th><th>Pie de foto</th></tr></thead>
+    <tbody>
+      <tr><td>Instagram feed</td><td>4:5</td><td><strong>1080 × 1350</strong></td><td>Sí</td></tr>
+      <tr><td>Instagram historia</td><td>9:16</td><td><strong>1080 × 1920</strong></td><td><strong>No</strong> — el texto va dentro de la imagen</td></tr>
+      <tr><td>Facebook página</td><td>4:5</td><td><strong>1080 × 1350</strong></td><td>Sí</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok-box">
+    <span class="lbl">Lo que no hay que construir</span>
+    <p style="margin-bottom:9px">Las cinco piezas del circuito de tamaños ya existen y las verifiqué una por una:</p>
+    <p style="margin-bottom:6px"><strong>Las medidas.</strong> feed 1080×1350, historia 1080×1920, cuadrado 1080×1080.<span class="ref">modules/voz/publicaciones.ts:786-788</span></p>
+    <p style="margin-bottom:6px"><strong>Qué proporción pide cada destino.</strong> <code>DESTINO_FORMATO</code> manda feed y Facebook al 4:5 y la historia al 9:16.<span class="ref">modules/meta/meta.ts:39-42</span></p>
+    <p style="margin-bottom:6px"><strong>El pie.</strong> <code>llevaPie()</code> devuelve falso solo para la historia. No hay que acordarse: el código se acuerda.<span class="ref">modules/meta/meta.ts:46</span></p>
+    <p style="margin-bottom:6px"><strong>El 9:16 sin diseñar nada.</strong> <code>montarHistoriaAction</code> monta el 4:5 terminado sobre un lienzo 9:16 de marca. No reencuadra — reencuadrar un 4:5 corta siempre por donde está el titular.<span class="ref">modules/voz/acciones.ts:670</span></p>
+    <p style="margin-bottom:0"><strong>La elección de la lámina.</strong> <code>materialParaPublicar()</code> busca la que ya encaje con la proporción que pide el destino antes de fabricar nada.<span class="ref">modules/voz/publicaciones.ts:548</span></p>
+  </div>
+
+  <div class="regla">
+    <span class="lbl">La única regla de composición que hay que respetar a mano</span>
+    <p style="margin-bottom:0">En la historia, <strong>250 px libres arriba y 250 px abajo.</strong> Ahí van la foto de
+    perfil, el nombre de la cuenta y la barra de respuesta de Instagram. Todo lo que se ponga
+    en esas franjas queda tapado por la interfaz, y el código no puede saberlo por ti.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Tres · lo único roto</span>
+  <h2>El cron dispara <em>dos veces con una hora de diferencia</em></h2>
+  <p>Hoy <code>vercel.json</code> lanza el publicador a las 15:00 y a las 16:00 UTC, que son las
+  10:00 y las 11:00 de Colombia. Se eligieron así a propósito: eran exactamente las horas de
+  los tres turnos editoriales de la semana.</p>
+  <p>Con dos publicaciones al día eso deja de servir. <strong>Dos piezas separadas por una hora
+  no son dos publicaciones al día: son una publicación doble</strong>, y la segunda se come el
+  alcance de la primera.</p>
+
+  <div class="no-box">
+    <span class="lbl">El parche · vercel.json</span>
+<pre class="cod"><i>// antes</i>
+"crons": [
+  { "path": "/api/cron/publicar", "schedule": "0 15 * * *" },
+  { "path": "/api/cron/publicar", "schedule": "0 16 * * *" }
+]
+
+<i>// después — una sola entrada, cada hora</i>
+"crons": [
+  { "path": "/api/cron/publicar", "schedule": <b>"0 * * * *"</b> }
+]</pre>
+    <p style="margin-top:14px;margin-bottom:0">Una pasada por hora publica cada pieza en la hora
+    que le pusiste, y el horario editorial deja de vivir en un archivo de infraestructura para
+    vivir donde debe: en la programación de cada pieza. <strong>No duplica nada</strong> —
+    <code>publicarLoVencido()</code> comprueba <code>pieza.salidas</code> antes de cada envío y
+    lo que ya salió no vuelve a salir.<span class="ref">modules/voz/publicador.server.ts:126</span></p>
+  </div>
+
+  <div class="no-box">
+    <span class="lbl">El segundo parche, que no es opcional</span>
+    <p style="margin-bottom:9px">Con el cron cada hora, <code>medirLoPendiente()</code> pasaría de
+    correr 2 veces al día a 24. Toma cifras de Meta a las 24 h y a la semana de cada publicación:
+    veinticuatro pasadas es gastar cuota de la API para reescribir el mismo número.</p>
+<pre class="cod"><i>// app/api/cron/publicar/route.ts — la medición, una vez al día</i>
+try {
+  <b>if (new Date().getUTCHours() === 15) {</b>
+    await medirLoPendiente()
+  <b>}</b>
+} catch (error) {
+  console.error("[cron_medir_failed]", error)
+}</pre>
+  </div>
+
+  <div class="regla">
+    <span class="lbl">Antes de tocarlo, comprueba una cosa</span>
+    <p style="margin-bottom:0"><strong>El plan de Vercel del proyecto.</strong> En Hobby el número de
+    crons y su frecuencia están limitados; en Pro no. Si el proyecto está en Hobby, el parche
+    equivalente son dos pasadas separadas de verdad —
+    <code>"0 13 * * *"</code> y <code>"0 23 * * *"</code>, o sea 8:00 y 18:00 de Colombia — y la
+    medición se queda donde está. <em>No lo doy por hecho: míralo en el panel de Vercel.</em></p>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Cuatro · el inventario</span>
+  <h2>El problema no es publicar. Es <em>tener qué decir</em></h2>
+  <p>Firmaste las diez tesis el 19 de agosto. <strong>Firmar las decidió; no les subió el nivel.</strong>
+  El nivel sube con ejecución, no con firma <em>(ley 07)</em>, y <code>permisoDeCriterio()</code>
+  bloquea en código todo lo que siga en <code>sospecha</code>.</p>
+  <span class="ref">modules/voz/publicaciones.ts:110-129</span>
+  <p style="margin-top:13px">De las diez, <strong>siete son sospecha</strong> — la 1, 2, 3, 4, 5, 7 y 8 —
+  y ninguna sale. <strong>Publicables hoy: la 6, la 9 y la 10.</strong></p>
+
+  <table>
+    <thead><tr><th>Fuente</th><th>Puerta en el código</th><th>Stock hoy</th><th>Aguanta</th></tr></thead>
+    <tbody>
+      <tr><td><strong>criterio</strong></td><td><code>permisoDeCriterio</code></td><td>3 tesis publicables → unos 7 ángulos</td><td>media semana</td></tr>
+      <tr><td><strong>caso</strong></td><td><code>permisoDeCaso</code></td><td>3 empresas nombrables (Lilika, Diamond, Sentir), nivel imagen 1, sin cifras</td><td>media semana</td></tr>
+      <tr><td><strong>método</strong></td><td><code>permisoDeMetodo</code> — <strong>no hay puerta</strong></td><td>ilimitado por ley; limitado por lo que sea cierto</td><td>indefinido</td></tr>
+    </tbody>
+  </table>
+
+  <div class="nota"><p>A dos al día, once de cada catorce piezas del feed van a ser de método. No es una preferencia mía: es la única fuente que aguanta el ritmo sin romper la ley 05.</p></div>
+
+  <p><strong>Y eso está bien.</strong> El método no afirma nada sobre el mundo — describe cómo
+  trabaja Vértice, y eso cualquiera lo verifica mirando. Es lo más sólido que tienes hoy y es
+  lo único que no depende de que un cliente autorice ni de que una tesis se gane su nivel.</p>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Cinco · la regla que hace falta</span>
+  <h2>R13 · <em>El ritmo</em></h2>
+  <p>R12 gobernó las historias. Esto gobierna el volumen, y hace falta porque catorce piezas de
+  feed a la semana sin regla de composición terminan siendo catorce piezas de método
+  indistinguibles entre sí.</p>
+
+  <div class="regla">
+    <span class="lbl">R13, entera</span>
+    <p><strong>1.</strong> La semana son 14 piezas de feed y 14 historias. Facebook no cuenta: es
+    ruta, no pieza.</p>
+    <p><strong>2.</strong> Composición fija de las 14 del feed: <strong>2 de criterio, 1 de caso,
+    11 de método.</strong> Si en una semana no hay 2 de criterio, el hueco pasa a método.
+    <strong>Nunca a sospecha.</strong></p>
+    <p><strong>3.</strong> Ninguna pieza de método puede afirmar algo sobre el mundo. Si lo afirma,
+    es una tesis disfrazada y necesita respaldo. Misma prueba que R12: <em>¿esto lo estoy
+    enseñando o lo estoy afirmando?</em></p>
+    <p><strong>4.</strong> Si una semana no se llenan las 14, <strong>salen las que haya</strong>.
+    No se rellena para cumplir el número <em>(ley 18)</em>. Un hueco es información; una pieza de
+    relleno es daño.</p>
+    <p style="margin-bottom:0"><strong>5.</strong> Se revisa <strong>a las cuatro semanas</strong>, y
+    se apaga —no se rediseña— si se cumple cualquiera de las dos: en 56 piezas de feed no salió una
+    sola conversación, o alguna pieza de método afirmó algo que era tesis.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Seis · la objeción, y es mía</span>
+  <h2>Catorce piezas permanentes por semana,<br><em>desde una firma de una persona</em></h2>
+  <p>Te la digo entera porque para eso me pediste criterio propio, y luego decides tú <em>(ley 14)</em>.</p>
+  <p><strong>El riesgo no es el trabajo: es la lectura.</strong> Un estudio que publica catorce
+  piezas semanales deja de leerse como estudio y empieza a leerse como fábrica de contenido. Y lo
+  único que vende Vértice es que lo que dice está respaldado. La densidad juega en contra de eso.</p>
+  <p><strong>El segundo riesgo lo escribiste tú.</strong> Ley 18: lo que requiere disciplina para
+  llenarse no existe. Catorce decisiones tuyas de aprobación por semana, cada semana, es
+  exactamente la clase de compromiso que la ley 18 dice que no va a sobrevivir.</p>
+  <p>Las historias no tienen ese problema: los cinco tipos de R12 no piden diseño nuevo y dos al
+  día ya están escritas para esta semana. <strong>El coste está entero en el feed.</strong></p>
+
+  <div class="ruta">
+    <div>
+      <h3>Ruta A — como la pediste</h3>
+      <ul>
+        <li>14 feed + 14 historias por semana</li>
+        <li>Facebook cubierto sin coste</li>
+        <li>11 de las 14 serán de método</li>
+        <li>Te cuesta <strong>28 aprobaciones semanales</strong></li>
+        <li>Parche del cron: obligatorio</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ruta B — la que yo firmaría</h3>
+      <ul>
+        <li><strong>7 feed</strong> (una al día) + 14 historias</li>
+        <li>Facebook cubierto igual, sin coste</li>
+        <li>4 de método, 2 de criterio, 1 de caso</li>
+        <li>Te cuesta <strong>21 aprobaciones semanales</strong></li>
+        <li>Parche del cron: igual de obligatorio</li>
+        <li>El stock de criterio aguanta <strong>tres semanas</strong> en vez de media</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:18px">Las dos rutas cumplen literalmente lo que pediste en historias — dos al
+  día — y las dos cubren Facebook. Se diferencian solo en el feed.</p>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Siete · decides tú</span>
+  <h2>Elige el ritmo</h2>
+  <p>En cuanto marques uno, escribo la semana completa a ese ritmo y te la entrego igual que la
+  del 24 al 30: en una sola página, día por día, con todo listo para copiar.</p>
+
+  <div class="eleccion" id="eleccion">
+    <button data-r="A"><span class="et">Ruta A</span><span class="ti">Dos al día en el feed</span><span class="de">14 feed + 14 historias. Como lo pediste. 11 de método por semana y el stock de criterio se agota en media semana.</span></button>
+    <button data-r="B"><span class="et">Ruta B · la que recomiendo</span><span class="ti">Una al día en el feed, dos en historias</span><span class="de">7 feed + 14 historias. Mismo alcance diario en historias, la mitad de piezas permanentes, y el criterio aguanta tres semanas.</span></button>
+    <button data-r="C"><span class="et">Ruta C</span><span class="ti">Solo historias por ahora</span><span class="de">0 feed nuevos, 14 historias. Se publica solo el calendario ya aprobado y se mide antes de subir el volumen.</span></button>
+  </div>
+
+  <div style="margin-top:26px">
+    <label class="lbl" style="margin-bottom:8px">Si quieres corregir algo — de R13, del parche o de la composición</label>
+    <textarea id="nota" style="width:100%;min-height:96px;font-family:var(--body);font-size:15px;line-height:1.5;padding:12px 14px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical"></textarea>
+  </div>
+</section>
+
+<div class="cierre">
+  <div class="wrap">
+    <span class="lbl">Y cuando decidas</span>
+    <h2>Lo que pasa después, en orden</h2>
+    <ol>
+      <li>Escribo la semana completa al ritmo que elijas y te la mando en una página.</li>
+      <li>Se aplica el parche del cron — después de mirar el plan de Vercel. Es una línea en <code>vercel.json</code> y tres en la ruta del cron.</li>
+      <li>R13 entra al corpus junto a R12, con su cláusula de apagado a las cuatro semanas.</li>
+      <li>A las cuatro semanas: dos preguntas con respuesta medida, y si las dos fallan se apaga.</li>
+    </ol>
+    <button id="copiar" disabled>Copiar mi decisión</button>
+    <p id="aviso"></p>
+    <textarea id="salida" readonly></textarea>
+  </div>
+</div>
+
+<footer><div class="wrap">Vértice Studio · propuesta de dirección · 20 de agosto de 2026 · Nada de esto está aprobado hasta que lo marques <em>(ley 14)</em>.</div></footer>
+
+<script>
+let ruta=null;
+const RUTAS={A:"RUTA A — dos al dia en el feed (14 feed + 14 historias)",
+             B:"RUTA B — una al dia en el feed (7 feed + 14 historias)",
+             C:"RUTA C — solo historias (0 feed + 14 historias)"};
+document.getElementById('eleccion').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  ruta=b.dataset.r;
+  [...document.querySelectorAll('#eleccion button')].forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('copiar').disabled=false;
+});
+document.getElementById('copiar').addEventListener('click',async()=>{
+  const nota=document.getElementById('nota').value.trim();
+  const texto="DECISION SOBRE EL RITMO — Juan, 20 de agosto de 2026\n\n"
+    +RUTAS[ruta]+"\n\nR13: aprobada tal como esta escrita.\nParche del cron: adelante, despues de comprobar el plan de Vercel."
+    +(nota?"\n\nCORRECCIONES:\n"+nota:"");
+  const s=document.getElementById('salida'); s.value=texto; s.style.display='block';
+  const a=document.getElementById('aviso');
+  try{await navigator.clipboard.writeText(texto);a.textContent='Copiado. Pegalo en el chat.';}
+  catch{s.select();a.textContent='No pude copiar solo. El texto esta abajo: Ctrl+C.';}
+});
+</script>
+
+</body>
+</html>

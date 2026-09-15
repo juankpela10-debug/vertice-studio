@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segunda vuelta · 24 al 30 de agosto · Vertice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F7F3EA;--bg2:#FFF;--bg3:#F0EDE8;--bg4:#E8E4DC;--carbon:#070707;--graphite:#151515;
+--ink:#0D0D0D;--ink2:#2A2A2A;--muted:#888880;--muted2:#BBBAB5;--gold:#B8913A;--gold-700:#8F6E24;--champagne:#D8C08A;
+--ok:#3D6B4F;--warn:#9A6B2F;--err:#8C3A32;--border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.14);--line:rgba(255,255,255,.12);
+--display:'Playfair Display',Georgia,serif;--body:'DM Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;background:var(--ivory);color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 26px}
+@media(max-width:640px){.wrap{padding:0 15px}}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:4.5px;color:var(--gold-700);font-weight:500;display:block}
+h1{font-family:var(--display);font-weight:900;line-height:1.03;font-size:clamp(31px,5.4vw,54px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.16}
+h3{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.2}
+em{font-style:italic;color:var(--gold)}
+p{margin-bottom:13px}strong{font-weight:600}
+section{padding:48px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--bg3);padding:1px 5px}
+
+header{background:var(--carbon);color:var(--ivory);padding:66px 0 52px}
+header p{color:#B9B4AA;max-width:62ch}header .lbl{color:var(--champagne);margin-bottom:18px}
+header .rule{width:56px;height:1px;background:var(--champagne);margin:26px 0}
+header strong{color:var(--champagne);font-weight:500}
+
+.barra{position:sticky;top:0;z-index:40;background:var(--ivory);border-bottom:1px solid var(--border2);padding:11px 0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.barra .c{font-family:var(--display);font-size:19px;font-weight:700}.barra .c span{color:var(--gold-700)}
+.barra .sub{font-size:12px;color:var(--muted)}
+.pista{flex:1 1 110px;height:2px;background:var(--bg4);min-width:80px}
+.pista i{display:block;height:2px;background:var(--gold);width:0;transition:width .25s}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;padding:0 10px 9px 0;border-bottom:1px solid var(--ink)}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+
+.dia{margin:38px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dia h2{font-size:26px}
+.dia .m{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+.item{border:1px solid var(--border2);background:var(--bg2);margin-bottom:18px}
+.item.d-ok{border-color:var(--ok);border-left:3px solid var(--ok)}
+.item.d-cor{border-color:var(--warn);border-left:3px solid var(--warn)}
+.item.d-no{border-color:var(--muted2);border-left:3px solid var(--muted2);background:var(--bg3);opacity:.58}
+.item.feed{border-top:3px solid var(--ink)}
+.cab{padding:19px 22px 0}
+.cab .q{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.cab h3{margin-top:6px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.b{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;padding:3px 7px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.b.t{border-color:var(--gold);color:var(--gold-700)}
+.b.k{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.b.r{border-color:var(--err);color:var(--err)}
+
+.bl{margin:16px 22px 0;border:1px solid var(--border2);background:var(--ivory)}
+.bl .top{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.bl .top span{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.bl .top button{background:transparent;border:1px solid var(--border2);font-family:var(--body);font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.bl .top button:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.bl pre{padding:15px 17px;font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.bl.h pre{font-size:13px;color:var(--ink2)}
+
+.mas{border-top:1px solid var(--border);margin:15px 22px 0;padding-top:12px}
+.mas summary{cursor:pointer;font-size:10.5px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:500;list-style:none;padding:3px 0}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary::before{content:"+ ";color:var(--gold-700)}
+.mas[open] summary::before{content:"− "}
+.mas dl{margin-top:9px;font-size:13.5px;color:var(--ink2)}
+.mas dt{font-size:9.5px;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold-700);font-weight:500;margin-top:11px}
+.mas dd{margin-top:2px}
+.mas .av{border-left:2px solid var(--err);padding-left:13px;margin-top:12px;font-size:13.5px}
+
+.dec{display:flex;border-top:1px solid var(--border2);margin-top:17px}
+.dec button{flex:1;border:0;border-right:1px solid var(--border2);background:transparent;font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;padding:15px 5px;cursor:pointer;color:var(--muted)}
+.dec button:last-child{border-right:0}
+.dec button:hover{background:var(--bg3);color:var(--ink)}
+.dec button.on{color:var(--bg2)}
+.dec button[data-d="ok"].on{background:var(--ok)}
+.dec button[data-d="cor"].on{background:var(--warn)}
+.dec button[data-d="no"].on{background:var(--muted)}
+.corr{display:none;padding:16px 22px 20px;background:var(--bg3);border-top:1px solid var(--border2)}
+.item.d-cor .corr,.item.d-no .corr{display:block}
+.corr label{font-size:9.5px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:7px}
+.corr textarea{width:100%;min-height:80px;font-family:var(--body);font-size:14.5px;line-height:1.5;padding:11px 13px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical}
+.corr textarea:focus{outline:none;border-color:var(--gold)}
+
+.nota{border-left:2px solid var(--gold);padding:2px 0 2px 19px;margin:22px 0}
+.nota p{font-family:var(--display);font-style:italic;font-size:18px;color:var(--ink2);line-height:1.45;margin:0}
+.regla{background:var(--bg3);border:1px solid var(--gold);border-left:3px solid var(--gold);padding:20px 24px;margin-top:22px}
+.regla .lbl{margin-bottom:8px}
+
+.cierre{background:var(--carbon);color:var(--ivory);padding:52px 0}
+.cierre h2{color:var(--ivory)}.cierre p{color:#B9B4AA}.cierre strong{color:var(--champagne);font-weight:500}
+.cierre .lbl{color:var(--champagne);margin-bottom:15px}
+.cierre ol{margin:16px 0 0 19px;color:#B9B4AA}.cierre ol li{margin-bottom:9px;padding-left:5px}
+#copiar{margin-top:22px;background:var(--champagne);color:var(--carbon);border:0;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;padding:17px 30px;cursor:pointer}
+#copiar:hover{background:#e6d2a4}
+#copiar:disabled{background:#3a3a38;color:#7d7a72;cursor:not-allowed}
+#aviso{font-size:13px;color:var(--champagne);margin-top:12px;min-height:19px}
+#salida{width:100%;min-height:140px;margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;padding:14px;background:var(--graphite);color:#C9C4B9;border:1px solid var(--line);display:none;resize:vertical}
+footer{padding:30px 0 52px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border2)}
+@media print{header,.cierre{background:#fff!important;color:#000!important}
+header h1,header p,.cierre h2,.cierre p,.cierre ol{color:#000!important}
+.barra,.dec,.corr,#copiar,#salida,#aviso,.bl .top button{display:none!important}
+.item{break-inside:avoid}section{padding:16px 0}}
+
+.par{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border2);margin-top:14px}
+.par > div{padding:17px 19px}
+.par .ant{background:var(--bg3);border-right:1px solid var(--border2)}
+.par .ant pre{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(140,58,50,.45)}
+.par pre{font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;margin-top:8px}
+@media(max-width:700px){.par{grid-template-columns:1fr}.par .ant{border-right:0;border-bottom:1px solid var(--border2)}}
+.tu{border-left:3px solid var(--gold);background:var(--bg3);padding:13px 17px;margin:14px 22px 0;font-family:var(--display);font-style:italic;font-size:15.5px;color:var(--ink2)}
+.tu span{display:block;font-family:var(--body);font-style:normal;font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500;margin-bottom:6px}
+.rp{background:var(--bg3);border:1px solid var(--gold);border-left:3px solid var(--gold);padding:22px 26px;margin-top:22px}
+.rp p{margin-bottom:11px}.rp p:last-child{margin-bottom:0}
+.pend{border:1px dashed var(--gold);background:var(--bg2)}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="lbl">Semana del 24 al 30 de agosto · segunda vuelta</span>
+    <h1>Cinco corregidas.<br>Tres <em>reemplazadas</em>.<br>Dos que dejaste abiertas.</h1>
+    <div class="rule"></div>
+    <p>Decidiste 15 de 17. Las nueve que aprobaste quedan como están y no vuelven a aparecer aquí.
+    Esta página trae solo lo que cambió: <strong>cinco correcciones tuyas aplicadas, tres piezas
+    escritas de cero</strong> para reemplazar las que tumbaste, y <strong>las dos del lunes</strong>
+    que quedaron sin decidir. Diez decisiones y se cierra la semana.</p>
+  </div>
+</header>
+
+<div class="barra"><div class="wrap">
+  <span class="c"><span id="n">0</span> de 10</span>
+  <div class="pista"><i id="pi"></i></div>
+  <span class="sub">Aprobar es tuyo (ley 14)</span>
+</div></div>
+
+<section class="wrap" style="padding-bottom:12px">
+  <span class="lbl">Antes de nada</span>
+  <h2>Lo que leí <em>en tus correcciones</em></h2>
+  <p>Tres de las cinco dicen lo mismo. <em>"No quiero seguir hablando sobre mis defectos."</em>
+  <em>"Que no se entienda que mi sistema no sirve."</em> <em>"No menciones mis dos números."</em>
+  Lo registro como criterio nuevo, que es lo que es <em>(ley 16)</em>. Pero tiene una consecuencia
+  que prefiero que sepas ahora y no dentro de tres semanas:</p>
+
+  <div class="nota"><p>Las tres únicas tesis que puedes publicar hoy son confesiones.</p></div>
+
+  <p>La 10 es <strong>462 de 500 commits</strong>. La 9 es <strong>dieciséis días diciendo
+  "guardado"</strong>. La 6 es <strong>0 de 4 levantaron la mano</strong>. Las otras siete están en
+  <code>sospecha</code> y R11 las bloquea en código. Si la confesión sale del canal, el inventario
+  de criterio se queda en cero y la única fuente que aguanta el ritmo es método.</p>
+
+  <p><strong>No propongo retirarlas. Propongo cambiarles el sujeto.</strong> «Mi formulario estuvo
+  roto dieciséis días» es una confesión. «Un formulario puede decir <em>guardado</em> durante
+  dieciséis días sin guardar nada, y lo sé porque eso es lo primero que reviso» es el método. La
+  evidencia sigue siendo tuya —eso es lo que la hace verdad y lo que R11 exige— pero lo que se lee
+  es la capacidad, no la falla. Es exactamente lo que hice con la P2.</p>
+
+  <div class="rp">
+    <span class="lbl">R14 · La confesión se cuenta como hallazgo</span>
+    <p><strong>1.</strong> La evidencia sigue siendo propia y verificable. No se le atribuye a un
+    cliente, no se inventa, no se disfraza de ajena.</p>
+    <p><strong>2.</strong> El sujeto de la pieza es el fenómeno, no el que falló. Se pasa de
+    <em>«yo fallé»</em> a <em>«esto pasa, y así se detecta»</em>.</p>
+    <p><strong>3.</strong> Prohibido el falso ajeno. Nunca se dice ni se insinúa que le pasó a otro.
+    Si llega la pregunta directa —<em>¿esto te pasó a ti?</em>— la respuesta es sí, sin rodeos.
+    Esta regla es la que separa cambiar el ángulo de mentir.</p>
+    <p><strong>4.</strong> Si una pieza no se puede contar sin quedar como una falla del sistema de
+    Vértice, no sale. Se guarda hasta que exista la ejecución que la convierta en método
+    <em>(ley 07)</em>.</p>
+  </div>
+</section>
+
+<div class="dia"><h2>Lunes 24 de agosto</h2><span class="m">2 para decidir</span></div>
+<div class="item pend" data-id="H1">
+<div class="cab"><span class="q">H1 · Historia · mañana · ESCRITORIO</span><h3>Diez tesis firmadas</h3><div class="badges"><span class="b r">sin decidir</span></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH1">Copiar</button></div><pre id="tH1">Diez tesis sobre mi propio negocio.
+Firmadas el 19 de agosto.
+La décima es la que menos me gusta.</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Por qué te la vuelvo a poner</dt><dd>Quedó sin decidir, y es la primera historia de la semana: la que abre el canal.</dd><dt>Lo que tienes que mirar</dt><dd>La tercera línea. «La décima es la que menos me gusta» es confesión, y tus correcciones de esta ronda apuntan justo a eso. Si te chirría, se cae sola y quedan las dos primeras.</dd><dt>Qué se ve</dt><dd>Carbón. Captura del documento de las diez tesis abierto en el editor, en la franja media. Texto en hueso encima.</dd><dt>Pasa la prueba</dt><dd>Enseña un documento que existe y su fecha. No dice qué afirma ninguna de las diez.</dd></dl></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="item pend" data-id="H2">
+<div class="cab"><span class="q">H2 · Historia · tarde · PREGUNTA</span><h3>¿Tu formulario avisa si falla?</h3><div class="badges"><span class="b r">sin decidir</span></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH2">Copiar</button></div><pre id="tH2">Tu formulario de contacto:
+¿te avisa el día que deje de guardar?</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Por qué te la vuelvo a poner</dt><dd>Quedó sin decidir, y prepara la pieza del jueves: pregunta el lunes, responde el jueves con la P2 corregida.</dd><dt>Qué se ve</dt><dd>Carbón limpio. La pregunta en Playfair hueso, dos líneas centradas en la franja media. Encuesta a 1250 px. Cero adornos.</dd><dt>Sticker</dt><dd>Encuesta — «Me avisa» · «Ni idea».</dd><dt>Pasa la prueba</dt><dd>No dice qué les pasa a los formularios de nadie. Pregunta y espera respuesta.</dd></dl></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="dia"><h2>Martes 25 de agosto</h2><span class="m">2 para decidir</span></div>
+<div class="item" data-id="H3">
+<div class="cab"><span class="q">H3 · Historia · mañana · ESCRITORIO</span><h3>El cero que dice de dónde viene</h3><div class="badges"><span class="b k">reemplazada</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>no le veo sentido a la frase</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>Lo de hoy: `Lectura&lt;T&gt;`.
+Para que mi sistema me diga si el cero está vacío
+o si no tuvo acceso.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>Lo de hoy: que cuando un panel muestre un cero,
+diga si es un cero de verdad
+o un cero porque no pudo leer.</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH3">Copiar</button></div><pre id="tH3">Lo de hoy: que cuando un panel muestre un cero,
+diga si es un cero de verdad
+o un cero porque no pudo leer.</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>Se fue el nombre del tipo de dato. Un dueño de negocio no sabe qué es `Lectura&lt;T&gt;`, pero sabe perfectamente la diferencia entre «hoy no vendí nada» y «el informe no cargó».</dd><dt>Qué se ve</dt><dd>Carbón. Captura del editor, sin rutas de cliente ni nombres de tabla ajenos. Texto en hueso encima, tercio inferior de la zona segura.</dd><dt>Cómo se hace</dt><dd>Captura del portátil con el archivo abierto.</dd><dt>Pasa la prueba</dt><dd>Enseña un cambio de tu código de hoy. No afirma nada sobre cómo son los ceros en general.</dd></dl></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="item" data-id="H4">
+<div class="cab"><span class="q">H4 · Historia · tarde · ECO</span><h3>La otra frase de la pieza</h3><div class="badges"><span class="b k">corregida</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>ya mencionamos esos 462 de 500</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>462 de 500
+
+commits en 45 días.
+Todos para alguien que ya estaba esperando.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>No es disciplina lo que falta.
+Es alguien esperando.</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH4">Copiar</button></div><pre id="tH4">No es disciplina lo que falta.
+Es alguien esperando.</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>Tenías razón: la cifra sale a las 10 en el feed y repetirla a las seis horas gasta la única cifra completa que tienes. Un ECO cita la pieza — no tiene por qué citar el número.</dd><dt>Qué se ve</dt><dd>Crema. Las dos líneas en Playfair 900 tinta, centradas en la franja media. Nada más. Etiqueta dorada arriba dentro de la zona segura.</dd><dt>Cómo se hace</dt><dd>Plantilla T crema en 1080×1920, se cambian dos líneas de texto.</dd><dt>Sticker</dt><dd>Enlace a la publicación del feed de las 10:00.</dd><dt>Pasa la prueba</dt><dd>Cita palabra por palabra dos líneas que ya salieron publicadas con su tesis detrás.</dd></dl></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="dia"><h2>Miércoles 26 de agosto</h2><span class="m">1 para decidir</span></div>
+<div class="item" data-id="H5">
+<div class="cab"><span class="q">H5 · Historia · mañana · PRUEBA</span><h3>La firma al pie de Lilika Shop</h3><div class="badges"><span class="b k">corregida</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>Mi firma al pie de la tienda lilika shop, https://lilika-showroom.vercel.app, mirala hasta el final y veras una solucion que se puede adaptar a tu proyecto.</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>Mi firma al pie de la tienda de Lilika Shop.
+Está en producción. Entra y baja hasta abajo.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>Mi firma al pie de la tienda Lilika Shop.
+
+lilika-showroom.vercel.app
+
+Mírala hasta el final y verás una solución
+que se puede adaptar a tu proyecto.</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH5">Copiar</button></div><pre id="tH5">Mi firma al pie de la tienda Lilika Shop.
+
+lilika-showroom.vercel.app
+
+Mírala hasta el final y verás una solución
+que se puede adaptar a tu proyecto.</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>Tu texto, casi literal. Solo le puse los acentos y lo partí en líneas para que entre en una pantalla de 9:16 sin apretarse.</dd><dt>Verificado hoy</dt><dd>Abrí el sitio antes de escribir esto. El pie dice «Creado por Vértice Studio» y enlaza a verticestudioweb.com. Está vivo, así que la historia pasa la ley 09.</dd><dt>Qué se ve</dt><dd>Crema. Captura cerrada del pie de la tienda con la firma renderizada, sin marco ni mockup. Texto debajo en `#8F6E24`, dentro de la zona segura.</dd><dt>Sticker</dt><dd>Enlace a lilika-showroom.vercel.app.</dd></dl><div class="av">Cero datos de terceros a la vista. Si en la captura aparece un nombre, un precio de cliente o un correo: bloque sólido, nunca difuminado (Ley 1581).</div></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="dia"><h2>Jueves 27 de agosto</h2><span class="m">1 para decidir</span></div>
+<div class="item" data-id="P2">
+<div class="cab"><span class="q">P2 · Feed · 10:00 · tesis 9</span><h3>Dieciséis días diciendo "guardado"</h3><div class="badges"><span class="b k">corregida</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>no lo menciones tan en primera persona para que no se entienda que mi sistema no sirve</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>Mi formulario de contacto estuvo roto 16 días.
+Respondía "guardado con éxito" cada vez. No guardaba nada.
+
+No me avisó una alerta. Me enteré el día que fui a mirar por otra cosa.
+
+En el mismo período, un panel interno mío sirvió datos viejos otros 16 días.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>Un formulario de contacto puede responder "guardado con éxito"
+durante dieciséis días sin guardar nada.
+
+No se cae. No sale un error. No llega ninguna alerta.
+Sigue diciendo que sí.
+
+Lo sé porque eso es lo primero que reviso en cada sistema que toco,
+empezando por los míos.
+
+Un panel que sirve datos viejos se ve igual que uno que sirve datos nuevos.
+Un formulario roto se ve igual que uno que funciona.
+Una tabla vacía por permisos se ve igual que una tabla vacía de verdad.
+
+Esa es la clase de fallo que no se reporta solo. Hay que ir a buscarlo.
+
+Y el cliente que se encuentra un formulario roto casi nunca reclama. Se va.
+
+No te pido que me creas. Haz la prueba en tu propia casa, hoy, en dos minutos.
+
+Abre tu formulario de contacto y envíate un mensaje a ti mismo.
+Si no llega en cinco minutos, ya sabes qué llevabas perdiendo sin enterarte.
+
+Si no llega, escríbeme al +57 321 893 9542 y te digo qué revisar primero.</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tP2">Copiar</button></div><pre id="tP2">Un formulario de contacto puede responder "guardado con éxito"
+durante dieciséis días sin guardar nada.
+
+No se cae. No sale un error. No llega ninguna alerta.
+Sigue diciendo que sí.
+
+Lo sé porque eso es lo primero que reviso en cada sistema que toco,
+empezando por los míos.
+
+Un panel que sirve datos viejos se ve igual que uno que sirve datos nuevos.
+Un formulario roto se ve igual que uno que funciona.
+Una tabla vacía por permisos se ve igual que una tabla vacía de verdad.
+
+Esa es la clase de fallo que no se reporta solo. Hay que ir a buscarlo.
+
+Y el cliente que se encuentra un formulario roto casi nunca reclama. Se va.
+
+No te pido que me creas. Haz la prueba en tu propia casa, hoy, en dos minutos.
+
+Abre tu formulario de contacto y envíate un mensaje a ti mismo.
+Si no llega en cinco minutos, ya sabes qué llevabas perdiendo sin enterarte.
+
+Si no llega, escríbeme al +57 321 893 9542 y te digo qué revisar primero.</pre></div>
+<div class="bl h"><div class="top"><span>Hashtags</span><button data-cp="hP2">Copiar</button></div><pre id="hP2">#VerticeStudio #Medellin #Colombia #DesarrolloWeb #Software #Automatizacion #InteligenciaArtificial #Diagnostico
+#Empresas #Emprendedores #PyMES #NegociosDigitales</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>El sujeto. Antes el protagonista era tu sistema roto; ahora es el fallo silencioso, y tú eres el que sabe encontrarlo.</dd><dt>Lo que NO cambió</dt><dd>La evidencia sigue siendo tuya. «empezando por los míos» está ahí a propósito: si alguien pregunta si te pasó a ti, la respuesta es sí. R11 exige evidencia real y esta lo es.</dd><dt>La imagen</dt><dd>Nivel 3 · tipografía sola. Carbón. «guardado con éxito» en champagne sobre línea fina de 1 px, y debajo en Playfair hueso «durante 16 días». Plantilla T, 1080×1350.</dd></dl></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="dia"><h2>Viernes 28 de agosto</h2><span class="m">1 para decidir</span></div>
+<div class="item" data-id="H10">
+<div class="cab"><span class="q">H10 · Historia · tarde · PREGUNTA</span><h3>Los dos números, pero los suyos</h3><div class="badges"><span class="b k">corregida</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>no mensiones mis dos numero mensionalo general</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>15 publicaciones.
+0 oportunidades.
+
+Mis dos números, sin maquillar.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>¿Cuántas publicaciones llevas este mes?
+
+¿Y cuántas conversaciones salieron de ellas?</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH10">Copiar</button></div><pre id="tH10">¿Cuántas publicaciones llevas este mes?
+
+¿Y cuántas conversaciones salieron de ellas?</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>De DATO a PREGUNTA. Sin tus cifras ya no había número que enseñar, y un DATO sin número no es un DATO. Pero la tensión sirve igual —o mejor— preguntada: ahora el número incómodo es el suyo.</dd><dt>Y el reparto queda mejor</dt><dd>Cinco PREGUNTA en la semana en vez de cuatro. Son las únicas historias que producen una respuesta, y una respuesta es lo único que este canal mide.</dd><dt>Qué se ve</dt><dd>Carbón. Las dos preguntas en Playfair hueso, separadas por aire, en la franja media. Caja de preguntas a 1250 px.</dd><dt>Sticker</dt><dd>Caja de preguntas — «Dime los dos».</dd><dt>Pasa la prueba</dt><dd>No afirma nada sobre las publicaciones de nadie. Pregunta y espera.</dd></dl></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="dia"><h2>Sábado 29 de agosto</h2><span class="m">2 para decidir</span></div>
+<div class="item" data-id="H11">
+<div class="cab"><span class="q">H11 · Historia · mañana · PRUEBA</span><h3>El test de Sentir Psicología</h3><div class="badges"><span class="b k">corregida</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>cambia "Lo construí yo. Puedes hacerlo tú ahora." por "lo construimos con todos los lineamientos de la psicologia clinica en vertice studio, puedes ingressar y hacer el test de personalidad"</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>El test de Sentir Psicología, corriendo.
+Lo construí yo. Puedes hacerlo tú ahora.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>El test de Sentir Psicología, corriendo.
+
+Lo construimos en Vértice Studio con todos
+los lineamientos de la psicología clínica.
+
+Puedes ingresar y hacer el test de personalidad.</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH11">Copiar</button></div><pre id="tH11">El test de Sentir Psicología, corriendo.
+
+Lo construimos en Vértice Studio con todos
+los lineamientos de la psicología clínica.
+
+Puedes ingresar y hacer el test de personalidad.</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>Tu texto, con los acentos puestos y partido en tres bloques para el 9:16. Moví «en Vértice Studio» al lado del verbo: pegado al final se leía como que los lineamientos son de Vértice, y son de la psicología clínica.</dd><dt>Por qué es mejor que la anterior</dt><dd>«Lo construí yo» habla de ti. Esta habla del rigor con el que se construyó, y eso es lo que un cliente compra.</dd><dt>Qué se ve</dt><dd>Crema. Captura vertical del test en producción, una sola pantalla, sin marco ni mockup. Nombre del proyecto debajo en DM Sans 11 px mayúsculas `#8F6E24`.</dd><dt>Sticker</dt><dd>Enlace al sitio de Sentir Psicología.</dd></dl><div class="av">Cero respuestas de una persona real en pantalla. Si la captura muestra alguna: sesión nueva y limpia, o bloque sólido — nunca difuminado (Ley 1581).</div></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="item" data-id="H12">
+<div class="cab"><span class="q">H12 · Historia · tarde · ESCRITORIO</span><h3>Los tres, abiertos al tiempo</h3><div class="badges"><span class="b k">reemplazada</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>no me gusta algo tan sencillo</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>370 KB de software.
+40 rutas. Cero usuarios.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>Tres sitios de clientes abiertos al tiempo.
+
+Los tres en producción.
+Los tres con la firma de Vértice abajo.
+
+Lilika Shop. Diamond. Sentir Psicología.</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH12">Copiar</button></div><pre id="tH12">Tres sitios de clientes abiertos al tiempo.
+
+Los tres en producción.
+Los tres con la firma de Vértice abajo.
+
+Lilika Shop. Diamond. Sentir Psicología.</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>De ECO a ESCRITORIO. El ECO repetía la portada del carrusel y era, como dijiste, demasiado sencillo. Esto usa lo único que tienes y nadie más puede copiar: tres clientes reales, en producción, que te autorizaron a nombrarlos el 19 de agosto.</dd><dt>Por qué es la historia más fuerte de la semana</dt><dd>No afirma nada. Enseña tres cosas que existen. Y es la única pieza de las diecisiete donde el lector ve que no eres uno: eres tres entregas vivas.</dd><dt>Qué se ve</dt><dd>Carbón. Captura del escritorio con las tres pestañas abiertas, o las tres capturas en móvil montadas en columna. Texto en hueso encima, todo entre los 250 y los 1670 px.</dd><dt>Cómo se hace</dt><dd>Captura del portátil con las tres pestañas, o tres capturas del celular montadas.</dd><dt>Pasa la prueba</dt><dd>Tres cosas que existen y que cualquiera abre hoy mismo. Cero cifras, cero resultados, cero promesas.</dd></dl><div class="av">Ley 17: los tres están autorizados desde el 19-08-2026. Ningún dato de sus clientes a la vista — si aparece uno, bloque sólido (Ley 1581).</div></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+<div class="dia"><h2>Domingo 30 de agosto</h2><span class="m">1 para decidir</span></div>
+<div class="item" data-id="H13">
+<div class="cab"><span class="q">H13 · Historia · mañana · PRUEBA</span><h3>El diagnóstico, abierto</h3><div class="badges"><span class="b k">reemplazada</span></div></div>
+<div class="tu"><span>Lo que dijiste</span>no quiero seguir hablando sobre mis defectos</div>
+<div class="par"><div class="ant"><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500">Antes</span><pre>0 de 4 diagnósticos respondidos.
+
+Y el asterisco entero: las cuatro eran pruebas mías.</pre></div><div><span class="q" style="font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500">Cómo queda</span><pre>El diagnóstico de Vértice, abierto.
+
+No es un formulario: son seis preguntas
+y alguien que escucha antes de preguntar la siguiente.
+
+verticestudioweb.com</pre></div></div>
+<div class="bl"><div class="top"><span>El texto, listo para copiar</span><button data-cp="tH13">Copiar</button></div><pre id="tH13">El diagnóstico de Vértice, abierto.
+
+No es un formulario: son seis preguntas
+y alguien que escucha antes de preguntar la siguiente.
+
+verticestudioweb.com</pre></div>
+<details class="mas"><summary>La ficha</summary><dl><dt>Qué cambió</dt><dd>Entera. Un domingo por la mañana diciendo «0 de 4» es exactamente lo que pediste sacar del canal.</dd><dt>Verificado</dt><dd>Son seis, no es una cifra de adorno: `DX_TOPE_PREGUNTAS = 6` en `index.html:2315`. Y el agente tiene prohibido repreguntar lo ya contestado — el propio prompt dice que repreguntar «es el error que más rápido te delata como formulario».</dd><dt>Qué se ve</dt><dd>Crema. Captura vertical del diagnóstico en marcha, una sola pantalla, con el indicador «Pregunta 2 de máx. 6» visible. Sin marco ni mockup.</dd><dt>Sticker</dt><dd>Enlace a verticestudioweb.com.</dd><dt>Pasa la prueba</dt><dd>Enseña una cosa que existe y que cualquiera abre hoy. No dice cuánta gente lo ha usado ni qué produjo.</dd></dl><div class="av">Si vas a capturar una sesión, arranca una nueva. Nada de una conversación real de alguien en pantalla (Ley 1581).</div></details>
+<div class="dec"><button data-d="ok">Apruebo</button><button data-d="cor">Corrijo</button><button data-d="no">No va</button></div><div class="corr"><label>Qué cambio</label><textarea></textarea></div>
+</div>
+
+<div class="cierre">
+  <div class="wrap">
+    <span class="lbl">Cuando termines</span>
+    <h2>Diez decisiones y la semana <em>queda cerrada</em></h2>
+    <p>Con las nueve que ya aprobaste, la semana del 24 al 30 sale completa: tres piezas de feed
+    y catorce historias, dos al día.</p>
+    <p><strong>Y me queda una pregunta tuya sin responder:</strong> el ritmo. No marcaste ruta en
+    <code>el-ritmo.html</code>. Después de esta ronda yo firmaría la <strong>Ruta B</strong> con
+    más ganas todavía — si la confesión se acota, el criterio escasea, y catorce piezas de feed
+    a la semana se llenarían casi enteras de método. Pero decides tú.</p>
+    <button id="copiar" disabled>Copiar mis decisiones</button>
+    <p id="aviso"></p>
+    <textarea id="salida" readonly></textarea>
+  </div>
+</div>
+
+<footer><div class="wrap">Vértice Studio · segunda vuelta de la semana 24–30 de agosto · 20 de agosto de 2026 · Nada sale hasta que lo marques <em>(ley 14)</em>.</div></footer>
+
+<script>
+const TOT=10;
+const TIT={};
+document.querySelectorAll('.item').forEach(it=>{TIT[it.dataset.id]=it.querySelector('h3').textContent;});
+function pintar(){
+  const n=document.querySelectorAll('.item.d-ok,.item.d-cor,.item.d-no').length;
+  document.getElementById('n').textContent=n;
+  document.getElementById('pi').style.width=(n/TOT*100)+'%';
+  document.getElementById('copiar').disabled=n===0;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.dec button'); if(!b) return;
+  const it=b.closest('.item'); const d=b.dataset.d;
+  const ya=b.classList.contains('on');
+  it.querySelectorAll('.dec button').forEach(x=>x.classList.remove('on'));
+  it.classList.remove('d-ok','d-cor','d-no');
+  if(!ya){b.classList.add('on');it.classList.add('d-'+d);}
+  pintar();
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-cp]'); if(!b) return;
+  const t=document.getElementById(b.dataset.cp).textContent;
+  try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='Copiado';setTimeout(()=>b.textContent=o,1400);}catch{}
+});
+document.getElementById('copiar').addEventListener('click',async()=>{
+  const L=['DECISIONES · SEGUNDA VUELTA SEMANA 24-30 DE AGOSTO — Juan',''];
+  let n=0;
+  document.querySelectorAll('.item').forEach(it=>{
+    const on=it.querySelector('.dec button.on');
+    const et=on?{ok:'APRUEBO',cor:'CORRIJO',no:'NO VA'}[on.dataset.d]:'SIN DECIDIR';
+    if(on)n++;
+    L.push('  '+it.dataset.id+' · '+TIT[it.dataset.id]+' — '+et);
+    const tx=it.querySelector('.corr textarea').value.trim();
+    if(on&&on.dataset.d!=='ok'&&tx)L.push('     -> '+tx);
+  });
+  L.push('','Decididas: '+n+' de '+TOT+'.');
+  const s=document.getElementById('salida');s.value=L.join('\n');s.style.display='block';
+  const a=document.getElementById('aviso');
+  try{await navigator.clipboard.writeText(s.value);a.textContent='Copiado. Pegalo en el chat.';}
+  catch{s.select();a.textContent='No pude copiar solo. El texto esta abajo, seleccionado: Ctrl+C.';}
+});
+pintar();
+</script>
+
+</body>
+</html>

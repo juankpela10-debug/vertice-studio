@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las diez tesis de Vértice Studio · para firmar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F7F3EA; --bg2:#FFFFFF; --bg3:#F0EDE8; --bg4:#E8E4DC;
+  --carbon:#070707; --graphite:#151515;
+  --ink:#0D0D0D; --ink2:#2A2A2A; --muted:#888880; --muted2:#BBBAB5;
+  --gold:#B8913A; --gold-700:#8F6E24; --champagne:#D8C08A;
+  --ok:#3D6B4F; --warn:#9A6B2F; --err:#8C3A32;
+  --border:rgba(0,0,0,.09); --border2:rgba(0,0,0,.14); --line:rgba(255,255,255,.12);
+  --display:'Playfair Display',Georgia,serif;
+  --body:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-weight:300;font-size:16px;line-height:1.62;background:var(--ivory);color:var(--ink)}
+.wrap{max-width:820px;margin:0 auto;padding:0 28px}
+@media(max-width:640px){.wrap{padding:0 18px}}
+
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:4.5px;color:var(--gold-700);font-weight:500;display:block}
+h1{font-family:var(--display);font-weight:900;line-height:1.04;font-size:clamp(34px,6vw,60px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(22px,3.4vw,31px);line-height:1.15}
+h3{font-family:var(--display);font-weight:700;font-size:25px;line-height:1.2}
+em{font-style:italic;color:var(--gold)}
+p{margin-bottom:14px}
+strong{font-weight:600}
+
+/* hero */
+header{background:var(--carbon);color:var(--ivory);padding:76px 0 60px}
+header p{color:#B9B4AA;max-width:60ch}
+header .lbl{color:var(--champagne);margin-bottom:22px}
+header .rule{width:56px;height:1px;background:var(--champagne);margin:30px 0}
+header strong{color:var(--champagne);font-weight:500}
+
+/* barra de progreso */
+.barra{position:sticky;top:0;z-index:40;background:var(--ivory);border-bottom:1px solid var(--border2);padding:13px 0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.barra .cuenta{font-family:var(--display);font-size:20px;font-weight:700}
+.barra .cuenta span{color:var(--gold-700)}
+.barra .sub{font-size:12px;color:var(--muted)}
+.pista{flex:1 1 140px;height:2px;background:var(--bg4);min-width:100px}
+.pista i{display:block;height:2px;background:var(--gold);width:0;transition:width .25s ease}
+
+/* intro */
+section{padding:56px 0}
+.nota{border-left:2px solid var(--gold);padding:2px 0 2px 20px;margin:24px 0}
+.nota p{font-family:var(--display);font-style:italic;font-size:19px;color:var(--ink2);line-height:1.45;margin:0}
+
+/* tesis */
+.tesis{border:1px solid var(--border2);background:var(--bg2);margin-bottom:26px;transition:border-color .2s,background .2s}
+.tesis.d-firmo{border-color:var(--ok);border-left:3px solid var(--ok)}
+.tesis.d-corrijo{border-color:var(--warn);border-left:3px solid var(--warn)}
+.tesis.d-boto{border-color:var(--muted2);border-left:3px solid var(--muted2);background:var(--bg3);opacity:.62}
+.cab{padding:24px 26px 0;display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.num{font-family:var(--display);font-size:44px;font-weight:900;line-height:.85;color:var(--bg4)}
+.tesis.d-firmo .num{color:var(--ok)}
+.tesis.d-corrijo .num{color:var(--warn)}
+.cab .t{flex:1 1 240px;min-width:0}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.b{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;padding:3px 8px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.b.hip{border-color:var(--gold);color:var(--gold-700)}
+.b.pub{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.b.duele{border-color:var(--err);color:var(--err)}
+
+.cuerpo{padding:20px 26px 4px}
+.linea{margin-bottom:13px}
+.linea .k{font-size:10px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:3px}
+.linea .v{font-size:17px;line-height:1.5}
+.linea.creemos .v{font-family:var(--display);font-size:21px;line-height:1.35;font-weight:700}
+
+.mas{border-top:1px solid var(--border);margin:16px 26px 0;padding:14px 0 0}
+.mas summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:500;list-style:none;padding:4px 0}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary::before{content:"+ ";color:var(--gold-700)}
+.mas[open] summary::before{content:"− "}
+.mas dl{margin-top:12px;font-size:14.5px;color:var(--ink2)}
+.mas dt{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--gold-700);font-weight:500;margin-top:12px}
+.mas dd{margin-top:3px}
+
+/* decisiones */
+.dec{display:flex;gap:0;border-top:1px solid var(--border2);margin-top:18px}
+.dec button{flex:1;border:0;border-right:1px solid var(--border2);background:transparent;font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;padding:17px 6px;cursor:pointer;color:var(--muted);transition:background .15s,color .15s}
+.dec button:last-child{border-right:0}
+.dec button:hover{background:var(--bg3);color:var(--ink)}
+.dec button.on{color:var(--bg2)}
+.dec button[data-d="firmo"].on{background:var(--ok)}
+.dec button[data-d="corrijo"].on{background:var(--warn)}
+.dec button[data-d="boto"].on{background:var(--muted)}
+
+.corr{display:none;padding:18px 26px 24px;background:var(--bg3);border-top:1px solid var(--border2)}
+.tesis.d-corrijo .corr{display:block}
+.corr label{font-size:10px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:8px}
+.corr textarea{width:100%;min-height:96px;font-family:var(--body);font-size:15px;line-height:1.5;padding:12px 14px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical}
+.corr textarea:focus{outline:none;border-color:var(--gold)}
+.corr .ay{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+/* cierre */
+.cierre{background:var(--carbon);color:var(--ivory);padding:60px 0}
+.cierre h2{color:var(--ivory)}
+.cierre p{color:#B9B4AA}
+.cierre strong{color:var(--champagne);font-weight:500}
+.cierre .lbl{color:var(--champagne);margin-bottom:18px}
+#copiar{margin-top:26px;background:var(--champagne);color:var(--carbon);border:0;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;padding:18px 34px;cursor:pointer;transition:background .15s}
+#copiar:hover{background:#e6d2a4}
+#copiar:disabled{background:#3a3a38;color:#7d7a72;cursor:not-allowed}
+#aviso{font-size:13px;color:var(--champagne);margin-top:14px;min-height:20px}
+#salida{width:100%;min-height:150px;margin-top:20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.55;padding:16px;background:var(--graphite);color:#C9C4B9;border:1px solid var(--line);display:none;resize:vertical}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+th{text-align:left;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500;padding:0 12px 10px 0;border-bottom:1px solid var(--ink)}
+td{padding:13px 12px 13px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+
+footer{padding:34px 0 60px;font-size:13px;color:var(--muted);border-top:1px solid var(--border2)}
+
+@media print{
+  header,.cierre{background:#fff!important;color:#000!important}
+  header h1,header p,.cierre h2,.cierre p{color:#000!important}
+  .barra,.dec,.corr,#copiar,#salida,#aviso{display:none!important}
+  .tesis{break-inside:avoid;border:1px solid #ccc}
+  .mas{display:block}
+  .mas dl{display:block!important}
+  section{padding:20px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="lbl">Propuesta de CANON · 19 de agosto de 2026</span>
+    <h1>Las diez tesis<br>de <em>Vértice Studio</em></h1>
+    <div class="rule"></div>
+    <p style="font-size:19px">Diez afirmaciones falsables sobre el cliente, la venta, la entrega y la firma misma. No son investigación: es lo que ya sabes de memoria, puesto en forma canónica. <strong>Ninguna está firmada.</strong></p>
+    <p>Sin esto, UMBRAL recomienda a ciegas, TALLER no tiene contra qué comparar y CANON calla todas las semanas. Es el desbloqueador, y por eso va primero.</p>
+  </div>
+</header>
+
+<div class="barra">
+  <div class="wrap">
+    <div><span class="cuenta"><span id="n">0</span> de 10</span> <span class="sub">decididas</span></div>
+    <div class="pista"><i id="pista"></i></div>
+    <div class="sub" id="detalle">firmo 0 · corrijo 0 · boto 0</div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <span class="lbl" style="margin-bottom:16px">Cómo se firma</span>
+    <h2>Tres decisiones posibles y <em>ninguna más</em></h2>
+    <p style="margin-top:16px">Una por una: <strong>firmo · corrijo · la boto.</strong> Firmar es tuyo <em style="color:var(--muted);font-style:normal">(ley 06)</em>. CANON propone el nivel; solo tú lo fijas, y ninguna sube por encima de <strong>hipótesis</strong> hasta que aparezca evidencia nueva.</p>
+    <p><strong>Si una tesis no la puedes imaginar falsa, bótala:</strong> no es tesis, es un adorno.</p>
+
+    <div class="nota"><p>Corregirlas vale más que aprobarlas. Diez firmas limpias en veinte minutos significan que se escribieron demasiado cómodas.</p></div>
+
+    <p>Cuando tachas una frase y escribes otra encima, eso es criterio nuevo y se conserva <em style="color:var(--muted);font-style:normal">(ley 16)</em> — es el dato más valioso que produce la firma. <strong>Empieza por las que te molesten:</strong> la 6, la 9 y la 10.</p>
+    <p><strong>Cero cifras inventadas.</strong> Donde no existe el número dice <code>[POR MEDIR]</code> y dice cuál haría falta. No lo rellenes de memoria: mídelo o déjalo abierto.</p>
+  </div>
+</section>
+
+<section style="padding-top:0">
+<div class="wrap" id="lista"></div>
+</section>
+
+<section style="background:var(--bg3);border-top:1px solid var(--border2);border-bottom:1px solid var(--border2)">
+  <div class="wrap">
+    <span class="lbl" style="margin-bottom:14px">Ley 05 y R11</span>
+    <h2>Qué es publicable hoy</h2>
+    <p style="margin-top:16px">No existe publicación sin tesis, y <strong>R11 prohíbe publicar sospechas.</strong> De las diez, siete son sospecha: la <strong>1, 2, 3, 4, 5, 7 y 8</strong> quedan fuera hoy, sin versión suavizada.</p>
+    <p><strong>Candidatas: la 6, la 9 y la 10.</strong> Son las tres hipótesis, y las tres se sostienen sobre datos propios medidos.</p>
+    <table>
+      <tbody>
+        <tr><td style="width:34%"><b>Denominador visible</b></td><td>"462 de 500 commits", nunca "92 %" a secas. "0 de 4 diagnósticos", diciendo que los cuatro eran pruebas internas — publicar ese número como demanda de mercado sería mentir con decimales</td></tr>
+        <tr><td><b>Divulgación</b></td><td><b>Concedida por ti el 19-08-2026:</b> Lilika Shop, Diamond y Sentir son <b>nombrables</b>. Nombrarlos y mostrar el trabajo, autorizado. Atribuirles un número que nadie midió, no</td></tr>
+        <tr><td><b>La 9, solo en abstracto</b></td><td>Los dos incidentes de 16 días son tuyos y se cuentan. Las exposiciones vivas de seguridad son de clientes que pagan y no se mencionan de ninguna forma, ni anonimizadas: se arreglan</td></tr>
+        <tr><td><b>Ninguna autoriza un caso</b></td><td>Un caso de estudio necesita compromiso concluido, su evidencia y la autorización del cliente. Hoy no existe ninguno de los tres</td></tr>
+      </tbody>
+    </table>
+    <div class="nota" style="margin-top:28px"><p>Si firmas hoy, empieza por la 10. Es la más incómoda, la mejor medida, no toca a ningún cliente, y es la única con el número completo.</p></div>
+  </div>
+</section>
+
+<div class="cierre">
+  <div class="wrap">
+    <span class="lbl">Cuando termines</span>
+    <h2>Copia tus decisiones y <em>pásamelas</em></h2>
+    <p style="margin-top:16px">El botón arma un texto con lo que firmaste, lo que corregiste y lo que botaste. Pégamelo en el chat y actualizo el criterio, el calendario y las skills que dependen de esto.</p>
+    <p><strong>Nada se guarda en esta página.</strong> Si la cierras sin copiar, se pierde.</p>
+    <button id="copiar" disabled>Copiar mis decisiones</button>
+    <div id="aviso"></div>
+    <textarea id="salida" readonly spellcheck="false"></textarea>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <b>VÉRTICE STUDIO</b> · Las diez tesis fundacionales · propuesta de CANON, 19 de agosto de 2026<br>
+    Ninguna está firmada. Firmar es acto reservado de la junta <b>(ley 06)</b>. El nivel no sube sin evidencia nueva <b>(ley 07)</b>.
+  </div>
+</footer>
+
+<script>
+const T = [
+ {n:1,t:"La franja muerta cuesta más",nivel:"sospecha",duele:false,pub:false,
+  creemos:"Una tienda que vende por Instagram y WhatsApp pierde más pedidos entre las 8 p.m. y las 8 a.m. y en fin de semana que en todo el horario laboral junto.",
+  porque:"Es el dolor que la dueña nombra primero y con sus palabras —“se me quedan los mensajes”, “pierdo la venta”— y es exactamente lo que LiliChat y el agente de Diamond existen para tapar.",
+  sabremos:"Midamos, sobre 30 días corridos en la tienda de Lilika, cuántas conversaciones entran fuera de horario y cuántas terminan en pedido. [POR MEDIR]",
+  sale:"El perfil de “Camila” en CUSTOMER_VOICE.md, y el hecho de que los dos clientes con agente conversacional lo compraron para responder cuando nadie responde.",
+  no:"Que el volumen de mensajes nocturnos sea alto. Puede ser poco volumen y mucho valor, o al revés. Tampoco que un bot los recupere todos.",
+  cambia:"El diagnóstico deja de preguntar por el negocio en general y pregunta por la franja. Y el criterio de éxito de cada agente se define en pedidos capturados fuera de horario, no en mensajes respondidos."},
+
+ {n:2,t:"Compra el pico, no el dolor",nivel:"sospecha",duele:false,pub:false,
+  creemos:"La dueña no contrata cuando le duele, sino en las tres semanas siguientes a una temporada alta que la desbordó.",
+  porque:"Convive con los mensajes sin responder todo el año sin hacer nada. Lo que rompe la inercia es haber visto de golpe cuánto se le cayó al piso en diciembre o en un lanzamiento.",
+  sabremos:"De las próximas 8 conversaciones comerciales anotemos qué pasó en su negocio las 3 semanas previas. Si la mayoría trae un pico reciente, la tesis aguanta.",
+  sale:"El disparador declarado de la Persona A en CUSTOMER_VOICE.md, sin una sola entrevista hecha todavía. Es la más frágil de las diez y la más fácil de tumbar.",
+  no:"Que fuera de esa ventana no compre nadie. Afirmo que la ventana concentra los cierres, no que sea la única.",
+  cambia:"El calendario comercial deja de ser parejo: se trabaja duro la semana después de fechas conocidas —día de madres, Black Friday, diciembre—. Y la primera pregunta del agente pasa a ser cuándo fue su última temporada dura."},
+
+ {n:3,t:"El inventario vive en conversaciones",nivel:"sospecha",duele:false,pub:false,
+  creemos:"En estos negocios el dato que gobierna la operación —qué hay, qué se prometió, a quién— no está en ningún sistema: está dicho dentro de conversaciones de WhatsApp.",
+  porque:"De los cuatro diagnósticos que entraron, tres describen no saber qué hay o qué se prometió, y el cuarto son arrendamientos gestionados dentro de grupos de WhatsApp. Y lo que Diamond paga no es un bot: son las señales extraídas de sus grupos.",
+  sabremos:"En las próximas 8 conversaciones preguntemos “¿dónde está anotado lo que le prometiste a un cliente ayer?” y contemos cuántas responden un chat.",
+  sale:"Los cuatro diagnósticos registrados —pruebas tuyas, pero los problemas que describen son reales— y la funcionalidad de señales de grupos de Diamond.",
+  no:"Que no usen Excel ni cuaderno. Los usan; afirmo que van por detrás del chat, y que el chat es la fuente de verdad cuando los dos se contradicen.",
+  cambia:"El primer entregable de valor deja de ser “te respondo clientes” y pasa a ser “te saco de los chats lo que ya prometiste”. Se vende extracción antes que automatización, y eso se demuestra en la primera llamada."},
+
+ {n:4,t:"La Radiografía compra el teléfono",nivel:"sospecha",duele:false,pub:false,
+  creemos:"El visitante entrega su teléfono porque ya recibió algo, no porque se lo pidan bien: la Radiografía armándose a la vista mientras responde es lo que paga el dato.",
+  porque:"La landing hoy hace exactamente eso —máximo seis preguntas, la Radiografía visible mientras responde, los datos al final, “sin registro, sin teléfono, sin correo”— y es la única pieza de la firma donde el método se demuestra en vez de contarse.",
+  sabremos:"Comparemos, sobre 20 sesiones, cuántos llegan a la sexta pregunta contra cuántos de esos dejan el teléfono. Hoy ese número no existe. [POR MEDIR]",
+  sale:"El comportamiento de la landing verificado en vivo, y el contraste con la puerta anterior, que pedía nombre y teléfono antes de conversar.",
+  no:"Que pedir al final capture más gente en total. Puede capturar menos y mejores. Tampoco que seis preguntas sea el número correcto.",
+  cambia:"Se mide la sesión, no solo el lead. Hoy api/vigilancia.js anuncia en su comentario una comprobación sobre sesiones_diagnostico que no existe en el código: sin ella no se distingue “no entra nadie” de “entran y se caen antes de dar el teléfono”."},
+
+ {n:5,t:"La cifra propia predice el cierre",nivel:"sospecha",duele:false,pub:false,
+  creemos:"La señal que mejor predice un cierre es que la dueña te diga un número suyo sin que se lo pidas —“se me quedan como diez pedidos el fin de semana”—. Quien no puede decir ningún número, no cierra.",
+  porque:"Quien trae la cifra ya se midió el dolor sola; la que no la tiene está mirando, no comprando. Y nuestra propia oferta se calcula sobre un criterio de éxito con número: sin número del cliente, el criterio se lo inventa uno.",
+  sabremos:"Anotemos en cada conversación si apareció una cifra propia, y comparemos cierres entre las que la tuvieron y las que no, sobre las próximas 8.",
+  sale:"El vocabulario real de CUSTOMER_VOICE.md y la frontera del Expediente, donde aprobar falla si la cifra la escribió el modelo en lugar del calculador.",
+  no:"Que la cifra sea exacta. Casi siempre va a estar mal. Lo que importa es que exista y que sea de ella.",
+  cambia:"La conversación se ordena para provocar esa cifra, y no se manda propuesta a quien no la dio. Se ahorra el trabajo de proponerle a quien está mirando."},
+
+ {n:6,t:"Levantar la mano sin respuesta",nivel:"hipótesis",duele:true,pub:true,
+  creemos:"El cuello de botella de Vértice no es la captación: es que quien levanta la mano no recibe respuesta. El tiempo hasta el primer mensaje humano predice el cierre mejor que el canal por donde llegó.",
+  porque:"De 4 diagnósticos registrados, la conversión a respuesta fue 0 de 4. Aunque los cuatro fueran pruebas tuyas, lo que quedó demostrado es que el sistema no responde. Y el enlace wa.me para responderlos está construido y funcionando desde el 4 de agosto: el trabajo comercial no estuvo bloqueado por tecnología ni un solo día.",
+  sabremos:"Respondamos en menos de 2 horas a los próximos 10 interesados externos y comparemos conversación iniciada contra los que esperaron más de un día.",
+  sale:"El censo de docs/14 —0 de 4— y la verificación del 19-08 de que el teléfono sí viaja del buzón al dominio y hay pantalla que lo usa.",
+  no:"Que exista demanda externa. No la hay: cero interesados externos verificados en 45 días. Afirmo que la respuesta ya estaría rota el día que aparezca.",
+  cambia:"El primer rompimiento deja de medirse en interesados captados y se mide en horas hasta la primera respuesta. Y esa métrica se vigila con la misma severidad que un endpoint caído: un diagnóstico sin responder en 24 horas es un incidente."},
+
+ {n:7,t:"Los tres pagan lo mismo",nivel:"sospecha",duele:false,pub:false,
+  creemos:"Los tres clientes que pagan compraron la misma pieza con tres nombres distintos: una conversación que produce un registro estructurado y avisa a un humano.",
+  porque:"Eso es LiliChat en la tienda, el agente de WhatsApp de Diamond con su alerta al asesor, y el test de Sentir que genera un informe. Y lo que sí se repite en el código —la hora de Colombia resuelta cuatro veces, el cliente de Supabase byte-idéntico entre dos proyectos, el publicador a Meta escrito dos veces sin una línea en común— es plomería, no producto.",
+  sabremos:"El próximo cliente que entre encaje o no en esa forma sin forzarlo. Tres casos no son una plantilla; el cuarto decide.",
+  sale:"Las seis superficies en producción verificadas el 19-08 y la duplicación medida entre repos.",
+  no:"Que haya que construir la plantilla ya. Lo contrario: 2,5 MB de tubería de design system para 14 componentes es lo que pasa cuando se abstrae temprano.",
+  cambia:"La oferta se nombra por esa forma y no por tecnología, y lo único que se extrae es lo que ya está escrito tres veces igual. Empezando por la hora de Colombia y el cliente de Supabase, que son horas de nadie."},
+
+ {n:8,t:"El alcance real llega después",nivel:"sospecha",duele:false,pub:false,
+  creemos:"El alcance que un cliente contrata es la mitad del que termina necesitando, y la segunda mitad aparece solo después de la primera entrega, cuando ve funcionando lo que pidió.",
+  porque:"Lilika contrató una tienda y hoy tiene quiz de tallas, portal de revendedoras y LiliChat. Diamond contrató un agente de WhatsApp y hoy tiene CRM, señales de grupos, alertas a asesores y facturación. Esos dos repos concentran 462 de 500 commits de 45 días.",
+  sabremos:"En el próximo proyecto anotemos el alcance firmado el día uno y comparémoslo con lo entregado a los 90 días, contando funcionalidades, no horas.",
+  sale:"La lista verificada de lo que hoy tienen Lilika y Diamond contra lo que originalmente era cada proyecto, y el reparto de commits de docs/17.",
+  no:"Que el cliente esté abusando ni que la oferta esté mal cotizada. Puede ser expansión sana y pagada. Afirmo que ocurre siempre y no está previsto.",
+  cambia:"Toda propuesta declara qué NO entra con la misma seriedad con que declara qué entra. Y los 30 días de acompañamiento dejan de ser garantía: pasan a ser la ventana donde se descubre y se cotiza la segunda mitad."},
+
+ {n:9,t:"Aquí solo se detecta lo reclamado",nivel:"hipótesis",duele:true,pub:true,
+  creemos:"Vértice no tiene detección de fallos: tiene clientes molestos. Un sistema sin alguien externo mirándolo puede estar roto indefinidamente sin que nadie se entere.",
+  porque:"La captura de interesados estuvo rota 16 días con cero alertas y respondiendo saved: true. La Consola sirvió el CRM viejo otros 16 días sin que nadie lo notara. Tres fallos silenciosos están documentados en el propio código como deuda consciente que “no se toca”. Mientras tanto, el repo que cobra dinero no tiene una sola prueba, y el que sí tiene 106 es el del cliente que reclama a diario.",
+  sabremos:"Midamos, en los próximos 90 días, los días entre que algo se rompe y alguien lo sabe. Si el número solo baja donde hay cliente, la tesis aguanta.",
+  sale:"Los dos incidentes de 16 días, el conteo de pruebas por repo del 19-08, y el comentario de dominio.ts que declara la deuda a propósito.",
+  no:"Que falten herramientas. El antídoto ya existe, está probado y se usa bien en el panel; y el cron de vigilancia ya devuelve 500 cuando el embudo calla. Lo que falta no es capacidad: es que se aplique donde no hay nadie quejándose.",
+  cambia:"Nada se declara terminado sin decir cómo te enteras el día que falle. Y un cero sin verificar deja de ser un cero: se reporta como sin acceso verificado."},
+
+ {n:10,t:"Trabaja donde alguien está esperando",nivel:"hipótesis",duele:true,pub:true,
+  creemos:"Juan no tiene un problema de tiempo, tiene un problema de destinatario: trabaja donde hay alguien esperando, y como en lo comercial no espera nadie, construye.",
+  porque:"462 de 500 commits en 45 días son entrega a clientes. Hay 478 KB de software escrito para publicar contra 196 KB para vender, con 15 publicaciones y 0 oportunidades. AdminIA son 370 KB, 40 rutas y multi-tenant parados el 30 de marzo porque nadie los pidió. Y el CRM heredado son 273 KB sosteniendo dos tablas de seis filas.",
+  sabremos:"Pon en el calendario tres conversaciones agendadas con un humano que espera, y midamos si esas horas se cumplen igual que se cumplen las de un cliente.",
+  sale:"docs/17, medido sobre 500 commits de 45 días, y el censo de producción.",
+  no:"Que construir sea evasión siempre. Lilika, Diamond y Sentir pagan por eso. Afirmo que cuando no hay destinatario, la mano se va al editor de código sola.",
+  cambia:"Bloquear tiempo comercial en la agenda no sirve —ya se probó y pierde contra lo que factura esta semana—. Lo que sirve es que ese tiempo tenga una persona esperando al otro lado. La unidad de trabajo comercial deja de ser “una hora de prospección” y pasa a ser “una cita agendada”."}
+];
+
+const D = {};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+document.getElementById('lista').innerHTML = T.map(x => `
+<article class="tesis" id="t${x.n}">
+  <div class="cab">
+    <div class="num">${String(x.n).padStart(2,'0')}</div>
+    <div class="t">
+      <h3>${esc(x.t)}</h3>
+      <div class="badges">
+        <span class="b ${x.nivel==='hipótesis'?'hip':''}">${x.nivel}</span>
+        ${x.pub?'<span class="b pub">publicable hoy</span>':''}
+        ${x.duele?'<span class="b duele">incómoda</span>':''}
+      </div>
+    </div>
+  </div>
+  <div class="cuerpo">
+    <div class="linea creemos"><span class="k">Creemos que</span><span class="v">${esc(x.creemos)}</span></div>
+    <div class="linea"><span class="k">Porque</span><span class="v">${esc(x.porque)}</span></div>
+    <div class="linea"><span class="k">Y lo sabremos cuando</span><span class="v">${esc(x.sabremos)}</span></div>
+  </div>
+  <details class="mas">
+    <summary>Ver el borde de la tesis</summary>
+    <dl>
+      <dt>De dónde sale</dt><dd>${esc(x.sale)}</dd>
+      <dt>Qué NO estoy afirmando</dt><dd>${esc(x.no)}</dd>
+      <dt>Si es cierta, esto cambia</dt><dd>${esc(x.cambia)}</dd>
+    </dl>
+  </details>
+  <div class="dec">
+    <button data-n="${x.n}" data-d="firmo">Firmo</button>
+    <button data-n="${x.n}" data-d="corrijo">Corrijo</button>
+    <button data-n="${x.n}" data-d="boto">La boto</button>
+  </div>
+  <div class="corr">
+    <label for="c${x.n}">Qué le cambio — esto es lo que de verdad vale</label>
+    <textarea id="c${x.n}" placeholder="Escribe la tesis como la dirías tú, o solo la frase que está mal."></textarea>
+    <div class="ay">Si la botas, escribe acá por qué: eso también es criterio.</div>
+  </div>
+</article>`).join('');
+
+function pintar(){
+  const v = Object.values(D);
+  const n = v.length;
+  document.getElementById('n').textContent = n;
+  document.getElementById('pista').style.width = (n*10)+'%';
+  const c = d => v.filter(x=>x===d).length;
+  document.getElementById('detalle').textContent = `firmo ${c('firmo')} · corrijo ${c('corrijo')} · boto ${c('boto')}`;
+  document.getElementById('copiar').disabled = n === 0;
+}
+
+document.querySelectorAll('.dec button').forEach(b => {
+  b.addEventListener('click', () => {
+    const n = b.dataset.n, d = b.dataset.d;
+    const card = document.getElementById('t'+n);
+    if (D[n] === d) { delete D[n]; card.className = 'tesis'; }
+    else { D[n] = d; card.className = 'tesis d-' + d; }
+    card.querySelectorAll('.dec button').forEach(o => o.classList.toggle('on', D[n] === o.dataset.d));
+    if (D[n] === 'corrijo' || D[n] === 'boto') setTimeout(()=>document.getElementById('c'+n).focus(), 60);
+    pintar();
+  });
+});
+
+document.getElementById('copiar').addEventListener('click', async () => {
+  const L = ['DECISIONES SOBRE LAS DIEZ TESIS — Juan, 19 de agosto de 2026',''];
+  const orden = {firmo:'FIRMO', corrijo:'CORRIJO', boto:'LA BOTO'};
+  T.forEach(x => {
+    const d = D[x.n];
+    if (!d) { L.push(`${String(x.n).padStart(2,'0')} · ${x.t} — SIN DECIDIR`); return; }
+    L.push(`${String(x.n).padStart(2,'0')} · ${x.t} — ${orden[d]}`);
+    const txt = document.getElementById('c'+x.n).value.trim();
+    if (txt) L.push('   → ' + txt.replace(/\n/g,'\n     '));
+  });
+  const sinDecidir = T.filter(x=>!D[x.n]).length;
+  L.push('', `Decididas: ${Object.keys(D).length} de 10.` + (sinDecidir ? ` Quedan ${sinDecidir} sin decidir.` : ''));
+  const texto = L.join('\n');
+  const salida = document.getElementById('salida');
+  salida.value = texto; salida.style.display = 'block';
+  const aviso = document.getElementById('aviso');
+  try {
+    await navigator.clipboard.writeText(texto);
+    aviso.textContent = 'Copiado. Pégalo en el chat.';
+  } catch {
+    salida.select();
+    aviso.textContent = 'No pude copiar solo. El texto está abajo, seleccionado: cópialo con Ctrl+C.';
+  }
+});
+
+pintar();
+</script>
+</body>
+</html>

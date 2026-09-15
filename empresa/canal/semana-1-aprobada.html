@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 1 aprobada · 24 al 30 de agosto · Vertice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F7F3EA;--bg2:#FFF;--bg3:#F0EDE8;--bg4:#E8E4DC;--carbon:#070707;--graphite:#151515;
+--ink:#0D0D0D;--ink2:#2A2A2A;--muted:#888880;--muted2:#BBBAB5;--gold:#B8913A;--gold-700:#8F6E24;--champagne:#D8C08A;
+--ok:#3D6B4F;--warn:#9A6B2F;--err:#8C3A32;--border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.14);--line:rgba(255,255,255,.12);
+--display:'Playfair Display',Georgia,serif;--body:'DM Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;background:var(--ivory);color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 26px}
+@media(max-width:640px){.wrap{padding:0 15px}}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:4.5px;color:var(--gold-700);font-weight:500;display:block}
+h1{font-family:var(--display);font-weight:900;line-height:1.03;font-size:clamp(31px,5.4vw,54px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.16}
+h3{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.2}
+em{font-style:italic;color:var(--gold)}
+p{margin-bottom:13px}strong{font-weight:600}
+section{padding:48px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--bg3);padding:1px 5px}
+
+header{background:var(--carbon);color:var(--ivory);padding:66px 0 52px}
+header p{color:#B9B4AA;max-width:62ch}header .lbl{color:var(--champagne);margin-bottom:18px}
+header .rule{width:56px;height:1px;background:var(--champagne);margin:26px 0}
+header strong{color:var(--champagne);font-weight:500}
+
+.barra{position:sticky;top:0;z-index:40;background:var(--ivory);border-bottom:1px solid var(--border2);padding:11px 0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.barra .c{font-family:var(--display);font-size:19px;font-weight:700}.barra .c span{color:var(--gold-700)}
+.barra .sub{font-size:12px;color:var(--muted)}
+.pista{flex:1 1 110px;height:2px;background:var(--bg4);min-width:80px}
+.pista i{display:block;height:2px;background:var(--gold);width:0;transition:width .25s}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;padding:0 10px 9px 0;border-bottom:1px solid var(--ink)}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+
+.dia{margin:38px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dia h2{font-size:26px}
+.dia .m{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+.item{border:1px solid var(--border2);background:var(--bg2);margin-bottom:18px}
+.item.d-ok{border-color:var(--ok);border-left:3px solid var(--ok)}
+.item.d-cor{border-color:var(--warn);border-left:3px solid var(--warn)}
+.item.d-no{border-color:var(--muted2);border-left:3px solid var(--muted2);background:var(--bg3);opacity:.58}
+.item.feed{border-top:3px solid var(--ink)}
+.cab{padding:19px 22px 0}
+.cab .q{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.cab h3{margin-top:6px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.b{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;padding:3px 7px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.b.t{border-color:var(--gold);color:var(--gold-700)}
+.b.k{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.b.r{border-color:var(--err);color:var(--err)}
+
+.bl{margin:16px 22px 0;border:1px solid var(--border2);background:var(--ivory)}
+.bl .top{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.bl .top span{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.bl .top button{background:transparent;border:1px solid var(--border2);font-family:var(--body);font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.bl .top button:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.bl pre{padding:15px 17px;font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.bl.h pre{font-size:13px;color:var(--ink2)}
+
+.mas{border-top:1px solid var(--border);margin:15px 22px 0;padding-top:12px}
+.mas summary{cursor:pointer;font-size:10.5px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:500;list-style:none;padding:3px 0}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary::before{content:"+ ";color:var(--gold-700)}
+.mas[open] summary::before{content:"− "}
+.mas dl{margin-top:9px;font-size:13.5px;color:var(--ink2)}
+.mas dt{font-size:9.5px;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold-700);font-weight:500;margin-top:11px}
+.mas dd{margin-top:2px}
+.mas .av{border-left:2px solid var(--err);padding-left:13px;margin-top:12px;font-size:13.5px}
+
+.dec{display:flex;border-top:1px solid var(--border2);margin-top:17px}
+.dec button{flex:1;border:0;border-right:1px solid var(--border2);background:transparent;font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;padding:15px 5px;cursor:pointer;color:var(--muted)}
+.dec button:last-child{border-right:0}
+.dec button:hover{background:var(--bg3);color:var(--ink)}
+.dec button.on{color:var(--bg2)}
+.dec button[data-d="ok"].on{background:var(--ok)}
+.dec button[data-d="cor"].on{background:var(--warn)}
+.dec button[data-d="no"].on{background:var(--muted)}
+.corr{display:none;padding:16px 22px 20px;background:var(--bg3);border-top:1px solid var(--border2)}
+.item.d-cor .corr,.item.d-no .corr{display:block}
+.corr label{font-size:9.5px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:7px}
+.corr textarea{width:100%;min-height:80px;font-family:var(--body);font-size:14.5px;line-height:1.5;padding:11px 13px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical}
+.corr textarea:focus{outline:none;border-color:var(--gold)}
+
+.nota{border-left:2px solid var(--gold);padding:2px 0 2px 19px;margin:22px 0}
+.nota p{font-family:var(--display);font-style:italic;font-size:18px;color:var(--ink2);line-height:1.45;margin:0}
+.regla{background:var(--bg3);border:1px solid var(--gold);border-left:3px solid var(--gold);padding:20px 24px;margin-top:22px}
+.regla .lbl{margin-bottom:8px}
+
+.cierre{background:var(--carbon);color:var(--ivory);padding:52px 0}
+.cierre h2{color:var(--ivory)}.cierre p{color:#B9B4AA}.cierre strong{color:var(--champagne);font-weight:500}
+.cierre .lbl{color:var(--champagne);margin-bottom:15px}
+.cierre ol{margin:16px 0 0 19px;color:#B9B4AA}.cierre ol li{margin-bottom:9px;padding-left:5px}
+#copiar{margin-top:22px;background:var(--champagne);color:var(--carbon);border:0;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;padding:17px 30px;cursor:pointer}
+#copiar:hover{background:#e6d2a4}
+#copiar:disabled{background:#3a3a38;color:#7d7a72;cursor:not-allowed}
+#aviso{font-size:13px;color:var(--champagne);margin-top:12px;min-height:19px}
+#salida{width:100%;min-height:140px;margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;padding:14px;background:var(--graphite);color:#C9C4B9;border:1px solid var(--line);display:none;resize:vertical}
+footer{padding:30px 0 52px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border2)}
+@media print{header,.cierre{background:#fff!important;color:#000!important}
+header h1,header p,.cierre h2,.cierre p,.cierre ol{color:#000!important}
+.barra,.dec,.corr,#copiar,#salida,#aviso,.bl .top button{display:none!important}
+.item{break-inside:avoid}section{padding:16px 0}}
+
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border2);border:1px solid var(--border2);margin-top:20px}
+.calc div{background:var(--bg2);padding:18px 16px}
+.calc .n{font-family:var(--display);font-size:34px;font-weight:900;line-height:1}
+.calc .k{font-size:9px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;margin-bottom:8px}
+.calc .d{font-size:12.5px;color:var(--ink2);margin-top:7px;line-height:1.4}
+@media(max-width:700px){.calc{grid-template-columns:1fr 1fr}}
+.lote{border:1px solid var(--border2);background:var(--bg2);margin-bottom:14px}
+.lote .lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:15px 20px;border-bottom:1px solid var(--border2);flex-wrap:wrap;background:var(--bg3)}
+.lote .lh h3{font-size:19px}
+.lote .lh .t{font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.lote ul{margin:14px 0 16px 38px;font-size:14px;color:var(--ink2)}
+.lote li{margin-bottom:8px}
+.lote li b{font-weight:600;color:var(--ink)}
+.lote p.q{padding:14px 20px 0;font-size:13.5px;color:var(--ink2);margin:0}
+.no-box{border-left:3px solid var(--err);background:var(--bg3);padding:18px 22px;margin-top:20px}
+.no-box .lbl{color:var(--err);margin-bottom:7px}
+.ok-box{border-left:3px solid var(--ok);background:var(--bg3);padding:18px 22px;margin-top:20px}
+.ref{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+.mano{border-left:3px solid var(--gold)!important}
+td .b{font-size:9px}
+.chk{display:inline-block;width:15px;height:15px;border:1px solid var(--border2);margin-right:9px;vertical-align:-2px;cursor:pointer;background:var(--bg2)}
+.chk.on{background:var(--ok);border-color:var(--ok);position:relative}
+.chk.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="lbl">Semana 1 · 24 al 30 de agosto de 2026 · cerrada</span>
+    <h1>Diecisiete de diecisiete.<br><em>Aprobadas.</em></h1>
+    <div class="rule"></div>
+    <p>Tres piezas de feed y catorce historias, dos al día. Esta es la página de producción: los
+    textos exactos, qué se captura para cada una, y el orden en que conviene hacerlas.
+    <strong>Montando esto encontré una cosa que cambia el plan</strong> — está justo abajo,
+    antes que nada.</p>
+  </div>
+</header>
+
+<section class="wrap">
+  <span class="lbl">Lo primero</span>
+  <h2>Diez de las catorce historias <em>van a mano</em></h2>
+  <p>Tu publicador manda las historias a Instagram con <code>media_type: "STORIES"</code> y una
+  imagen. Eso es todo lo que la API de Meta acepta para una historia.</p>
+  <span class="ref">modules/meta/publicar.server.ts:98</span>
+  <p style="margin-top:13px"><strong>No existe parámetro de sticker</strong> — ni en tu código ni
+  en la API. Una historia publicada desde la Consola sale como una imagen plana: sin encuesta, sin
+  caja de preguntas y sin enlace.</p>
+
+  <div class="calc">
+    <div><span class="k">Encuestas y cajas</span><span class="n">5</span><span class="d">H2, H6, H9, H10, H14. El sticker se pone en la app o no existe.</span></div>
+    <div><span class="k">Con enlace</span><span class="n">5</span><span class="d">H4, H5, H8, H11, H13. El enlace es un sticker, no un pie.</span></div>
+    <div><span class="k">Van solas</span><span class="n">4</span><span class="d">H1, H3, H7, H12. Imagen plana: el cron las publica.</span></div>
+    <div><span class="k">Feed</span><span class="n">3</span><span class="d">P1, P2, P3. Las tres por el cron, e Instagram y Facebook del mismo archivo.</span></div>
+  </div>
+
+  <div class="no-box">
+    <span class="lbl">Y la conclusión que va contra lo que yo mismo te habría propuesto</span>
+    <p style="margin-bottom:0"><strong>No construyas automatización de historias.</strong> Cubriría
+    4 de 14, y las diez que quedan fuera son justo las que producen respuestas y clics — lo único
+    que este canal mide. Automatizar el 29 % del trabajo más barato, y encima el que no convierte,
+    es exactamente lo que prohíbe la ley 19. Las historias se publican desde el celular, en menos
+    de un minuto cada una, y ese es el diseño correcto, no un parche.</p>
+  </div>
+
+  <div class="ok-box">
+    <span class="lbl">Lo que sí sigue en pie</span>
+    <p style="margin-bottom:0">El parche del cron para el feed. Con tres piezas a la semana no
+    urge; el día que subas a más de una diaria, sí. Sigue esperando tu ruta en
+    <code>el-ritmo.html</code>.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">El plan</span>
+  <h2>Cuatro tandas, no diecisiete tareas</h2>
+  <p>Producir esto día por día es lo que hace que no se haga. Agrupado por tipo de trabajo cabe
+  en una sentada, y la mitad ya la tienes hecha sin saberlo.</p>
+
+  <div class="lote">
+    <div class="lh"><h3>Tanda 1 · Cuatro capturas del portátil</h3><span class="t">~6 minutos</span></div>
+    <ul>
+      <li><b>H1</b> — el documento de las diez tesis, abierto en el editor</li>
+      <li><b>H3</b> — el archivo del cero, abierto en el editor</li>
+      <li><b>H7</b> — la cuarta comprobación del cron, o el aviso en Telegram</li>
+      <li><b>H12</b> — las tres pestañas de clientes abiertas al tiempo</li>
+    </ul>
+    <p class="q" style="padding-bottom:16px">Sin rutas de cliente, sin nombres de tabla ajenos, sin variables de entorno a la vista. Estas cuatro son las que puede publicar el cron.</p>
+  </div>
+
+  <div class="lote">
+    <div class="lh"><h3>Tanda 2 · Tres capturas del celular</h3><span class="t">~5 minutos</span></div>
+    <ul>
+      <li><b>H5</b> — el pie de Lilika Shop con tu firma <em>(verificado hoy: está vivo)</em></li>
+      <li><b>H11</b> — el test de Sentir corriendo, sesión nueva</li>
+      <li><b>H13</b> — el diagnóstico en marcha, con «Pregunta 2 de máx. 6» a la vista</li>
+    </ul>
+    <p class="q" style="padding-bottom:16px">Las tres con sesión limpia. Si aparece el dato de una persona real: bloque sólido, nunca difuminado (Ley 1581).</p>
+  </div>
+
+  <div class="lote">
+    <div class="lh"><h3>Tanda 3 · Dos renders de plantilla</h3><span class="t">~4 minutos</span></div>
+    <ul>
+      <li><b>H4</b> — «No es disciplina lo que falta», plantilla T crema 9:16</li>
+      <li><b>H8</b> — «saved: true / durante 16 días», plantilla T carbón 9:16</li>
+    </ul>
+    <p class="q" style="padding-bottom:16px">Se cambian dos líneas de texto sobre la plantilla que ya existe. Cero diseño nuevo.</p>
+  </div>
+
+  <div class="lote">
+    <div class="lh"><h3>Tanda 4 · Cinco preguntas, directo en la app</h3><span class="t">~5 minutos</span></div>
+    <ul>
+      <li><b>H2</b> encuesta · <b>H6</b> caja · <b>H9</b> encuesta · <b>H10</b> caja · <b>H14</b> caja</li>
+    </ul>
+    <p class="q" style="padding-bottom:16px">Fondo liso, el texto, el sticker. No pasan por Canva ni por la Consola. <strong>Son las cinco que producen respuestas</strong>, y una respuesta es lo único que esta semana mide.</p>
+  </div>
+
+  <div class="nota"><p>Veinte minutos de producción para catorce historias. Si cuesta más que eso, algo se diseñó mal.</p></div>
+</section>
+
+<section class="wrap" style="padding-top:12px">
+  <span class="lbl">La semana</span>
+  <h2>Día por día, <em>listo para copiar</em></h2>
+  <p style="margin-top:8px">Las marcadas en dorado van desde el celular. Las demás las publica el cron.</p>
+<div class="dia"><h2>Lunes 24 de agosto</h2><span class="m">2 piezas · 1 a mano</span></div>
+<div class="item" data-id="H1">
+<div class="cab"><span class="q">H1 · Historia · mañana</span><div class="badges"><span class="b k">ESCRITORIO</span><span class="b t">1080 × 1920 · sin pie</span><span class="b">la publica el cron</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH1">Copiar</button></div><pre id="tH1">Diez tesis sobre mi propio negocio.
+Firmadas el 19 de agosto.
+La décima es la que menos me gusta.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Captura del portátil con el documento de las diez tesis abierto en el editor. Fondo carbón, texto en hueso encima, todo entre los 250 y los 1670 px.</dd></dl></details>
+</div>
+<div class="item mano" data-id="H2">
+<div class="cab"><span class="q">H2 · Historia · tarde</span><div class="badges"><span class="b k">PREGUNTA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH2">Copiar</button></div><pre id="tH2">Tu formulario de contacto:
+¿te avisa el día que deje de guardar?</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Directo en la app. Fondo carbón liso, la pregunta en dos líneas centradas. Encuesta a 1250 px con dos opciones: «Me avisa» · «Ni idea».</dd></dl></details>
+</div>
+<div class="dia"><h2>Martes 25 de agosto</h2><span class="m">3 piezas · 1 a mano</span></div>
+<div class="item feed" data-id="P1">
+<div class="cab"><span class="q">P1 · Feed · 10:00 · tesis 10</span><div class="badges"><span class="b k">FEED</span><span class="b t">1080 × 1350 · con pie</span><span class="b">la publica el cron</span></div></div>
+<div class="bl"><div class="top"><span>El texto del pie</span><button data-cp="tP1">Copiar</button></div><pre id="tP1">En 45 días hice 500 commits.
+462 fueron para clientes que ya me estaban esperando.
+
+Los otros 38 se repartieron entre todo lo demás.
+Ahí adentro cabe todo el trabajo de conseguir clientes nuevos.
+
+No fue falta de tiempo. Trabajé 19 de los últimos 20 días.
+Fue falta de destinatario.
+
+Cuando hay alguien esperando al otro lado, el trabajo se hace solo.
+Cuando no espera nadie, la mano se va sola al editor de código.
+
+Te pasa igual con el informe que nunca terminas y la llamada que nunca haces.
+No es disciplina lo que falta. Es alguien esperando.
+
+Publico el número entero y sin maquillar: 462 de 500.
+Bloquear una hora en la agenda no lo arregló. Ya lo probé.
+
+Hoy: busca la tarea que llevas más tiempo aplazando y ponle una persona.
+No una hora en el calendario, una persona con nombre esperando el resultado.
+
+Mándame ese nombre al +57 321 893 9542 y te digo por dónde la ordeno yo.</pre></div>
+<div class="bl h"><div class="top"><span>Hashtags</span><button data-cp="hP1">Copiar</button></div><pre id="hP1">#VerticeStudio #Medellin #Colombia #DesarrolloWeb #InteligenciaArtificial #Automatizacion #Software #Diagnostico
+#Empresas #Emprendedores #PyMES #NegociosDigitales</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Plantilla T, variante crema, 1080×1350. Cifra «462 de 500» en Playfair 900, bajada de dos líneas, etiqueta dorada «DATO PROPIO · 45 DÍAS». Va también a Facebook: mismo archivo, otro destino.</dd></dl></details>
+</div>
+<div class="item" data-id="H3">
+<div class="cab"><span class="q">H3 · Historia · mañana</span><div class="badges"><span class="b k">ESCRITORIO</span><span class="b t">1080 × 1920 · sin pie</span><span class="b">la publica el cron</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH3">Copiar</button></div><pre id="tH3">Lo de hoy: que cuando un panel muestre un cero,
+diga si es un cero de verdad
+o un cero porque no pudo leer.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Captura del portátil con el archivo abierto. Carbón, sin rutas de cliente ni nombres de tabla ajenos a la vista.</dd></dl></details>
+</div>
+<div class="item mano" data-id="H4">
+<div class="cab"><span class="q">H4 · Historia · tarde</span><div class="badges"><span class="b k">ECO</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH4">Copiar</button></div><pre id="tH4">No es disciplina lo que falta.
+Es alguien esperando.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Plantilla T crema en 1080×1920, se cambian dos líneas. Sticker de enlace a la publicación del feed de las 10:00 — por eso va a mano.</dd></dl></details>
+</div>
+<div class="dia"><h2>Miércoles 26 de agosto</h2><span class="m">2 piezas · 2 a mano</span></div>
+<div class="item mano" data-id="H5">
+<div class="cab"><span class="q">H5 · Historia · mañana</span><div class="badges"><span class="b k">PRUEBA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH5">Copiar</button></div><pre id="tH5">Mi firma al pie de la tienda Lilika Shop.
+
+lilika-showroom.vercel.app
+
+Mírala hasta el final y verás una solución
+que se puede adaptar a tu proyecto.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Captura del celular del pie de la tienda con la firma renderizada, sin marco ni mockup. Sticker de enlace a lilika-showroom.vercel.app.</dd></dl></details>
+</div>
+<div class="item mano" data-id="H6">
+<div class="cab"><span class="q">H6 · Historia · tarde</span><div class="badges"><span class="b k">PREGUNTA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH6">Copiar</button></div><pre id="tH6">¿Cuál es la tarea que llevas más tiempo aplazando?
+
+Escríbela aquí. Te digo por dónde la ordeno yo.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Directo en la app. Carbón, caja de preguntas centrada a 1150 px con el texto «Escríbela aquí».</dd></dl></details>
+</div>
+<div class="dia"><h2>Jueves 27 de agosto</h2><span class="m">3 piezas · 1 a mano</span></div>
+<div class="item feed" data-id="P2">
+<div class="cab"><span class="q">P2 · Feed · 10:00 · tesis 9</span><div class="badges"><span class="b k">FEED</span><span class="b t">1080 × 1350 · con pie</span><span class="b">la publica el cron</span></div></div>
+<div class="bl"><div class="top"><span>El texto del pie</span><button data-cp="tP2">Copiar</button></div><pre id="tP2">Un formulario de contacto puede responder "guardado con éxito"
+durante dieciséis días sin guardar nada.
+
+No se cae. No sale un error. No llega ninguna alerta.
+Sigue diciendo que sí.
+
+Lo sé porque eso es lo primero que reviso en cada sistema que toco,
+empezando por los míos.
+
+Un panel que sirve datos viejos se ve igual que uno que sirve datos nuevos.
+Un formulario roto se ve igual que uno que funciona.
+Una tabla vacía por permisos se ve igual que una tabla vacía de verdad.
+
+Esa es la clase de fallo que no se reporta solo. Hay que ir a buscarlo.
+
+Y el cliente que se encuentra un formulario roto casi nunca reclama. Se va.
+
+No te pido que me creas. Haz la prueba en tu propia casa, hoy, en dos minutos.
+
+Abre tu formulario de contacto y envíate un mensaje a ti mismo.
+Si no llega en cinco minutos, ya sabes qué llevabas perdiendo sin enterarte.
+
+Si no llega, escríbeme al +57 321 893 9542 y te digo qué revisar primero.</pre></div>
+<div class="bl h"><div class="top"><span>Hashtags</span><button data-cp="hP2">Copiar</button></div><pre id="hP2">#VerticeStudio #Medellin #Colombia #DesarrolloWeb #Software #Automatizacion #InteligenciaArtificial #Diagnostico
+#Empresas #Emprendedores #PyMES #NegociosDigitales</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Plantilla T carbón, 1080×1350. «guardado con éxito» en champagne sobre línea fina de 1 px, y debajo en Playfair hueso «durante 16 días». Va también a Facebook.</dd></dl></details>
+</div>
+<div class="item" data-id="H7">
+<div class="cab"><span class="q">H7 · Historia · mañana</span><div class="badges"><span class="b k">ESCRITORIO</span><span class="b t">1080 × 1920 · sin pie</span><span class="b">la publica el cron</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH7">Copiar</button></div><pre id="tH7">Cuarta comprobación del cron de vigilancia.
+Antes miraba tres cosas. Ahora mira también
+si alguien entró al diagnóstico.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Captura del portátil con la cuarta comprobación añadida, o del aviso del cron en Telegram. Sin secretos, sin variables de entorno, sin URLs internas.</dd></dl></details>
+</div>
+<div class="item mano" data-id="H8">
+<div class="cab"><span class="q">H8 · Historia · tarde</span><div class="badges"><span class="b k">ECO</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH8">Copiar</button></div><pre id="tH8">saved: true
+
+durante 16 días</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Plantilla T carbón en 1080×1920. Sticker de enlace a la publicación de las 10:00 — por eso va a mano.</dd></dl></details>
+</div>
+<div class="dia"><h2>Viernes 28 de agosto</h2><span class="m">2 piezas · 2 a mano</span></div>
+<div class="item mano" data-id="H9">
+<div class="cab"><span class="q">H9 · Historia · mañana</span><div class="badges"><span class="b k">PREGUNTA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH9">Copiar</button></div><pre id="tH9">Te escribe un cliente nuevo hoy.
+¿Cuánto pasa hasta tu primera respuesta?</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Directo en la app. Crema, las dos líneas en Playfair tinta con mucho aire. Encuesta a 1300 px: «Menos de 2 horas» · «Más de un día».</dd></dl></details>
+</div>
+<div class="item mano" data-id="H10">
+<div class="cab"><span class="q">H10 · Historia · tarde</span><div class="badges"><span class="b k">PREGUNTA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH10">Copiar</button></div><pre id="tH10">¿Cuántas publicaciones llevas este mes?
+
+¿Y cuántas conversaciones salieron de ellas?</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Directo en la app. Carbón, las dos preguntas separadas por aire. Caja de preguntas a 1250 px: «Dime los dos».</dd></dl></details>
+</div>
+<div class="dia"><h2>Sábado 29 de agosto</h2><span class="m">3 piezas · 1 a mano</span></div>
+<div class="item feed" data-id="P3">
+<div class="cab"><span class="q">P3 · Feed · 11:00 · tesis 10</span><div class="badges"><span class="b k">FEED</span><span class="b t">1080 × 1350 · con pie</span><span class="b">la publica el cron</span></div></div>
+<div class="bl"><div class="top"><span>El texto del pie</span><button data-cp="tP3">Copiar</button></div><pre id="tP3">370 KB de software.
+40 rutas. Cero usuarios.
+
+Eso es lo que construí para un producto que nadie me pidió todavía.
+
+Funciona. Está bien hecho. No le falta nada técnico.
+Le falta la única cosa que no se programa: alguien esperándolo.
+
+El trabajo sin destinatario se siente igual de productivo que el otro.
+Se ve igual en el editor, cansa igual, y al final del día parece lo mismo.
+
+La diferencia aparece un mes después, cuando uno de los dos produjo algo.
+
+No te digo que no construyas. Te digo que le pongas un nombre propio antes.
+
+Si estás construyendo algo así ahora mismo, escríbeme al +57 321 893 9542
+y lo miramos juntos antes de que se te vayan otros 45 días.</pre></div>
+<div class="bl h"><div class="top"><span>Hashtags</span><button data-cp="hP3">Copiar</button></div><pre id="hP3">#VerticeStudio #Medellin #Colombia #DesarrolloWeb #InteligenciaArtificial #Automatizacion #Software #Producto
+#Empresas #Emprendedores #PyMES #NegociosDigitales</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Carrusel. Portada con las cifras en Playfair 900 sobre carbón, láminas siguientes con el desarrollo. El publicador saca solo la portada si le llegan varias láminas. Va también a Facebook.</dd></dl></details>
+</div>
+<div class="item mano" data-id="H11">
+<div class="cab"><span class="q">H11 · Historia · mañana</span><div class="badges"><span class="b k">PRUEBA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH11">Copiar</button></div><pre id="tH11">El test de Sentir Psicología, corriendo.
+
+Lo construimos en Vértice Studio con todos
+los lineamientos de la psicología clínica.
+
+Puedes ingresar y hacer el test de personalidad.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Captura del celular del test en producción, una sola pantalla, sin marco. Sticker de enlace al sitio de Sentir. Sesión nueva y limpia: cero respuestas de una persona real en pantalla.</dd></dl></details>
+</div>
+<div class="item" data-id="H12">
+<div class="cab"><span class="q">H12 · Historia · tarde</span><div class="badges"><span class="b k">ESCRITORIO</span><span class="b t">1080 × 1920 · sin pie</span><span class="b">la publica el cron</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH12">Copiar</button></div><pre id="tH12">Tres sitios de clientes abiertos al tiempo.
+
+Los tres en producción.
+Los tres con la firma de Vértice abajo.
+
+Lilika Shop. Diamond. Sentir Psicología.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Captura del escritorio con las tres pestañas abiertas, o tres capturas del celular montadas en columna sobre carbón. Ningún dato de sus clientes a la vista.</dd></dl></details>
+</div>
+<div class="dia"><h2>Domingo 30 de agosto</h2><span class="m">2 piezas · 2 a mano</span></div>
+<div class="item mano" data-id="H13">
+<div class="cab"><span class="q">H13 · Historia · mañana</span><div class="badges"><span class="b k">PRUEBA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH13">Copiar</button></div><pre id="tH13">El diagnóstico de Vértice, abierto.
+
+No es un formulario: son seis preguntas
+y alguien que escucha antes de preguntar la siguiente.
+
+verticestudioweb.com</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Captura del celular del diagnóstico en marcha, con el indicador «Pregunta 2 de máx. 6» visible. Sesión nueva. Sticker de enlace a verticestudioweb.com.</dd></dl></details>
+</div>
+<div class="item mano" data-id="H14">
+<div class="cab"><span class="q">H14 · Historia · tarde</span><div class="badges"><span class="b k">PREGUNTA</span><span class="b t">1080 × 1920 · sin pie</span><span class="b r">a mano, desde el celular</span></div></div>
+<div class="bl"><div class="top"><span>El texto que va dentro de la imagen</span><button data-cp="tH14">Copiar</button></div><pre id="tH14">¿Qué se te rompió esta semana y todavía no arreglas?
+
+Cuéntamelo y te digo por dónde lo miraría yo.</pre></div>
+<details class="mas"><summary>Cómo se hace</summary><dl><dt>La imagen</dt><dd>Directo en la app. Carbón, caja de preguntas centrada a 1200 px: «Cuéntamelo».</dd></dl></details>
+</div>
+
+</section>
+
+<div class="cierre">
+  <div class="wrap">
+    <span class="lbl">Lo que queda</span>
+    <h2>Tres cosas, y una es tuya</h2>
+    <ol>
+      <li><strong>La ruta del ritmo.</strong> Sigue sin marcar. Con lo que apareció hoy —diez de catorce historias a mano— la Ruta B se defiende sola: el trabajo real no está en publicar, está en decidir.</li>
+      <li><strong>R14 al corpus.</strong> La aprobaste de hecho al aprobar la P2. La escribo junto a R12 en cuanto me digas que sí de palabra.</li>
+      <li><strong>La semana 2</strong>, del 31 de agosto al 6 de septiembre. La escribo cuando elijas ruta, porque la ruta decide cuántas piezas de feed lleva.</li>
+    </ol>
+    <p style="margin-top:20px"><strong>Y lo tuyo, de la parte de entrega:</strong> borrar <code>wt-lilika-tallas\src\app\api\admin\debug-sheets\</code>, rotar la llave de la cuenta de servicio de Google, y correr <code>npm run verify</code> antes de desplegar.</p>
+  </div>
+</div>
+
+<footer><div class="wrap">Vértice Studio · semana 1 aprobada · 17 de 17 · 20 de agosto de 2026</div></footer>
+
+<script>
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-cp]'); if(!b) return;
+  const t=document.getElementById(b.dataset.cp).textContent;
+  try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='Copiado';setTimeout(()=>b.textContent=o,1400);}catch{}
+});
+</script>
+
+</body>
+</html>

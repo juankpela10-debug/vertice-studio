@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinco van a salir solas · Vertice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F7F3EA;--bg2:#FFF;--bg3:#F0EDE8;--bg4:#E8E4DC;--carbon:#070707;--graphite:#151515;
+--ink:#0D0D0D;--ink2:#2A2A2A;--muted:#888880;--muted2:#BBBAB5;--gold:#B8913A;--gold-700:#8F6E24;--champagne:#D8C08A;
+--ok:#3D6B4F;--warn:#9A6B2F;--err:#8C3A32;--border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.14);--line:rgba(255,255,255,.12);
+--display:'Playfair Display',Georgia,serif;--body:'DM Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;background:var(--ivory);color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 26px}
+@media(max-width:640px){.wrap{padding:0 15px}}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:4.5px;color:var(--gold-700);font-weight:500;display:block}
+h1{font-family:var(--display);font-weight:900;line-height:1.03;font-size:clamp(31px,5.4vw,54px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.16}
+h3{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.2}
+em{font-style:italic;color:var(--gold)}
+p{margin-bottom:13px}strong{font-weight:600}
+section{padding:48px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--bg3);padding:1px 5px}
+
+header{background:var(--carbon);color:var(--ivory);padding:66px 0 52px}
+header p{color:#B9B4AA;max-width:62ch}header .lbl{color:var(--champagne);margin-bottom:18px}
+header .rule{width:56px;height:1px;background:var(--champagne);margin:26px 0}
+header strong{color:var(--champagne);font-weight:500}
+
+.barra{position:sticky;top:0;z-index:40;background:var(--ivory);border-bottom:1px solid var(--border2);padding:11px 0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.barra .c{font-family:var(--display);font-size:19px;font-weight:700}.barra .c span{color:var(--gold-700)}
+.barra .sub{font-size:12px;color:var(--muted)}
+.pista{flex:1 1 110px;height:2px;background:var(--bg4);min-width:80px}
+.pista i{display:block;height:2px;background:var(--gold);width:0;transition:width .25s}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;padding:0 10px 9px 0;border-bottom:1px solid var(--ink)}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+
+.dia{margin:38px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dia h2{font-size:26px}
+.dia .m{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+.item{border:1px solid var(--border2);background:var(--bg2);margin-bottom:18px}
+.item.d-ok{border-color:var(--ok);border-left:3px solid var(--ok)}
+.item.d-cor{border-color:var(--warn);border-left:3px solid var(--warn)}
+.item.d-no{border-color:var(--muted2);border-left:3px solid var(--muted2);background:var(--bg3);opacity:.58}
+.item.feed{border-top:3px solid var(--ink)}
+.cab{padding:19px 22px 0}
+.cab .q{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.cab h3{margin-top:6px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.b{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;padding:3px 7px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.b.t{border-color:var(--gold);color:var(--gold-700)}
+.b.k{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.b.r{border-color:var(--err);color:var(--err)}
+
+.bl{margin:16px 22px 0;border:1px solid var(--border2);background:var(--ivory)}
+.bl .top{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.bl .top span{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.bl .top button{background:transparent;border:1px solid var(--border2);font-family:var(--body);font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.bl .top button:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.bl pre{padding:15px 17px;font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.bl.h pre{font-size:13px;color:var(--ink2)}
+
+.mas{border-top:1px solid var(--border);margin:15px 22px 0;padding-top:12px}
+.mas summary{cursor:pointer;font-size:10.5px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:500;list-style:none;padding:3px 0}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary::before{content:"+ ";color:var(--gold-700)}
+.mas[open] summary::before{content:"− "}
+.mas dl{margin-top:9px;font-size:13.5px;color:var(--ink2)}
+.mas dt{font-size:9.5px;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold-700);font-weight:500;margin-top:11px}
+.mas dd{margin-top:2px}
+.mas .av{border-left:2px solid var(--err);padding-left:13px;margin-top:12px;font-size:13.5px}
+
+.dec{display:flex;border-top:1px solid var(--border2);margin-top:17px}
+.dec button{flex:1;border:0;border-right:1px solid var(--border2);background:transparent;font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;padding:15px 5px;cursor:pointer;color:var(--muted)}
+.dec button:last-child{border-right:0}
+.dec button:hover{background:var(--bg3);color:var(--ink)}
+.dec button.on{color:var(--bg2)}
+.dec button[data-d="ok"].on{background:var(--ok)}
+.dec button[data-d="cor"].on{background:var(--warn)}
+.dec button[data-d="no"].on{background:var(--muted)}
+.corr{display:none;padding:16px 22px 20px;background:var(--bg3);border-top:1px solid var(--border2)}
+.item.d-cor .corr,.item.d-no .corr{display:block}
+.corr label{font-size:9.5px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:7px}
+.corr textarea{width:100%;min-height:80px;font-family:var(--body);font-size:14.5px;line-height:1.5;padding:11px 13px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical}
+.corr textarea:focus{outline:none;border-color:var(--gold)}
+
+.nota{border-left:2px solid var(--gold);padding:2px 0 2px 19px;margin:22px 0}
+.nota p{font-family:var(--display);font-style:italic;font-size:18px;color:var(--ink2);line-height:1.45;margin:0}
+.regla{background:var(--bg3);border:1px solid var(--gold);border-left:3px solid var(--gold);padding:20px 24px;margin-top:22px}
+.regla .lbl{margin-bottom:8px}
+
+.cierre{background:var(--carbon);color:var(--ivory);padding:52px 0}
+.cierre h2{color:var(--ivory)}.cierre p{color:#B9B4AA}.cierre strong{color:var(--champagne);font-weight:500}
+.cierre .lbl{color:var(--champagne);margin-bottom:15px}
+.cierre ol{margin:16px 0 0 19px;color:#B9B4AA}.cierre ol li{margin-bottom:9px;padding-left:5px}
+#copiar{margin-top:22px;background:var(--champagne);color:var(--carbon);border:0;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;padding:17px 30px;cursor:pointer}
+#copiar:hover{background:#e6d2a4}
+#copiar:disabled{background:#3a3a38;color:#7d7a72;cursor:not-allowed}
+#aviso{font-size:13px;color:var(--champagne);margin-top:12px;min-height:19px}
+#salida{width:100%;min-height:140px;margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;padding:14px;background:var(--graphite);color:#C9C4B9;border:1px solid var(--line);display:none;resize:vertical}
+footer{padding:30px 0 52px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border2)}
+@media print{header,.cierre{background:#fff!important;color:#000!important}
+header h1,header p,.cierre h2,.cierre p,.cierre ol{color:#000!important}
+.barra,.dec,.corr,#copiar,#salida,#aviso,.bl .top button{display:none!important}
+.item{break-inside:avoid}section{padding:16px 0}}
+
+.no-box{border-left:3px solid var(--err);background:var(--bg3);padding:19px 23px;margin-top:20px}
+.no-box .lbl{color:var(--err);margin-bottom:7px}
+.ok-box{border-left:3px solid var(--ok);background:var(--bg3);padding:19px 23px;margin-top:20px}
+.ok-box .lbl{color:var(--ok);margin-bottom:7px}
+pre.cod{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;background:var(--graphite);color:#C9C4B9;padding:17px 19px;overflow-x:auto;margin-top:14px;white-space:pre}
+pre.cod b{color:var(--champagne);font-weight:400}
+pre.cod i{color:#7d7a72;font-style:normal}
+.ref{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+.rec{counter-reset:r;margin-top:22px}
+.rec > div{border:1px solid var(--border2);background:var(--bg2);padding:19px 22px 19px 62px;position:relative;margin-bottom:11px}
+.rec > div::before{counter-increment:r;content:counter(r);position:absolute;left:0;top:0;bottom:0;width:44px;background:var(--ink);color:var(--champagne);font-family:var(--display);font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rec h4{font-family:var(--display);font-size:18px;font-weight:700;margin-bottom:6px}
+.rec p{font-size:14px;color:var(--ink2);margin-bottom:0}
+.rec .t{font-size:9.5px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;float:right}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border2);border:1px solid var(--border2);margin-top:20px}
+.calc div{background:var(--bg2);padding:18px 16px}
+.calc .n{font-family:var(--display);font-size:34px;font-weight:900;line-height:1}
+.calc .n.g{color:var(--ok)}.calc .n.r{color:var(--err)}
+.calc .k{font-size:9px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;margin-bottom:8px}
+.calc .d{font-size:12.5px;color:var(--ink2);margin-top:7px;line-height:1.4}
+@media(max-width:700px){.calc{grid-template-columns:1fr}}
+.mea{border:1px solid var(--err);border-left:3px solid var(--err);background:var(--bg2);padding:22px 26px;margin-top:20px}
+.mea .lbl{color:var(--err);margin-bottom:9px}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="lbl">20 de agosto de 2026 · tres archivos en tu repo</span>
+    <h1>Cinco van a salir solas.<br>Las otras doce <em>no pueden</em>,<br>y una de ellas es culpa mía.</h1>
+    <div class="rule"></div>
+    <p>Te dejé la siembra escrita, el cron cada hora y la medición arreglada. <strong>Con eso, el
+    lunes 24 a las 10:00 sale la primera sin que la toques.</strong> Pero abriendo el código para
+    montarlo encontré que algo que yo te afirmé hace dos días es falso, y prefiero decírtelo antes
+    de que lo descubras un jueves a las diez.</p>
+  </div>
+</header>
+
+<section class="wrap">
+  <span class="lbl">Primero lo mío</span>
+  <h2>Te dije que las tesis 6, 9 y 10 <em>eran publicables</em>. No lo son.</h2>
+  <p>Lo dije tres veces. Salía de tu propio documento de las diez tesis, que las llamaba
+  «candidatas por nivel». Fui a la puerta que decide, y dice otra cosa:</p>
+<pre class="cod"><i>// modules/criterio/tesis.ts:131</i>
+export function puedePublicarse(nivel: NivelTesis): boolean {
+  return nivel === <b>"tesis"</b> || nivel === <b>"patron"</b>
+}</pre>
+  <p style="margin-top:14px"><strong><code>hipotesis</code> no está en esa lista.</strong> Y las
+  tres están justo ahí: la vista <code>tesis_con_nivel</code> las sube a <code>hipotesis</code>
+  porque tienen <code>formulada_at</code>, y para llegar a <code>tesis</code> hace falta
+  <strong>una evidencia de ejecución</strong> — una fila en <code>evidencias</code> con
+  <code>tipo='verdad'</code> y <code>veredicto='confirma'</code>.</p>
+  <span class="ref">supabase/migrations/20260803000002_dominio.sql:294-301</span>
+
+  <div class="mea">
+    <span class="lbl">Lo que eso rompe</span>
+    <p style="margin-bottom:0"><strong>P1 «462 de 500» y P3 «370 KB» no pueden salir.</strong> Las
+    dos son de fuente <code>criterio</code> —afirman cómo se comporta la gente, no cómo trabaja
+    Vértice— y <code>permisoDeCriterio()</code> las bloquea. Firmarlas el 19 de agosto las decidió;
+    no les subió el nivel, porque el nivel lo sube la ejecución <em>(ley 07)</em>. Es tu propia
+    constitución funcionando exactamente como la escribiste. La que falló fui yo al no abrir la
+    función antes de decirte que sí.</p>
+  </div>
+
+  <p style="margin-top:16px"><strong>P2 sí sale, y no por un truco.</strong> Después de reescribirla
+  bajo R14 dejó de afirmar nada sobre el mundo: dice qué revisas tú y qué encontraste revisando. Eso
+  es <code>metodo</code> por la definición del propio código —<em>«el método no necesita permiso de
+  nadie: no afirma nada del mundo»</em>— y <code>permisoDeMetodo()</code> la deja pasar. Sembrar P1
+  y P3 como método para esquivar la puerta sí sería un truco, y no lo hice.</p>
+</section>
+
+<section class="wrap">
+  <span class="lbl">La cuenta</span>
+  <h2>Cinco de diecisiete, <em>y por dos razones distintas</em></h2>
+  <div class="calc">
+    <div><span class="k">Salen solas</span><span class="n g">5</span><span class="d">P2, H1, H3, H7 y H12. Las cinco son método de verdad. Sembradas, con sus turnos.</span></div>
+    <div><span class="k">Por el sticker</span><span class="n r">10</span><span class="d">Encuesta, caja o enlace. La API de Meta no los acepta. Van desde el celular, siempre.</span></div>
+    <div><span class="k">Por la puerta</span><span class="n r">2</span><span class="d">P1 y P3. Bloqueadas hasta que una tesis suba de hipótesis a tesis.</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Lo que te dejé escrito</span>
+  <h2>Tres archivos, <em>en disco y sin desplegar</em></h2>
+
+  <div class="ok-box">
+    <span class="lbl">1 · supabase/migrations/20260820000001_siembra_semana1.sql</span>
+    <p style="margin-bottom:0">Mete las cinco piezas y sus seis turnos. IDs fijos, así que correrla
+    dos veces no duplica nada. <strong><code>aprobada_en</code> va en NULL a propósito</strong>: el
+    publicador se salta todo lo que lo tenga vacío, y es la única defensa que queda entre una fila de
+    base de datos y tu cuenta real de Instagram. Lo pone quien vio la pieza montada — y una migración
+    no ha visto nada.</p>
+  </div>
+
+  <div class="ok-box">
+    <span class="lbl">2 · vercel.json — el cron pasa a cada hora</span>
+    <p style="margin-bottom:0">De dos pasadas fijas a <code>"0 * * * *"</code>. La hora deja de vivir
+    en un archivo de infraestructura y vive donde debe: en <code>programada_para</code> de cada pieza.
+    No duplica —<code>publicarLoVencido()</code> comprueba <code>pieza.salidas</code> antes de cada
+    envío— y de paso el reintento pasa de una sola oportunidad a una por hora.
+    <strong>Comprueba el plan de Vercel antes:</strong> en Hobby la frecuencia está limitada; si no
+    admite la hora, el equivalente son <code>"0 13 * * *"</code> y <code>"0 23 * * *"</code>.</p>
+  </div>
+
+  <div class="ok-box">
+    <span class="lbl">3 · app/api/cron/publicar/route.ts</span>
+    <p style="margin-bottom:0">Ya tenía el aviso de calendario vacío. Le añadí lo que el cron horario
+    obliga: <code>medirLoPendiente()</code> corre <strong>una vez al día</strong>, no veinticuatro.
+    Entre las 11:00 y las 12:00 no cambia ninguna cifra que merezca una llamada a la API de Meta.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Lo que no pude comprobar</span>
+  <h2>Las tablas del canal <em>no están en ninguna migración</em></h2>
+  <p>Busqué <code>publicaciones</code>, <code>programaciones</code> y <code>salidas</code> en las once
+  migraciones del repo. <strong>No hay DDL de ninguna de las tres.</strong> El código las lee y las
+  escribe todos los días, así que lo más probable es que existan —creadas a mano en el panel de
+  Supabase— pero <em>no puedo verlo desde aquí, y no voy a afirmarlo</em>.</p>
+  <p>Si existen, la siembra entra y ya está. Si no, la migración va a fallar diciendo que la tabla no
+  existe, y eso es una respuesta perfectamente buena: te enteras en un segundo.</p>
+  <div class="no-box">
+    <span class="lbl">Y hay algo que arreglar de todos modos</span>
+    <p style="margin-bottom:0">Un esquema que solo vive en el panel no se puede reconstruir. El día
+    que haya que levantar el proyecto de cero —o un entorno de pruebas— esas tres tablas no aparecen.
+    Cuando confirmes que existen, sácales el DDL desde Supabase y lo meto como migración. Es media
+    hora, y es la diferencia entre tener el canal en el repo y tenerlo de memoria.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Qué hacer ahora</span>
+  <h2>Cinco pasos, <em>y el lunes publica solo</em></h2>
+  <div class="rec">
+    <div><span class="t">30 segundos</span><h4>Abre /marketing</h4>
+      <p>Si lista piezas, las tablas existen y todo lo demás va a funcionar. Si pide reconectar Meta,
+      hazlo ahora: es lo único que puede invalidar el trabajo de la hora siguiente.</p></div>
+    <div><span class="t">2 min</span><h4>Corre la migración</h4>
+      <p><code>supabase db push</code>, o pega el SQL en el editor del panel. Cinco piezas, seis turnos.</p></div>
+    <div><span class="t">10 min</span><h4>Sube las cinco imágenes</h4>
+      <p>Cuatro capturas del portátil (H1 el documento, H3 el editor, H7 el cron, H12 las tres
+      pestañas) y el render de P2 en plantilla T carbón. Sin imagen, la pieza se marca como fallida.</p></div>
+    <div><span class="t">1 min</span><h4>Dale el visto bueno a las cinco</h4>
+      <p>Un toque cada una, después de verlas montadas. Es el paso que la migración no puede hacer por ti y no debería.</p></div>
+    <div><span class="t">5 min</span><h4>npm run verify, npm run build, y despliega</h4>
+      <p>Los tres archivos están en disco. El commit y el despliegue son tuyos — por rutas explícitas,
+      nunca <code>git add .</code></p></div>
+  </div>
+
+  <div class="regla">
+    <span class="lbl">Cómo sabrás que quedó vivo</span>
+    <p style="margin-bottom:0"><strong>El domingo 23 a las 10:00</strong> el cron mira las próximas 48
+    horas. Si sembraste, no te llega nada. Si te llega «no hay nada programado», algo no entró.
+    <strong>Y el lunes 24 a las 10:00 sale H1 sola.</strong> Ese es el momento en que esto deja de ser
+    un plan.</p>
+  </div>
+</section>
+
+<div class="cierre">
+  <div class="wrap">
+    <span class="lbl">Y la decisión que te queda</span>
+    <h2>P1 y P3 <em>dependen de ti</em>, no de mí</h2>
+    <p>Para desbloquearlas hace falta subir la tesis 10 de <code>hipotesis</code> a <code>tesis</code>,
+    y eso pide una evidencia de ejecución. Hay dos caminos y no son iguales:</p>
+    <p><strong>El limpio:</strong> registrar la evidencia de un cliente donde esa tesis ya funcionó.
+    Con una basta. Es lo que la ley 07 tenía en mente y no admite discusión.</p>
+    <p><strong>El discutible:</strong> registrar tu propia medición de 45 días como evidencia, con
+    Vértice Studio como empresa. Los 500 commits son ejecución real y están medidos. Pero abre una
+    puerta: el día que la firma pueda validar sus propias tesis con su propio trabajo, la escalera de
+    niveles deja de significar lo que significaba.</p>
+    <p style="margin-bottom:0"><strong>Yo no la abriría todavía</strong> — no por las dos piezas de
+    esta semana, que no valen ese precio. Pero es decisión tuya <em>(ley 14)</em>, y si la tomas la
+    dejo escrita con su fecha y su motivo, para que dentro de tres meses se sepa por qué se abrió.</p>
+  </div>
+</div>
+
+<footer><div class="wrap">Vértice Studio · siembra de la semana 1 · 20 de agosto de 2026 · Tres archivos en disco. No desplegué nada.</div></footer>
+
+</body>
+</html>

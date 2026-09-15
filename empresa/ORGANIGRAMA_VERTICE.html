@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vértice Studio — Organigrama de la organización autónoma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F7F3EA; --bg2:#FFFFFF; --bg3:#F0EDE8; --bg4:#E8E4DC;
+  --carbon:#070707; --carbon-2:#0C0C0C; --graphite:#151515;
+  --ink:#0D0D0D; --ink2:#2A2A2A; --muted:#888880; --muted2:#BBBAB5;
+  --gold:#B8913A; --gold-300:#D4B36A; --gold-700:#8F6E24; --champagne:#D8C08A;
+  --ok:#3D6B4F; --warn:#9A6B2F; --err:#8C3A32;
+  --border:rgba(0,0,0,.07); --border2:rgba(0,0,0,.12); --line:rgba(255,255,255,.12);
+  --display:'Playfair Display',Georgia,'Times New Roman',serif;
+  --body:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;
+  background:var(--ivory);color:var(--ink);border-radius:0;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+section{padding:96px 0}
+@media(max-width:820px){section{padding:64px 0}.wrap{padding:0 20px}}
+
+/* ---------- micro etiquetas ---------- */
+.lbl{
+  font-size:10px;text-transform:uppercase;letter-spacing:4.5px;
+  color:var(--gold-700);font-weight:500;display:block;margin-bottom:18px;
+}
+.lbl-dark{color:var(--champagne)}
+
+h1{font-family:var(--display);font-weight:900;line-height:1.05;font-size:clamp(38px,6.2vw,72px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.4vw,39px);line-height:1.15;letter-spacing:-.3px}
+h3{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.25}
+h1 em,h2 em{font-style:italic;color:var(--gold)}
+.hero h1 em{color:var(--champagne)}
+p{max-width:66ch}
+.lead{font-size:20px;color:var(--ink2);font-weight:300}
+.dim{color:var(--muted)}
+strong{font-weight:600}
+
+/* ---------- hero ---------- */
+.hero{background:var(--carbon);color:var(--ivory);padding:112px 0 96px}
+.hero p{color:#B9B4AA}
+.hero .rule{width:64px;height:1px;background:var(--champagne);margin:36px 0}
+.stamp{
+  display:inline-block;border:1px solid var(--line);padding:8px 14px;
+  font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:var(--champagne);margin-bottom:28px;
+}
+
+/* ---------- cifras del diagnóstico ---------- */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;border-top:1px solid var(--line)}
+.fact{padding:28px 24px 4px 0;border-right:1px solid var(--line)}
+.fact:last-child{border-right:0}
+.fact .n{font-family:var(--display);font-weight:700;font-size:44px;line-height:1;color:var(--champagne)}
+.fact .t{font-size:13px;color:#9C978D;margin-top:10px;line-height:1.45}
+@media(max-width:900px){.facts{grid-template-columns:1fr 1fr}.fact{border-bottom:1px solid var(--line)}}
+
+/* ---------- organigrama ---------- */
+.tier{margin-bottom:0}
+.tier-head{
+  display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--border2);
+  padding-bottom:10px;margin-bottom:22px;
+}
+.tier-head .n{font-size:10px;letter-spacing:4.5px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.tier-head .d{font-size:13px;color:var(--muted)}
+
+.row{display:grid;gap:1px;background:var(--border2);border:1px solid var(--border2);margin-bottom:40px}
+.row.c1{grid-template-columns:1fr}
+.row.c2{grid-template-columns:repeat(2,1fr)}
+.row.c3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.row.c2,.row.c3{grid-template-columns:1fr}}
+
+.card{background:var(--bg2);padding:26px 24px;position:relative;transition:background .18s ease}
+.card:hover{background:var(--bg3)}
+.card .name{font-family:var(--display);font-weight:700;font-size:25px;line-height:1;letter-spacing:.5px}
+.card .role{font-size:12px;text-transform:uppercase;letter-spacing:2.2px;color:var(--muted);margin-top:9px;font-weight:500}
+.card .verb{font-family:var(--display);font-style:italic;font-size:17px;color:var(--ink2);margin-top:16px;line-height:1.35}
+.card .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.card .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.5;border-top:1px solid var(--border);padding-top:12px}
+.card .note b{color:var(--ink2);font-weight:500}
+
+.tag{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;padding:4px 9px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.tag.d{border-color:var(--gold);color:var(--gold-700)}
+.tag.on{border-color:var(--ok);color:var(--ok)}
+.tag.off{border-color:var(--muted2);color:var(--muted)}
+.tag.veto{border-color:var(--err);color:var(--err)}
+.tag.rot{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+
+/* variantes */
+.card.junta{background:var(--carbon);color:var(--ivory)}
+.card.junta:hover{background:var(--graphite)}
+.card.junta .name{color:var(--ivory)}
+.card.junta .role{color:var(--champagne)}
+.card.junta .verb{color:#C9C4B9}
+.card.junta .note{color:#9C978D;border-top-color:var(--line)}
+.card.junta .note b{color:var(--champagne)}
+.card.junta .tag{border-color:var(--line);color:#C9C4B9}
+.card.junta .tag.rot{background:var(--champagne);color:var(--carbon);border-color:var(--champagne)}
+
+.card.ceo{background:var(--graphite);color:var(--ivory)}
+.card.ceo:hover{background:#1c1c1c}
+.card.ceo .name{color:var(--ivory)}
+.card.ceo .role{color:var(--champagne)}
+.card.ceo .verb{color:#C9C4B9}
+.card.ceo .note{color:#9C978D;border-top-color:var(--line)}
+.card.ceo .note b{color:var(--champagne)}
+.card.ceo .tag{border-color:var(--line);color:#C9C4B9}
+
+.card.audit{border-left:3px solid var(--err)}
+.card.limit{border-left:3px solid var(--warn)}
+.card.latente{background:var(--bg3)}
+.card.latente .name,.card.latente .verb{color:var(--muted)}
+.card.latente .role{color:var(--muted2)}
+.card.latente:hover{background:var(--bg4)}
+
+/* conector */
+.stem{height:34px;width:1px;background:var(--border2);margin:-40px auto 6px}
+.stem.wide{width:100%;height:1px;background:var(--border2);margin:-40px 0 34px}
+
+/* ---------- tablas ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th{
+  text-align:left;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);
+  font-weight:500;padding:0 14px 12px 0;border-bottom:1px solid var(--ink);vertical-align:bottom;
+}
+td{padding:15px 14px 15px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+td b{color:var(--ink);font-weight:600}
+tr:hover td{background:var(--bg3)}
+
+/* ---------- bloques ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border2);border:1px solid var(--border2)}
+.grid3 > div{background:var(--bg2);padding:26px 24px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr;gap:40px}.grid3{grid-template-columns:1fr}}
+
+.dark{background:var(--carbon-2);color:var(--ivory)}
+.dark h2{color:var(--ivory)}
+.dark p{color:#B9B4AA}
+.dark th{color:var(--champagne);border-bottom-color:var(--champagne)}
+.dark td{color:#C9C4B9;border-bottom-color:var(--line)}
+.dark td b{color:var(--ivory)}
+.dark tr:hover td{background:var(--graphite)}
+
+ol.hard{counter-reset:h;list-style:none;margin-top:20px;columns:2;column-gap:48px}
+ol.hard li{
+  counter-increment:h;position:relative;padding:11px 0 11px 34px;border-bottom:1px solid var(--line);
+  font-size:14px;color:#C9C4B9;break-inside:avoid;
+}
+ol.hard li::before{
+  content:counter(h,decimal-leading-zero);position:absolute;left:0;top:12px;
+  font-family:var(--display);font-size:12px;color:var(--champagne);letter-spacing:1px;
+}
+@media(max-width:820px){ol.hard{columns:1}}
+
+.callout{border-left:2px solid var(--gold);padding:4px 0 4px 22px;margin:28px 0;max-width:66ch}
+.callout p{font-family:var(--display);font-style:italic;font-size:19px;color:var(--ink2);line-height:1.45}
+.dark .callout{border-left-color:var(--champagne)}
+.dark .callout p{color:#D6D1C6}
+
+.legend{display:flex;flex-wrap:wrap;gap:26px;margin-top:32px;padding-top:22px;border-top:1px solid var(--border2)}
+.legend div{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px}
+.sw{width:15px;height:15px;border:1px solid var(--border2);flex:none}
+.sw.k{background:var(--carbon);border-color:var(--carbon)}
+.sw.g{background:var(--graphite);border-color:var(--graphite)}
+.sw.w{background:var(--bg2)}
+.sw.l{background:var(--bg3);border-style:dashed;border-color:var(--muted2)}
+.sw.a{background:var(--bg2);border-left:3px solid var(--err)}
+.sw.li{background:var(--bg2);border-left:3px solid var(--warn)}
+
+footer{border-top:1px solid var(--border2);padding:40px 0 64px;font-size:13px;color:var(--muted)}
+footer b{color:var(--ink2);font-weight:500}
+
+@media print{
+  body{background:#fff}
+  .hero,.dark{background:#fff!important;color:#000!important}
+  .hero h1,.dark h2,.hero p,.dark p,.dark td,.dark th{color:#000!important}
+  .card.junta,.card.ceo{background:#fff!important;color:#000!important}
+  .card.junta .name,.card.ceo .name,.card.junta .verb,.card.ceo .verb{color:#000!important}
+  section{padding:32px 0;break-inside:avoid}
+  .card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<header class="hero">
+  <div class="wrap">
+    <span class="stamp">Constitución operativa · v1.0 · 19 de agosto de 2026</span>
+    <h1>La organización<br>autónoma de<br><em>Vértice Studio</em></h1>
+    <div class="rule"></div>
+    <p class="lead" style="color:#C9C4B9">Doce cargos definidos. <strong style="color:var(--champagne);font-weight:500">Ocho activos hoy, cuatro latentes</strong> — cada uno con el disparador exacto que lo despierta. Una organización que crece por evidencia, no por entusiasmo.</p>
+
+    <div class="facts">
+      <div class="fact"><div class="n">92%</div><div class="t">de los commits del fundador son entrega a clientes. 462 de 500 en 45 días</div></div>
+      <div class="fact"><div class="n">0</div><div class="t">interesados externos verificados. Los 4 diagnósticos son pruebas propias</div></div>
+      <div class="fact"><div class="n">15/0</div><div class="t">publicaciones contra oportunidades. El embudo no se estrecha: se corta</div></div>
+      <div class="fact"><div class="n">—</div><div class="t">cifras de ingreso en todo el corpus. Nadie puede decir si la firma gana dinero</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ POR QUÉ LATENTES ═══════════ -->
+<section>
+  <div class="wrap">
+    <span class="lbl">La decisión de diseño</span>
+    <div class="grid2">
+      <div>
+        <h2>Doce cargos activos sobre esa base <em>no es una organización</em>: es decoración.</h2>
+      </div>
+      <div>
+        <p>Por eso todo cargo nace <strong>ACTIVO</strong> o <strong>LATENTE</strong>. Un cargo latente está completamente definido —misión, límites, KPIs, system prompt listo para pegar— y no se instala todavía. Cada uno lleva escrito su disparador exacto.</p>
+        <div class="callout"><p>Es la regla de ascenso de la Escalera de Autonomía aplicada al organigrama: se sube por evidencia, no por entusiasmo.</p></div>
+        <p class="dim" style="font-size:14px">Cuando el disparador ocurre, el cargo se instala sin rediseñar nada — y hereda de la matriz las filas de decisión de quien lo venía cubriendo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ORGANIGRAMA ═══════════ -->
+<section style="background:var(--bg3);border-top:1px solid var(--border2);border-bottom:1px solid var(--border2)">
+  <div class="wrap">
+    <span class="lbl">El organigrama</span>
+    <h2 style="margin-bottom:14px">Cada caja se define por <em>lo que decide</em></h2>
+    <p class="dim" style="margin-bottom:52px">Si un cargo no decide nada, no es un cargo: es una tarea.</p>
+
+    <!-- N0 -->
+    <div class="tier">
+      <div class="tier-head"><span class="n">N0 · Junta directiva</span><span class="d">Fija estrategia, presupuesto y límites. Decide solo lo reservado.</span></div>
+      <div class="row c1">
+        <div class="card junta">
+          <div class="name">JUAN PELÁEZ</div>
+          <div class="role">Junta Directiva · el único humano</div>
+          <div class="verb">“Decide lo reservado.”</div>
+          <div class="meta"><span class="tag rot">Máximo 5 decisiones de dirección / semana</span><span class="tag">Firmas sin límite</span></div>
+          <div class="note"><b>Firma ≠ decisión.</b> Un acto reservado —poner la cifra, pulsar enviar, aprobar una publicación— son treinta segundos sobre trabajo que llega hecho, y son el oficio del dueño. Una decisión de dirección es un juicio que cambia el rumbo, y de esas hay tope duro.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stem"></div>
+
+    <!-- N0.5 + N1 -->
+    <div class="tier">
+      <div class="tier-head"><span class="n">N0.5 &amp; N1 · Los dos poderes que se vigilan</span><span class="d">La auditoría no cuelga del CEO. A propósito.</span></div>
+      <div class="row c2">
+        <div class="card audit">
+          <div class="name">PLOMADA</div>
+          <div class="role">Auditor Interno · reporta a la junta</div>
+          <div class="verb">“Decide si lo que la empresa dice de sí misma es demostrable.”</div>
+          <div class="meta"><span class="tag d">D2</span><span class="tag veto">Veto suspensivo</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>CIMA no puede levantar su veto.</b> Su bloque del reporte semanal llega íntegro a la junta sin pasar por el CEO: si alguien lo resume, lo suaviza o lo mueve, eso es en sí mismo un hallazgo. Su veto no consume cuota de atención — el freno nunca compite con la operación.</div>
+        </div>
+        <div class="card ceo">
+          <div class="name">CIMA</div>
+          <div class="role">CEO · dirección de la operación</div>
+          <div class="verb">“Decide qué se hace y qué no se hace este trimestre.”</div>
+          <div class="meta"><span class="tag d">D2</span><span class="tag">2 D3 / semana</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>No ejecuta.</b> En el momento en que hace el trabajo de un director, Vértice pierde a su CEO y gana un empleado más — justo lo que le sobra a alguien que trabaja solo. Su función más frecuente no es estrategia: es que ningún pedido se quede sin dueño.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stem"></div>
+
+    <!-- N1.5 -->
+    <div class="tier">
+      <div class="tier-head"><span class="n">N1.5 · Secretaría de junta</span><span class="d">Latente. Mientras tanto consolida CIMA, y PLOMADA lo audita por eso.</span></div>
+      <div class="row c1">
+        <div class="card latente">
+          <div class="name">ATALAYA</div>
+          <div class="role">Chief of Staff · Secretario de Junta</div>
+          <div class="verb">“Decide qué llega a la junta y qué se queda en operación.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag off">Latente</span></div>
+          <div class="note"><b>Se activa cuando:</b> la junta dice que el reporte no refleja la realidad, <b>o</b> hay ocho o más cargos activos reportando.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stem"></div>
+
+    <!-- N2 ACTIVOS -->
+    <div class="tier">
+      <div class="tier-head"><span class="n">N2 · Dirección — activos</span><span class="d">Seis cargos. Cuatro de ellos poseen un rompimiento de 90 días.</span></div>
+      <div class="row c3">
+        <div class="card">
+          <div class="name">UMBRAL</div>
+          <div class="role">Director Comercial</div>
+          <div class="verb">“Decide a quién se le vende y en qué orden.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag rot">Rompimiento 1</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>Que entren conversaciones de gente que no es Juan.</b> A 30 días: un interesado externo verificado por semana, y cero interesados sin respuesta.</div>
+        </div>
+        <div class="card">
+          <div class="name">TALLER</div>
+          <div class="role">Director de Entrega</div>
+          <div class="verb">“Decide cómo se ejecuta lo vendido y cuándo un cliente quedó satisfecho.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag rot">Rompimiento 2</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>Que la entrega deje de comerse la semana.</b> De 92% a ≤70% en 90 días, con los clientes actuales intactos.</div>
+        </div>
+        <div class="card">
+          <div class="name">CANON</div>
+          <div class="role">Director de Marketing y Contenido</div>
+          <div class="verb">“Decide qué se dice en público y con qué ángulo.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag rot">Rompimiento 3</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>Que el conocimiento se capitalice.</b> Diez tesis firmadas, un caso autorizado, cero publicaciones sin tesis.</div>
+        </div>
+        <div class="card">
+          <div class="name">CAJA</div>
+          <div class="role">Director Financiero</div>
+          <div class="verb">“Decide qué cuesta y qué margen deja.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag rot">Rompimiento 4</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>Que se sepa si se gana dinero.</b> Su techo de gasto es cero hasta que exista el primer cierre mensual. Incómodo a propósito.</div>
+        </div>
+        <div class="card limit">
+          <div class="name">LINDE</div>
+          <div class="role">Director Legal y de Riesgo</div>
+          <div class="verb">“Decide si algo se puede firmar, publicar o prometer.”</div>
+          <div class="meta"><span class="tag d">D2</span><span class="tag veto">Veto</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>Su “no” solo lo levanta la junta.</b> Nunca CIMA, nunca por silencio. Clasifica todo en zona verde, amarilla o roja.</div>
+        </div>
+        <div class="card">
+          <div class="name">NEXO</div>
+          <div class="role">CEO de producto · línea Licita IA</div>
+          <div class="verb">“Decide el producto y la estrategia de la línea pública.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag">Equipo propio de 7</span><span class="tag on">Activo</span></div>
+          <div class="note"><b>Licita IA es una línea del catálogo, no una empresa aparte.</b> Cuando choque con los servicios, gana lo que factura este trimestre. NEXO puede objetar; no desempata.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stem"></div>
+
+    <!-- N2 LATENTES -->
+    <div class="tier">
+      <div class="tier-head"><span class="n">N2 · Dirección — latentes</span><span class="d">Definidos, no instalados. Su trabajo lo absorbe TALLER hoy.</span></div>
+      <div class="row c3">
+        <div class="card latente">
+          <div class="name">NORTE</div>
+          <div class="role">Director de Producto</div>
+          <div class="verb">“Decide qué se construye y para qué tarea real.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag off">Latente</span></div>
+          <div class="note"><b>Se activa cuando:</b> un producto propio distinto de Licita IA tiene dos clientes pagando.<br><b>Mientras tanto:</b> NEXO en su línea, TALLER en servicios, vía <code>mvp-blueprint</code>.</div>
+        </div>
+        <div class="card latente">
+          <div class="name">ESCUADRA</div>
+          <div class="role">Director de Arquitectura</div>
+          <div class="verb">“Decide lo que es caro de revertir.”</div>
+          <div class="meta"><span class="tag d">D2</span><span class="tag off">Latente</span></div>
+          <div class="note"><b>Se activa cuando:</b> hay dos proyectos en paralelo con componentes compartidos, o una reversión cuesta más de una semana.<br><b>Mientras tanto:</b> TALLER vía <code>architecture-advisor</code> y <code>architecture-review</code>.</div>
+        </div>
+        <div class="card latente">
+          <div class="name">FRAGUA</div>
+          <div class="role">Director de Desarrollo</div>
+          <div class="verb">“Decide cómo se implementa y cuándo está listo de verdad.”</div>
+          <div class="meta"><span class="tag d">D1</span><span class="tag off">Latente</span></div>
+          <div class="note"><b>Se activa cuando:</b> Juan deja de ser el único que escribe código.<br><b>Mientras tanto:</b> el oficio es suyo; TALLER decide el orden y el alcance.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div><span class="sw k"></span>Junta · el único humano</div>
+      <div><span class="sw g"></span>CEO · dirección</div>
+      <div><span class="sw a"></span>Auditoría · veto suspensivo</div>
+      <div><span class="sw li"></span>Límite legal · veto</div>
+      <div><span class="sw w"></span>Dirección activa</div>
+      <div><span class="sw l"></span>Latente · definido, no instalado</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ MOTORES ═══════════ -->
+<section>
+  <div class="wrap">
+    <span class="lbl">Capa transversal</span>
+    <h2 style="margin-bottom:14px">Ocho motores. <em>No son cargos</em> y no reportan a nadie.</h2>
+    <p class="dim" style="margin-bottom:40px">Son capacidades que los agentes invocan. Un motor no decide: ejecuta un contrato de entrada y salida.</p>
+    <table>
+      <thead><tr><th style="width:22%">Motor</th><th style="width:14%">Dueño</th><th>Qué hace</th><th style="width:32%">Su límite duro</th></tr></thead>
+      <tbody>
+        <tr><td><b>M1 · Conocimiento Continuo</b></td><td>CANON</td><td>Memoria viva: decisiones con su porqué, clientes, casos, tesis, evidencia</td><td>No firma tesis ni les sube el nivel. No edita ni borra evidencia. Una tesis refutada se conserva entera</td></tr>
+        <tr><td><b>M2 · Diagnóstico</b> <span class="dim">AI Opportunity Scan</span></td><td>UMBRAL / TALLER</td><td>Convierte una conversación en Radiografía Empresarial</td><td>No cotiza. No promete alcance ni fecha. Nunca finge ser humano. Un caso por conversación</td></tr>
+        <tr><td><b>M3 · Legal</b></td><td>LINDE</td><td>Zonas de riesgo, plantillas contractuales, verificación normativa</td><td>Nunca afirma que una norma dice algo sin verificarla contra la fuente</td></tr>
+        <tr><td><b>M4 · Diseño</b></td><td>CANON</td><td>Design system, tokens, auditoría de piezas contra el brandbook</td><td>El contraste se mide, no se supone. Dorado ≤10%, jamás en párrafos</td></tr>
+        <tr><td><b>M5 · Financiero</b></td><td>CAJA</td><td>Cotización contra catálogo, costo real por proyecto, margen, caja</td><td>Nunca una cifra final. Un dato ausente se devuelve como ausente</td></tr>
+        <tr><td><b>M6 · Datos</b></td><td>CIMA</td><td>Interesados, pipeline, métricas. La fuente de casi todos los KPIs</td><td>Un conteo en cero se verifica antes de reportarse. Si no se puede: <i>sin acceso verificado</i>, nunca cero</td></tr>
+        <tr><td><b>M7 · Publicidad</b></td><td>CANON</td><td>Campañas y contenido: borrador por canal y prompt listo para producir</td><td>No existe pieza sin tesis. No publica ni programa. No renderiza</td></tr>
+        <tr><td><b>M8 · Entrega</b></td><td>TALLER</td><td>Despliegue, ambientes, monitoreo, incidentes</td><td>Nunca <code>git add .</code>. No despliega solo. Todo filtra por <code>tenant_id</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><p>Antes de construir un motor: ¿ya existe una herramienta excelente que haga esto? Si existe, no se reemplaza. Se coordina.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ FRONTERA ═══════════ -->
+<section class="dark">
+  <div class="wrap">
+    <span class="lbl lbl-dark">Lo prohibido para todos</span>
+    <h2>La frontera irreductible</h2>
+    <p style="margin-top:16px">Ningún agente, en ningún nivel, con ninguna justificación — y <strong style="color:var(--champagne);font-weight:500">jamás por silencio</strong>.</p>
+    <ol class="hard">
+      <li>Poner una cifra de inversión</li>
+      <li>Pulsar enviar — el envío <i>es</i> el consentimiento</li>
+      <li>Aprobar o emitir una publicación</li>
+      <li>Aceptar o rechazar un cliente</li>
+      <li>Firmar una tesis o subirle el nivel</li>
+      <li>Declarar una tesis refutada</li>
+      <li>Confirmar una evidencia o declarar que algo funcionó</li>
+      <li>Autorizar qué se cuenta de un cliente</li>
+      <li>Conducir una reunión</li>
+      <li>Facturar, cobrar o suspender un servicio</li>
+      <li>Contradecir el brandbook</li>
+      <li>Guardar una credencial de cliente en cualquier sistema</li>
+      <li>Inventar una cifra, un testimonio o un resultado</li>
+    </ol>
+    <div class="callout" style="margin-top:40px"><p>El criterio, el dinero y la reputación no se automatizan. Todo lo demás sí, y con generosidad.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ ESCALAMIENTO ═══════════ -->
+<section>
+  <div class="wrap">
+    <span class="lbl">Gobierno</span>
+    <h2 style="margin-bottom:44px">Tres niveles de autonomía, <em>cuatro razones</em> para escalar</h2>
+    <div class="grid3" style="margin-bottom:56px">
+      <div>
+        <div class="lbl" style="margin-bottom:12px">D1 · Ejecuta y registra</div>
+        <p style="font-size:14px;color:var(--ink2)">El agente actúa solo. Nadie aprueba nada. Aquí vive el 80% del <b>trabajo</b> diario — nótese: trabajo, no decisiones.</p>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:12px">D2 · Ejecuta y notifica</div>
+        <p style="font-size:14px;color:var(--ink2)">Actúa solo; el dueño queda notificado y puede revertir. Ventana estándar: <b>24 horas hábiles</b>.</p>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:12px">D3 · Consulta a junta</div>
+        <p style="font-size:14px;color:var(--ink2)">No se ejecuta hasta que la junta se pronuncie, o venza el plazo del default. Máximo <b>cinco por semana</b>.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-bottom:20px">Los cuatro criterios</h3>
+        <table>
+          <tbody>
+            <tr><td style="width:34%"><b>Plata</b></td><td>Todo gasto recurrente, o único sobre el techo de CAJA — hoy cero</td></tr>
+            <tr><td><b>Marca</b></td><td>Posicionamiento, promesa, nomenclatura, catálogo de inversión</td></tr>
+            <tr><td><b>Legal</b></td><td>Firmar, obligarse, tratar datos personales, zona roja</td></tr>
+            <tr><td><b>Irreversible</b></td><td>Migraciones, arquitectura de fondo, despublicar lo prometido</td></tr>
+          </tbody>
+        </table>
+        <p class="dim" style="font-size:14px;margin-top:22px">Un director no escala porque le parezca importante. Escala porque activó uno de los cuatro. <b>Y si se descubre buscando razones para no escalar, escala</b> — esa incomodidad es información.</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:20px">La regla del silencio</h3>
+        <p style="font-size:15px">Toda consulta lleva default explícito y plazo. Si la junta no responde en <b>cinco días hábiles</b>, se ejecuta el default y queda registrado. El default siempre apunta a la opción reversible; si ninguna lo es, el default es no hacer nada.</p>
+        <div style="border:1px solid var(--err);padding:20px 22px;margin-top:24px">
+          <div class="lbl" style="color:var(--err);margin-bottom:12px">Nunca por silencio</div>
+          <p style="font-size:14px;color:var(--ink2);margin:0">Nada de la frontera irreductible. Nada que LINDE haya puesto en zona roja. Ningún gasto recurrente — una suscripción que nadie recuerda haber aprobado es exactamente el problema que Vértice le vende resolver a sus clientes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ APAGADO ═══════════ -->
+<section class="dark">
+  <div class="wrap">
+    <span class="lbl lbl-dark">La cláusula que nadie escribe</span>
+    <h2>Un organigrama que solo puede crecer <em>es una lista de deseos</em></h2>
+    <p style="margin-top:20px">Cada cargo lleva su cláusula de apagado. A los 90 días, si no puede mostrar su métrica con fuente externa, <strong style="color:var(--champagne);font-weight:500">se apaga — no se rediseña.</strong></p>
+    <p style="margin-top:16px">Y una que aplica a la organización entera: si a los seis meses la junta no puede marcar al menos tres de los cuatro rompimientos como cumplidos, esta estructura no funcionó. Se apaga y se vuelve a una persona con una libreta. No se le añaden cargos, no se le busca una explicación.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>VÉRTICE STUDIO</b> · Constitución operativa v1.0 · 19 de agosto de 2026<br>
+    Documento de gobierno. Se audita contra <b>directivas/BRAND.md</b> y contra las veinte leyes de <b>docs/01_CONSTITUCION.md</b>. Ninguna cláusula puede contradecir a ninguno de los dos.<br>
+    Fichas completas de cada cargo, con su system prompt base, en <b>AGENTES/</b>. Matriz de decisión, motores y protocolos en <b>CONSTITUCION_VERTICE.md</b>.
+  </div>
+</footer>
+
+</body>
+</html>

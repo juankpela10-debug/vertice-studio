@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario · 25 de agosto – 5 de septiembre · Vértice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F7F3EA;--bg2:#FFFFFF;--bg3:#F0EDE8;--bg4:#E8E4DC;
+  --carbon:#070707;--graphite:#151515;
+  --ink:#0D0D0D;--ink2:#2A2A2A;--muted:#888880;--muted2:#BBBAB5;
+  --gold:#B8913A;--gold-700:#8F6E24;--champagne:#D8C08A;
+  --ok:#3D6B4F;--warn:#9A6B2F;--err:#8C3A32;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.14);--line:rgba(255,255,255,.12);
+  --display:'Playfair Display',Georgia,serif;
+  --body:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-weight:300;font-size:16px;line-height:1.62;background:var(--ivory);color:var(--ink)}
+.wrap{max-width:860px;margin:0 auto;padding:0 28px}
+@media(max-width:640px){.wrap{padding:0 16px}}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:4.5px;color:var(--gold-700);font-weight:500;display:block}
+h1{font-family:var(--display);font-weight:900;line-height:1.04;font-size:clamp(32px,5.6vw,56px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.16}
+h3{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2}
+em{font-style:italic;color:var(--gold)}
+p{margin-bottom:14px}
+strong{font-weight:600}
+section{padding:52px 0}
+
+header{background:var(--carbon);color:var(--ivory);padding:70px 0 56px}
+header p{color:#B9B4AA;max-width:62ch}
+header .lbl{color:var(--champagne);margin-bottom:20px}
+header .rule{width:56px;height:1px;background:var(--champagne);margin:28px 0}
+header strong{color:var(--champagne);font-weight:500}
+
+.barra{position:sticky;top:0;z-index:40;background:var(--ivory);border-bottom:1px solid var(--border2);padding:12px 0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.barra .cuenta{font-family:var(--display);font-size:19px;font-weight:700}
+.barra .cuenta span{color:var(--gold-700)}
+.barra .sub{font-size:12px;color:var(--muted)}
+.pista{flex:1 1 120px;height:2px;background:var(--bg4);min-width:90px}
+.pista i{display:block;height:2px;background:var(--gold);width:0;transition:width .25s}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th{text-align:left;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;padding:0 10px 10px 0;border-bottom:1px solid var(--ink)}
+td{padding:12px 10px 12px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+tr:hover td{background:var(--bg3)}
+
+.pieza{border:1px solid var(--border2);background:var(--bg2);margin-bottom:26px}
+.pieza.d-apruebo{border-color:var(--ok);border-left:3px solid var(--ok)}
+.pieza.d-corrijo{border-color:var(--warn);border-left:3px solid var(--warn)}
+.pieza.d-nova{border-color:var(--muted2);border-left:3px solid var(--muted2);background:var(--bg3);opacity:.6}
+.cab{padding:22px 24px 0}
+.cab .cuando{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.cab h3{margin-top:8px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.b{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.b.tesis{border-color:var(--gold);color:var(--gold-700)}
+.b.n1{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.b.cap{border-color:var(--err);color:var(--err)}
+
+.bloque{margin:20px 24px 0;border:1px solid var(--border2);background:var(--ivory)}
+.bloque .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.bloque .top span{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.bloque .top button{background:transparent;border:1px solid var(--border2);font-family:var(--body);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:7px 13px;cursor:pointer;color:var(--ink2)}
+.bloque .top button:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.bloque pre{padding:16px 18px;font-family:var(--body);font-size:15.5px;line-height:1.62;white-space:pre-wrap;word-wrap:break-word;color:var(--ink)}
+.bloque.hash pre{font-size:13.5px;color:var(--ink2)}
+
+.mas{border-top:1px solid var(--border);margin:18px 24px 0;padding-top:14px}
+.mas summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:500;list-style:none;padding:4px 0}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary::before{content:"+ ";color:var(--gold-700)}
+.mas[open] summary::before{content:"− "}
+.mas dl{margin-top:10px;font-size:14px;color:var(--ink2)}
+.mas dt{font-size:10px;text-transform:uppercase;letter-spacing:2.6px;color:var(--gold-700);font-weight:500;margin-top:12px}
+.mas dd{margin-top:3px}
+.mas .aviso{border-left:2px solid var(--err);padding-left:14px;margin-top:14px;font-size:14px;color:var(--ink2)}
+
+.dec{display:flex;border-top:1px solid var(--border2);margin-top:20px}
+.dec button{flex:1;border:0;border-right:1px solid var(--border2);background:transparent;font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;padding:17px 6px;cursor:pointer;color:var(--muted)}
+.dec button:last-child{border-right:0}
+.dec button:hover{background:var(--bg3);color:var(--ink)}
+.dec button.on{color:var(--bg2)}
+.dec button[data-d="apruebo"].on{background:var(--ok)}
+.dec button[data-d="corrijo"].on{background:var(--warn)}
+.dec button[data-d="nova"].on{background:var(--muted)}
+.corr{display:none;padding:18px 24px 22px;background:var(--bg3);border-top:1px solid var(--border2)}
+.pieza.d-corrijo .corr,.pieza.d-nova .corr{display:block}
+.corr label{font-size:10px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:8px}
+.corr textarea{width:100%;min-height:90px;font-family:var(--body);font-size:15px;line-height:1.5;padding:12px 14px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical}
+.corr textarea:focus{outline:none;border-color:var(--gold)}
+
+.nota{border-left:2px solid var(--gold);padding:2px 0 2px 20px;margin:24px 0}
+.nota p{font-family:var(--display);font-style:italic;font-size:19px;color:var(--ink2);line-height:1.45;margin:0}
+
+.cierre{background:var(--carbon);color:var(--ivory);padding:56px 0}
+.cierre h2{color:var(--ivory)}
+.cierre p{color:#B9B4AA}
+.cierre strong{color:var(--champagne);font-weight:500}
+.cierre .lbl{color:var(--champagne);margin-bottom:16px}
+.cierre ol{margin:18px 0 0 20px;color:#B9B4AA}
+.cierre ol li{margin-bottom:10px;padding-left:6px}
+#copiar{margin-top:24px;background:var(--champagne);color:var(--carbon);border:0;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;padding:18px 32px;cursor:pointer}
+#copiar:hover{background:#e6d2a4}
+#copiar:disabled{background:#3a3a38;color:#7d7a72;cursor:not-allowed}
+#aviso{font-size:13px;color:var(--champagne);margin-top:14px;min-height:20px}
+#salida{width:100%;min-height:140px;margin-top:18px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;padding:15px;background:var(--graphite);color:#C9C4B9;border:1px solid var(--line);display:none;resize:vertical}
+footer{padding:32px 0 56px;font-size:13px;color:var(--muted);border-top:1px solid var(--border2)}
+.ok-firma{background:var(--bg3);border:1px solid var(--ok);border-left:3px solid var(--ok);padding:18px 22px;margin-top:24px}
+.ok-firma .lbl{color:var(--ok);margin-bottom:8px}
+@media print{
+  header,.cierre{background:#fff!important;color:#000!important}
+  header h1,header p,.cierre h2,.cierre p,.cierre ol{color:#000!important}
+  .barra,.dec,.corr,#copiar,#salida,#aviso,.bloque .top button{display:none!important}
+  .pieza{break-inside:avoid}
+  section{padding:18px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="lbl">Propuesta de CANON · turnos del cron</span>
+    <h1>25 de agosto<br>al <em>5 de septiembre</em></h1>
+    <div class="rule"></div>
+    <p style="font-size:19px">Seis turnos, seis piezas, tres tesis. El cron de la Consola ya corre a estas horas — martes y jueves a las 10, sábado a las 11. <strong>Lo que apruebas sale solo. Lo que no apruebas no sale.</strong></p>
+    <p>Nada de aquí está aprobado. Aprobar y publicar es tuyo <strong>(ley 14)</strong>.</p>
+  </div>
+</header>
+
+<div class="barra">
+  <div class="wrap">
+    <div><span class="cuenta"><span id="n">0</span> de 6</span> <span class="sub">decididas</span></div>
+    <div class="pista"><i id="pista"></i></div>
+    <div class="sub" id="detalle">apruebo 0 · corrijo 0 · no va 0</div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="ok-firma">
+      <span class="lbl">Ley 05 · desbloqueado</span>
+      <p style="margin:0"><strong>Las diez tesis quedaron firmadas el 19 de agosto de 2026.</strong> Las seis piezas están liberadas. Firmar no sube el nivel <em style="font-style:normal;color:var(--muted)">(ley 07)</em>: siete siguen en sospecha y R11 las mantiene fuera. Estas seis salen de las tres hipótesis — la 6, la 9 y la 10.</p>
+    </div>
+
+    <span class="lbl" style="margin-top:44px;margin-bottom:14px">Ley 17 · registrado</span>
+    <h2>La divulgación, y la frontera que <em>no</em> se mueve</h2>
+    <p style="margin-top:14px"><strong>Concedida por ti el 19-08-2026:</strong> Lilika Shop, Diamond y Sentir Psicología son <strong>nombrables</strong>. Tus palabras: <em style="font-style:italic;color:var(--ink2)">"son casos de éxito que nos permiten nombrarlas; en las páginas está mi firma de Vértice."</em></p>
+    <table>
+      <tbody>
+        <tr><td style="width:26%"><b>Abre</b></td><td>Nombrarlos y mostrar el trabajo funcionando. Es el nivel 1 de imagen, el único que prueba en vez de ilustrar</td></tr>
+        <tr><td><b>No abre</b></td><td>Atribuirles un número. No existe una sola cifra medida de esos tres proyectos, así que ninguna pieza dice cuánto subió nada</td></tr>
+        <tr><td><b>Sigue prohibido</b></td><td>El caso de estudio. Necesita compromiso concluido, evidencia y autorización del cliente. Ahora tienes una de las tres</td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin-top:44px">Los seis turnos</h2>
+    <table>
+      <thead><tr><th>Turno</th><th>Canal</th><th>Tesis</th><th>Titular</th></tr></thead>
+      <tbody>
+        <tr><td><b>Mar 25-ago</b> 10:00</td><td>Instagram feed</td><td>10</td><td>462 de 500</td></tr>
+        <tr><td><b>Jue 27-ago</b> 10:00</td><td>LinkedIn</td><td>9</td><td>Dieciséis días diciendo "guardado"</td></tr>
+        <tr><td><b>Sáb 29-ago</b> 11:00</td><td>Carrusel · 10 láminas</td><td>10</td><td>370 KB que nadie pidió</td></tr>
+        <tr><td><b>Mar 1-sep</b> 10:00</td><td>Instagram feed</td><td>6</td><td>Cuatro levantaron la mano. Cero respuestas</td></tr>
+        <tr><td><b>Jue 3-sep</b> 10:00</td><td>LinkedIn</td><td>9</td><td>Ya no pregunto si funciona</td></tr>
+        <tr><td><b>Sáb 5-sep</b> 11:00</td><td>Reel · 35-40 s</td><td>6</td><td>Las horas, no el canal</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:20px;font-size:14.5px;color:var(--muted)"><b>Por qué seis y no más:</b> hay tres turnos por semana y el cron ya corre a esas horas. <b>Por qué seis y no menos:</b> de las tres tesis salieron siete ángulos y se descartó el más flojo. Ninguna repite a otra.</p>
+  </div>
+</section>
+
+<section style="padding-top:0"><div class="wrap" id="lista"></div></section>
+
+<section style="background:var(--bg3);border-top:1px solid var(--border2);border-bottom:1px solid var(--border2)">
+  <div class="wrap">
+    <span class="lbl" style="margin-bottom:14px">Qué se mide</span>
+    <h2>Con el denominador a la vista, <em>siempre</em></h2>
+    <p style="margin-top:14px">Lo hace solo <code>medirLoPendiente()</code> del cron. No se mide alcance ni "me gusta".</p>
+    <table>
+      <tbody>
+        <tr><td style="width:24%"><b>A las 24 horas</b></td><td>Conversaciones iniciadas que citen la pieza —DM, WhatsApp o sesión de diagnóstico—, contando <b>personas, no mensajes</b>. Guardados y compartidos van aparte. Un diagnóstico sin responder en 24 h <b>se registra como incidente</b>, igual que un endpoint caído</td></tr>
+        <tr><td><b>A los 7 días</b></td><td>Cuántas de esas conversaciones llegaron a una <b>llamada agendada con hora</b>. Es el único número que cuenta como avance</td></tr>
+        <tr><td><b>Cómo se escribe</b></td><td><code>N publicaciones · M conversaciones · K llamadas</code>. Nunca en porcentaje ni proyectado. Con seis puntos no hay tendencia: hay marcador, no curva</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="cierre">
+  <div class="wrap">
+    <span class="lbl">El criterio de fracaso</span>
+    <h2>Qué pasa si el 5 de septiembre <em>nadie conversó</em></h2>
+    <p style="margin-top:16px">Si el marcador es <strong>21 publicaciones y 0 conversaciones</strong> —las 15 ya medidas más estas 6—:</p>
+    <ol>
+      <li><strong>Se detiene el calendario. No hay séptima pieza.</strong> Repetir el turno esperando otro resultado es el hábito que denuncia la tesis 10, hecho por nosotros.</li>
+      <li><strong>Los tres turnos siguientes cambian de contenido, no de horario:</strong> cada uno pasa a ser una conversación agendada con una persona con nombre esperando al otro lado.</li>
+      <li>CANON te propone <strong>refutar la parte de la tesis 10</strong> que dice que publicar produce oportunidades. Declararlo es tuyo <em style="font-style:normal">(ley 11)</em>; refutada se conserva con toda su evidencia.</li>
+      <li><strong>CANON deja de proponer calendario</strong> hasta que exista un interesado externo respondido en menos de dos horas, o un caso autorizado.</li>
+      <li>Lo que <strong>no</strong> se hace: bajar el listón de R11 para tener más de qué hablar. Un calendario vacío es información; uno con relleno te enseña a no confiar en el calendario.</li>
+    </ol>
+    <span class="lbl" style="margin-top:40px">Cuando termines de aprobar</span>
+    <p style="margin-top:12px">El botón arma el texto con lo que apruebas, lo que corriges y lo que sacas. Pégamelo y lo dejo en la cola de la Consola. <strong>Nada se guarda en esta página.</strong></p>
+    <button id="copiar" disabled>Copiar mis decisiones</button>
+    <div id="aviso"></div>
+    <textarea id="salida" readonly spellcheck="false"></textarea>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  <b>VÉRTICE STUDIO</b> · Calendario del 25 de agosto al 5 de septiembre de 2026 · propuesta de CANON<br>
+  Aprobar y publicar son actos reservados de la junta <b>(ley 14)</b>. Ninguna pieza sale sin tesis <b>(ley 05)</b>. Ningún cliente se nombra sin divulgación verificada <b>(ley 17)</b>.
+</div></footer>
+
+<script>
+const P=[
+{n:1,cuando:"Martes 25 de agosto · 10:00",t:"462 de 500",tesis:"10 · Trabaja donde alguien está esperando",angulo:"Síntoma, en primera persona. El dato propio antes que la lección.",canal:"Instagram feed",nivel:"3 · tipografía sola",captura:false,
+texto:`En 45 días hice 500 commits.
+462 fueron para clientes que ya me estaban esperando.
+
+Los otros 38 se repartieron entre todo lo demás.
+Ahí adentro cabe todo el trabajo de conseguir clientes nuevos.
+
+No fue falta de tiempo. Trabajé 19 de los últimos 20 días.
+Fue falta de destinatario.
+
+Cuando hay alguien esperando al otro lado, el trabajo se hace solo.
+Cuando no espera nadie, la mano se va sola al editor de código.
+
+Te pasa igual con el informe que nunca terminas y la llamada que nunca haces.
+No es disciplina lo que falta. Es alguien esperando.
+
+Publico el número entero y sin maquillar: 462 de 500.
+Bloquear una hora en la agenda no lo arregló. Ya lo probé.
+
+Hoy: busca la tarea que llevas más tiempo aplazando y ponle una persona.
+No una hora en el calendario, una persona con nombre esperando el resultado.
+
+Mándame ese nombre al +57 321 893 9542 y te digo por dónde la ordeno yo.`,
+hash:"#VerticeStudio #Medellin #Colombia #DesarrolloWeb #InteligenciaArtificial #Automatizacion #Software #Diagnostico #Empresas #Emprendedores #PyMES #NegociosDigitales",
+imagen:"Crema. \"462 de 500\" en Playfair 900 y debajo, en DM Sans 300, \"commits en 45 días. Todos para alguien que ya estaba esperando.\" Etiqueta dorada arriba. Nada más.",
+prompt:"Plantilla T, variante crema, 1080x1350. Cifra \"462 de 500\", bajada de dos líneas, etiqueta \"DATO PROPIO · 45 DÍAS\".",
+porque:"Es la tesis con el número completo ya medido, y abrir con la confesión propia compra el derecho a decir todo lo demás.",aviso:""},
+
+{n:2,cuando:"Jueves 27 de agosto · 10:00",t:'Dieciséis días diciendo "guardado"',tesis:"9 · Aquí solo se detecta lo reclamado",angulo:"Síntoma. El fallo silencioso contado en abstracto, sobre sistemas propios.",canal:"LinkedIn",nivel:"3 · tipografía sola",captura:false,
+texto:`Mi formulario de contacto estuvo roto 16 días.
+Respondía "guardado con éxito" cada vez. No guardaba nada.
+
+No me avisó una alerta. Me enteré el día que fui a mirar por otra cosa.
+
+En el mismo período, un panel interno mío sirvió datos viejos otros 16 días.
+Nadie lo notó, porque los datos viejos se ven exactamente igual que los nuevos.
+
+Dos veces, 16 días cada una. Eso ya no es mala suerte, es un patrón:
+aquí solo se detecta lo que alguien reclama en voz alta.
+
+Un sistema que nadie mira puede estar roto para siempre.
+Y el día que llegue alguien de verdad, ya llevaba semanas así.
+
+No te pido que confíes en que ahora funciona.
+Te pido que hagas la prueba en tu propia casa, hoy, en dos minutos.
+
+Abre tu formulario de contacto y envíate un mensaje a ti mismo.
+Si no llega en cinco minutos, ya sabes qué llevabas perdiendo sin enterarte.
+
+Si no llega, escríbeme al +57 321 893 9542 y te digo qué revisar primero.`,
+hash:"#VerticeStudio #Medellin #Colombia #DesarrolloWeb #Software #Automatizacion #InteligenciaArtificial #Diagnostico #Empresas #Emprendedores #PyMES #NegociosDigitales",
+imagen:"Carbón. `saved: true` en champagne y debajo \"durante 16 días\" en Playfair hueso, separadas por una línea fina. Nada más.",
+prompt:"Plantilla T, variante carbón, 1200x1200. Arriba `saved: true` en DM Sans Medium 54px #D8C08A, línea fina de 1px #2A2A2A, y \"durante 16 días\" en Playfair 700.",
+porque:"Es la confesión más útil que hay para un dueño de empresa, y termina en una prueba que puede hacer solo, sin comprar nada.",
+aviso:"Las exposiciones vivas de seguridad que también sostienen la tesis 9 son de clientes y NO entran aquí, ni anonimizadas. Se arreglan, no se publican."},
+
+{n:3,cuando:"Sábado 29 de agosto · 11:00",t:"370 KB que nadie pidió",tesis:"10 · Trabaja donde alguien está esperando",angulo:"Error común. La misma tesis vista en el software parado, no en la agenda.",canal:"Carrusel Instagram · 10 láminas",nivel:"Mixto · 3 en las cifras, 1 en las láminas 7 y 8",captura:true,
+texto:`LÁMINA 1
+370 KB de software.
+40 rutas. Cero usuarios.
+
+LÁMINA 2
+No se rompió.
+Su último commit es del 30 de marzo, y nadie lo pidió nunca.
+
+LÁMINA 3
+Al lado, otro sistema mío:
+273 KB para sostener dos tablas de seis filas.
+
+LÁMINA 4
+El reparto que lo explica.
+478 KB escritos para publicar. 196 KB para vender.
+
+LÁMINA 5
+Resultado con los dos números a la vista:
+15 publicaciones. 0 oportunidades.
+
+LÁMINA 6
+Construir se siente productivo porque termina.
+Hablar con alguien no termina nunca, y por eso se aplaza.
+
+LÁMINA 7
+Y esto es lo mismo, del otro lado: Lilika Shop, Sentir Psicología, Diamond.
+No están aquí por bonitos. Están porque alguien los pidió.
+
+LÁMINA 8
+Abajo en la tienda de Lilika está mi firma. Entra y míralas: existen y funcionan.
+Eso es todo lo que digo de ellas. No tengo un número suyo y no me lo voy a inventar.
+
+LÁMINA 9
+La pregunta antes de la próxima función:
+¿quién la pidió, con nombre y apellido?
+
+LÁMINA 10
+Si no hay nombre, no hay función: hay una llamada pendiente.
+Escríbeme al +57 321 893 9542 y me cuentas cuál es la tuya.
+
+—— PIE DE FOTO ——
+Los cuatro números de este carrusel son míos y están medidos, no estimados. Los tres proyectos de las últimas láminas están en producción y los puedes abrir hoy.
+No lo publico como advertencia sino porque el error tiene la misma forma en cualquier empresa: se trabaja donde el trabajo se puede terminar, no donde hace falta. Si vas a construir algo esta semana, escribe primero el nombre de quien lo va a usar.`,
+hash:"#VerticeStudio #Medellin #Colombia #DesarrolloWeb #Software #Automatizacion #InteligenciaArtificial #Producto #Empresas #Emprendedores #PyMES #NegociosDigitales",
+imagen:"Lámina 7: tres capturas reales en vertical, sin marco ni mockup — la tienda de Lilika con su catálogo, el test de Sentir y la conversación del agente de Diamond — con el nombre debajo en DM Sans 11px mayúsculas dorado. Lámina 8: captura cerrada del pie de la tienda de Lilika con VerticeSignature visible.",
+prompt:"Carrusel 1080x1350. Capturas reales sobre #F8F5F0, sin marcos, sombras ni mockups, márgenes 80px, etiqueta en DM Sans Medium 11px mayúsculas #8F6E24.",
+porque:"Es el dato de la pieza 1 por el lado contrario —allí el tiempo, aquí el producto muerto—, con lo que sí se pidió al lado para que el contraste no sea una opinión.",
+aviso:"La lámina 8 se captura tal cual esté en producción. Si la firma no se está renderizando ese día, LA LÁMINA SE CAE — no se da por buena sin mirarla (ley 09). Cero datos de terceros a la vista: nombres, teléfonos y correos tapados con bloque sólido, nunca difuminados. Cero cifras de negocio en pantalla. Si no se puede limpiar, no se usa."},
+
+{n:4,cuando:"Martes 1 de septiembre · 10:00",t:"Cuatro levantaron la mano. Cero respuestas",tesis:"6 · Levantar la mano sin respuesta",angulo:"Síntoma. La confesión con el denominador completo y su asterisco.",canal:"Instagram feed",nivel:"1 · el trabajo real",captura:true,
+texto:`Cuatro personas levantaron la mano en mi sitio.
+Ninguna recibió respuesta. 0 de 4.
+
+Con el detalle que me obliga a contarlo entero: las cuatro eran pruebas mías.
+Así que ese cero no mide el mercado, mide mi sistema.
+
+Y así es peor. El botón para responderlas estaba construido y funcionando el 4 de agosto.
+No estuvo bloqueado por tecnología ni un solo día.
+
+El cuello de botella nunca fue que no llegara gente.
+Fue que quien llega no recibe nada de vuelta.
+
+Antes de salir a buscar más gente, responde a la que ya te escribió.
+Casi nadie lo hace en ese orden, y es el orden barato.
+
+Hoy: abre tu WhatsApp y busca el mensaje sin responder más viejo que tengas.
+Contéstalo antes de mediodía, aunque sea para decirle que ya no puedes.
+
+Lo que ves en la imagen es el agente que le construí a Diamond, contestando.
+No te digo cuánto vendieron con eso: no tengo ese número. Te digo que existe y responde.
+
+Ese es el trabajo. Todo lo demás es gente pasando por el frente.
+Si quieres ver cómo se ordena una entrada, el Diagnóstico Estratégico de verticestudioweb.com te lo hace en vivo, sin pedirte el teléfono para empezar.`,
+hash:"#VerticeStudio #Medellin #Colombia #AgentesIA #WhatsAppBusiness #Automatizacion #InteligenciaArtificial #Diagnostico #Empresas #Emprendedores #PyMES #NegociosDigitales",
+imagen:"Captura real de una conversación del agente de WhatsApp de Diamond en producción, con la hora visible. Fondo crema, sin marco, titular \"0 de 4\" en Playfair.",
+prompt:"NO APLICA. Esta imagen no se genera: se captura. Generar la pantalla de un agente respondiendo sería fabricar prueba, lo único que esta marca no puede hacer.",
+porque:"El asterisco de que las cuatro eran tuyas es lo que hace creíble el resto del calendario. Sin el asterisco sería mentir con decimales.",
+aviso:"Nombre, foto y número del contacto tapados con bloque sólido, nunca difuminados (Ley 1581). No se invita a nadie a escribirle al WhatsApp de un cliente. Si no se puede limpiar o no llega antes del turno, la pieza baja a nivel 3 — nunca a una escena generada. Hoy es confesión y no método: si aparece el primer interesado externo respondido antes del turno, se reescribe el cierre."},
+
+{n:5,cuando:"Jueves 3 de septiembre · 10:00",t:"Ya no pregunto si funciona",tesis:"9 · Aquí solo se detecta lo reclamado",angulo:"Método. Qué cambió en la forma de cerrar un trabajo, no qué se rompió.",canal:"LinkedIn",nivel:"3 · tipografía sola",captura:false,
+texto:`Cambié una sola pregunta en la forma de dar algo por terminado.
+Ya no pregunto si funciona. Pregunto cómo me entero el día que falle.
+
+Suena a lo mismo y no lo es.
+"Funciona" se comprueba una vez, el día de la entrega, y luego nadie vuelve a mirar.
+
+"Cómo me entero" obliga a construir el aviso antes de cantar victoria.
+Sin ese aviso, entregar es apostar a que alguien se queje a tiempo.
+
+La segunda regla salió del mismo golpe: un cero sin verificar no es un cero.
+Cuando un conteo da cero, puede estar vacío o puedes no tener acceso. En pantalla se ven idénticos, y solo uno de los dos es una buena noticia.
+
+Mis dos caídas de 16 días empezaron exactamente ahí: algo que se veía bien y no hacía lo que decía.
+
+Aplícalo esta semana a un solo sistema tuyo, el que más plata mueve.
+Escribe en una línea cómo te enteras el día que se caiga. Si no puedes escribirla, ahí está el hueco, y no hace falta que te lo diga nadie más.
+
+Mándame esa línea al +57 321 893 9542 y te digo si aguanta un lunes malo.`,
+hash:"#VerticeStudio #Medellin #Colombia #Software #Automatizacion #DesarrolloWeb #InteligenciaArtificial #Diagnostico #Empresas #Emprendedores #PyMES #NegociosDigitales",
+imagen:"Crema. Arriba \"¿Funciona?\" tachada, en gris; debajo, en Playfair negra, \"¿Cómo me entero el día que falle?\". Micro-etiqueta dorada: \"CRITERIO\".",
+prompt:"Plantilla T, variante crema, 1200x1200. \"¿Funciona?\" en DM Sans Regular 52px #888880 con tachado de 1px, la pregunta debajo en Playfair 900 a tres líneas.",
+porque:"La pieza 2 mostró el golpe; esta entrega la regla que salió de él, que es lo único que un lector se lleva y usa el mismo día.",aviso:""},
+
+{n:6,cuando:"Sábado 5 de septiembre · 11:00",t:"Las horas, no el canal",tesis:"6 · Levantar la mano sin respuesta",angulo:"Método. La métrica que reemplaza a la de arriba del embudo.",canal:"Reel · 35 a 40 segundos",nivel:"3 · tipografía sola en movimiento",captura:false,
+texto:`GUION, A CÁMARA O EN VOZ EN OFF
+
+(0-4s) La métrica que mejor predice si cierras no es cuánta gente te escribe.
+
+(4-9s) Son las horas que pasan hasta tu primera respuesta.
+No el canal, no los seguidores. Las horas.
+
+(9-16s) Yo tenía cuatro personas esperando respuesta y el botón para responderlas ya construido. Cero respondidas. Ahí el tráfico no era el problema.
+
+(16-19s) Y lo digo como lo que es: es la hipótesis con la que trabajo, y la estoy midiendo sobre los próximos diez.
+
+(19-30s) Hazlo tú esta semana, sin comprar nada.
+Anota la hora en que te entra cada mensaje nuevo. Anota la hora en que respondes.
+Con diez mensajes ya ves tu número.
+
+(30-38s) Si tu número pasa de un día, no tienes un problema de mercadeo.
+Tienes uno de respuesta, y ese se arregla esta misma semana.
+Cuando tengas tus diez, mándame el número al +57 321 893 9542.
+
+—— PIE DE FOTO ——
+Diez mensajes, dos columnas, una hoja. No hace falta más para saberlo.
+Si te da pereza contarlos, ese ya es el resultado.`,
+hash:"#VerticeStudio #Medellin #Colombia #AgentesIA #WhatsAppBusiness #Automatizacion #InteligenciaArtificial #Diagnostico #Empresas #Emprendedores #PyMES #NegociosDigitales",
+imagen:"Carbón todo el reel, bloques de dos líneas en DM Sans hueso y la palabra que carga cada bloque en Playfair itálica champagne. En el segundo 9, \"0 de 4\" a pantalla completa tres segundos en silencio. Corte seco, sin música con ritmo.",
+prompt:"Vertical 1080x1920, fondo sólido #070707. Bloques de máximo dos líneas en DM Sans Light 56px #F7F3EA, centrados, fade de 200ms y corte seco de salida. Una palabra por bloque en Playfair Display Italic 700 #D8C08A. En 00:09, plano completo \"0 de 4\" en Playfair 900 260px #F7F3EA, tres segundos quieto. Sin música con beat, zooms, transiciones de plantilla, stickers ni subtítulos automáticos.",
+porque:"Cierra las dos semanas con una medición que el lector hace en una hoja de papel, y deja el calendario terminado en método y no en confesión.",aviso:""}
+];
+
+const D={};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+document.getElementById('lista').innerHTML=P.map(x=>`
+<article class="pieza" id="p${x.n}">
+  <div class="cab">
+    <div class="cuando">Pieza ${x.n} · ${esc(x.cuando)}</div>
+    <h3>${esc(x.t)}</h3>
+    <div class="badges">
+      <span class="b tesis">Tesis ${esc(x.tesis.split(' ·')[0])}</span>
+      <span class="b">${esc(x.canal)}</span>
+      <span class="b ${x.captura?'n1':''}">Imagen ${esc(x.nivel)}</span>
+      ${x.captura?'<span class="b cap">Se captura, no se genera</span>':''}
+    </div>
+  </div>
+
+  <div class="bloque">
+    <div class="top"><span>El texto, listo para publicar</span><button data-copy="${x.n}">Copiar texto</button></div>
+    <pre id="tx${x.n}">${esc(x.texto)}</pre>
+  </div>
+
+  <div class="bloque hash">
+    <div class="top"><span>Hashtags</span><button data-copyh="${x.n}">Copiar hashtags</button></div>
+    <pre id="hx${x.n}">${esc(x.hash)}</pre>
+  </div>
+
+  <details class="mas">
+    <summary>La imagen, el porqué y las restricciones</summary>
+    <dl>
+      <dt>Tesis que la sostiene</dt><dd>${esc(x.tesis)}</dd>
+      <dt>Ángulo</dt><dd>${esc(x.angulo)}</dd>
+      <dt>Qué se ve</dt><dd>${esc(x.imagen)}</dd>
+      <dt>Prompt para Canva o CapCut</dt><dd>${esc(x.prompt)}</dd>
+      <dt>Por qué esta pieza y no otra</dt><dd>${esc(x.porque)}</dd>
+    </dl>
+    ${x.aviso?`<div class="aviso"><b>Restricciones que no se negocian.</b> ${esc(x.aviso)}</div>`:''}
+  </details>
+
+  <div class="dec">
+    <button data-n="${x.n}" data-d="apruebo">Apruebo</button>
+    <button data-n="${x.n}" data-d="corrijo">Corrijo</button>
+    <button data-n="${x.n}" data-d="nova">No va</button>
+  </div>
+  <div class="corr">
+    <label for="c${x.n}">Qué le cambio, o por qué la saco</label>
+    <textarea id="c${x.n}" placeholder="Escribe la frase que está mal, o el texto como lo dirías tú."></textarea>
+  </div>
+</article>`).join('');
+
+function pintar(){
+  const v=Object.values(D),n=v.length;
+  document.getElementById('n').textContent=n;
+  document.getElementById('pista').style.width=(n/6*100)+'%';
+  const c=d=>v.filter(x=>x===d).length;
+  document.getElementById('detalle').textContent=`apruebo ${c('apruebo')} · corrijo ${c('corrijo')} · no va ${c('nova')}`;
+  document.getElementById('copiar').disabled=n===0;
+}
+
+async function copiar(txt,btn,ok){
+  try{await navigator.clipboard.writeText(txt);const o=btn.textContent;btn.textContent=ok;setTimeout(()=>btn.textContent=o,1600);}
+  catch{const r=document.createRange();r.selectNodeContents(btn.closest('.bloque').querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selecciónalo y Ctrl+C';}
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copiar(P.find(p=>p.n==b.dataset.copy).texto,b,'Copiado')));
+document.querySelectorAll('[data-copyh]').forEach(b=>b.addEventListener('click',()=>copiar(P.find(p=>p.n==b.dataset.copyh).hash,b,'Copiado')));
+
+document.querySelectorAll('.dec button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const n=b.dataset.n,d=b.dataset.d,card=document.getElementById('p'+n);
+    if(D[n]===d){delete D[n];card.className='pieza';}
+    else{D[n]=d;card.className='pieza d-'+d;}
+    card.querySelectorAll('.dec button').forEach(o=>o.classList.toggle('on',D[n]===o.dataset.d));
+    if(D[n]==='corrijo'||D[n]==='nova')setTimeout(()=>document.getElementById('c'+n).focus(),60);
+    pintar();
+  });
+});
+
+document.getElementById('copiar').addEventListener('click',async()=>{
+  const L=['DECISIONES SOBRE EL CALENDARIO 25-AGO / 5-SEP — Juan, 19 de agosto de 2026',''];
+  const O={apruebo:'APRUEBO',corrijo:'CORRIJO',nova:'NO VA'};
+  P.forEach(x=>{
+    const d=D[x.n];
+    if(!d){L.push(`Pieza ${x.n} · ${x.cuando} · ${x.t} — SIN DECIDIR`);return;}
+    L.push(`Pieza ${x.n} · ${x.cuando} · ${x.t} — ${O[d]}`);
+    const t=document.getElementById('c'+x.n).value.trim();
+    if(t)L.push('   → '+t.replace(/\n/g,'\n     '));
+  });
+  const sin=P.filter(x=>!D[x.n]).length;
+  L.push('',`Decididas: ${Object.keys(D).length} de 6.`+(sin?` Quedan ${sin} sin decidir.`:''));
+  const texto=L.join('\n'),s=document.getElementById('salida');
+  s.value=texto;s.style.display='block';
+  const a=document.getElementById('aviso');
+  try{await navigator.clipboard.writeText(texto);a.textContent='Copiado. Pégalo en el chat.';}
+  catch{s.select();a.textContent='No pude copiar solo. El texto está abajo, seleccionado: cópialo con Ctrl+C.';}
+});
+
+pintar();
+</script>
+</body>
+</html>

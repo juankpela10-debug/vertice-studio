@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No van a salir solas · Vertice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F7F3EA;--bg2:#FFF;--bg3:#F0EDE8;--bg4:#E8E4DC;--carbon:#070707;--graphite:#151515;
+--ink:#0D0D0D;--ink2:#2A2A2A;--muted:#888880;--muted2:#BBBAB5;--gold:#B8913A;--gold-700:#8F6E24;--champagne:#D8C08A;
+--ok:#3D6B4F;--warn:#9A6B2F;--err:#8C3A32;--border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.14);--line:rgba(255,255,255,.12);
+--display:'Playfair Display',Georgia,serif;--body:'DM Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;background:var(--ivory);color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 26px}
+@media(max-width:640px){.wrap{padding:0 15px}}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:4.5px;color:var(--gold-700);font-weight:500;display:block}
+h1{font-family:var(--display);font-weight:900;line-height:1.03;font-size:clamp(31px,5.4vw,54px);letter-spacing:-.5px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.16}
+h3{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.2}
+em{font-style:italic;color:var(--gold)}
+p{margin-bottom:13px}strong{font-weight:600}
+section{padding:48px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--bg3);padding:1px 5px}
+
+header{background:var(--carbon);color:var(--ivory);padding:66px 0 52px}
+header p{color:#B9B4AA;max-width:62ch}header .lbl{color:var(--champagne);margin-bottom:18px}
+header .rule{width:56px;height:1px;background:var(--champagne);margin:26px 0}
+header strong{color:var(--champagne);font-weight:500}
+
+.barra{position:sticky;top:0;z-index:40;background:var(--ivory);border-bottom:1px solid var(--border2);padding:11px 0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.barra .c{font-family:var(--display);font-size:19px;font-weight:700}.barra .c span{color:var(--gold-700)}
+.barra .sub{font-size:12px;color:var(--muted)}
+.pista{flex:1 1 110px;height:2px;background:var(--bg4);min-width:80px}
+.pista i{display:block;height:2px;background:var(--gold);width:0;transition:width .25s}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;padding:0 10px 9px 0;border-bottom:1px solid var(--ink)}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink2)}
+td:first-child,th:first-child{padding-left:0}
+
+.dia{margin:38px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dia h2{font-size:26px}
+.dia .m{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+.item{border:1px solid var(--border2);background:var(--bg2);margin-bottom:18px}
+.item.d-ok{border-color:var(--ok);border-left:3px solid var(--ok)}
+.item.d-cor{border-color:var(--warn);border-left:3px solid var(--warn)}
+.item.d-no{border-color:var(--muted2);border-left:3px solid var(--muted2);background:var(--bg3);opacity:.58}
+.item.feed{border-top:3px solid var(--ink)}
+.cab{padding:19px 22px 0}
+.cab .q{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.cab h3{margin-top:6px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.b{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;padding:3px 7px;border:1px solid var(--border2);color:var(--ink2);font-weight:500}
+.b.t{border-color:var(--gold);color:var(--gold-700)}
+.b.k{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.b.r{border-color:var(--err);color:var(--err)}
+
+.bl{margin:16px 22px 0;border:1px solid var(--border2);background:var(--ivory)}
+.bl .top{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.bl .top span{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-700);font-weight:500}
+.bl .top button{background:transparent;border:1px solid var(--border2);font-family:var(--body);font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.bl .top button:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.bl pre{padding:15px 17px;font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.bl.h pre{font-size:13px;color:var(--ink2)}
+
+.mas{border-top:1px solid var(--border);margin:15px 22px 0;padding-top:12px}
+.mas summary{cursor:pointer;font-size:10.5px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:500;list-style:none;padding:3px 0}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary::before{content:"+ ";color:var(--gold-700)}
+.mas[open] summary::before{content:"− "}
+.mas dl{margin-top:9px;font-size:13.5px;color:var(--ink2)}
+.mas dt{font-size:9.5px;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold-700);font-weight:500;margin-top:11px}
+.mas dd{margin-top:2px}
+.mas .av{border-left:2px solid var(--err);padding-left:13px;margin-top:12px;font-size:13.5px}
+
+.dec{display:flex;border-top:1px solid var(--border2);margin-top:17px}
+.dec button{flex:1;border:0;border-right:1px solid var(--border2);background:transparent;font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;padding:15px 5px;cursor:pointer;color:var(--muted)}
+.dec button:last-child{border-right:0}
+.dec button:hover{background:var(--bg3);color:var(--ink)}
+.dec button.on{color:var(--bg2)}
+.dec button[data-d="ok"].on{background:var(--ok)}
+.dec button[data-d="cor"].on{background:var(--warn)}
+.dec button[data-d="no"].on{background:var(--muted)}
+.corr{display:none;padding:16px 22px 20px;background:var(--bg3);border-top:1px solid var(--border2)}
+.item.d-cor .corr,.item.d-no .corr{display:block}
+.corr label{font-size:9.5px;text-transform:uppercase;letter-spacing:3.5px;color:var(--gold-700);font-weight:500;display:block;margin-bottom:7px}
+.corr textarea{width:100%;min-height:80px;font-family:var(--body);font-size:14.5px;line-height:1.5;padding:11px 13px;border:1px solid var(--border2);background:var(--bg2);color:var(--ink);resize:vertical}
+.corr textarea:focus{outline:none;border-color:var(--gold)}
+
+.nota{border-left:2px solid var(--gold);padding:2px 0 2px 19px;margin:22px 0}
+.nota p{font-family:var(--display);font-style:italic;font-size:18px;color:var(--ink2);line-height:1.45;margin:0}
+.regla{background:var(--bg3);border:1px solid var(--gold);border-left:3px solid var(--gold);padding:20px 24px;margin-top:22px}
+.regla .lbl{margin-bottom:8px}
+
+.cierre{background:var(--carbon);color:var(--ivory);padding:52px 0}
+.cierre h2{color:var(--ivory)}.cierre p{color:#B9B4AA}.cierre strong{color:var(--champagne);font-weight:500}
+.cierre .lbl{color:var(--champagne);margin-bottom:15px}
+.cierre ol{margin:16px 0 0 19px;color:#B9B4AA}.cierre ol li{margin-bottom:9px;padding-left:5px}
+#copiar{margin-top:22px;background:var(--champagne);color:var(--carbon);border:0;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;padding:17px 30px;cursor:pointer}
+#copiar:hover{background:#e6d2a4}
+#copiar:disabled{background:#3a3a38;color:#7d7a72;cursor:not-allowed}
+#aviso{font-size:13px;color:var(--champagne);margin-top:12px;min-height:19px}
+#salida{width:100%;min-height:140px;margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;padding:14px;background:var(--graphite);color:#C9C4B9;border:1px solid var(--line);display:none;resize:vertical}
+footer{padding:30px 0 52px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border2)}
+@media print{header,.cierre{background:#fff!important;color:#000!important}
+header h1,header p,.cierre h2,.cierre p,.cierre ol{color:#000!important}
+.barra,.dec,.corr,#copiar,#salida,#aviso,.bl .top button{display:none!important}
+.item{break-inside:avoid}section{padding:16px 0}}
+
+.cad{border:1px solid var(--border2);background:var(--bg2);margin-top:20px}
+.cad .p{display:flex;gap:16px;padding:18px 22px;border-bottom:1px solid var(--border)}
+.cad .p:last-child{border-bottom:0}
+.cad .p .num{font-family:var(--display);font-size:26px;font-weight:900;line-height:1;color:var(--muted2);min-width:34px}
+.cad .p.no{background:rgba(140,58,50,.045)}
+.cad .p.no .num{color:var(--err)}
+.cad .p.si{background:rgba(61,107,79,.05)}
+.cad .p.si .num{color:var(--ok)}
+.cad .p h4{font-family:var(--display);font-size:18px;font-weight:700;line-height:1.2;margin-bottom:5px}
+.cad .p .e{font-size:9.5px;letter-spacing:2.6px;text-transform:uppercase;font-weight:500;display:inline-block;margin-bottom:7px}
+.cad .p.no .e{color:var(--err)}.cad .p.si .e{color:var(--ok)}.cad .p .e{color:var(--muted)}
+.cad .p p{font-size:14px;color:var(--ink2);margin-bottom:0;line-height:1.5}
+.no-box{border-left:3px solid var(--err);background:var(--bg3);padding:19px 23px;margin-top:20px}
+.no-box .lbl{color:var(--err);margin-bottom:7px}
+.ok-box{border-left:3px solid var(--ok);background:var(--bg3);padding:19px 23px;margin-top:20px}
+pre.cod{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;background:var(--graphite);color:#C9C4B9;padding:17px 19px;overflow-x:auto;margin-top:14px;white-space:pre}
+pre.cod b{color:var(--champagne);font-weight:400}
+pre.cod i{color:#7d7a72;font-style:normal}
+.ref{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+.rec{counter-reset:r;margin-top:22px}
+.rec > div{border:1px solid var(--border2);background:var(--bg2);padding:19px 22px 19px 62px;position:relative;margin-bottom:11px}
+.rec > div::before{counter-increment:r;content:counter(r);position:absolute;left:0;top:0;bottom:0;width:44px;background:var(--ink);color:var(--champagne);font-family:var(--display);font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rec h4{font-family:var(--display);font-size:18px;font-weight:700;margin-bottom:6px}
+.rec p{font-size:14px;color:var(--ink2);margin-bottom:0}
+.rec .t{font-size:9.5px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-700);font-weight:500;float:right}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="lbl">Aviso · 20 de agosto de 2026</span>
+    <h1>No van a salir solas.<br>Y lo peor es que<br><em>no te ibas a enterar.</em></h1>
+    <div class="rule"></div>
+    <p>Aprobaste diecisiete piezas. Están escritas, decididas y con sus tamaños. Pero
+    <strong>aprobar en una página y en un chat no las mete en ninguna parte</strong>: la base de
+    datos de la Consola no sabe que existen. El lunes 24 el cron va a correr, no va a encontrar
+    nada, y —tal como estaba escrito— <strong>no iba a decir ni una palabra</strong>. Eso ya lo
+    arreglé. Lo demás lo tienes que hacer tú, y son unos 40 minutos.</p>
+  </div>
+</header>
+
+<section class="wrap">
+  <span class="lbl">Lo primero, porque es lo grave</span>
+  <h2>Tu propia tesis 9, <em>dentro del publicador</em></h2>
+  <p>Mira lo que devuelve el cron cuando el calendario está vacío:</p>
+<pre class="cod"><i>// publicador.server.ts — si no hay filas, sale por aquí</i>
+if (filas.length === 0) return resultado
+<i>// resultado = { publicadas: 0, fallidas: [], sinAprobar: [] }</i>
+
+<i>// route.ts — y entonces, en el cron:</i>
+const lineas = []
+if (parte.sinAprobar.length > 0) { ... }   <i>// vacío</i>
+if (parte.fallidas.length > 0)  { ... }   <i>// vacío</i>
+if (lineas.length > 0) await avisar(...)  <i>// NO SE MANDA NADA</i></pre>
+  <p style="margin-top:14px"><strong>Una semana que salió entera y una semana que nadie programó
+  producen exactamente el mismo silencio.</strong> Y el diseño dice que el silencio es la buena
+  noticia. Es el fallo silencioso de este archivo, y llevaba ahí desde el principio.</p>
+
+  <div class="nota"><p>«Aquí solo se detecta lo reclamado.» Un turno que no existe no reclama.</p></div>
+
+  <div class="ok-box">
+    <span class="lbl">Ya está parcheado · dos archivos, escritos a tu repo</span>
+    <p><strong><code>modules/voz/publicador.server.ts</code></strong> — función nueva
+    <code>loQueViene()</code>: cuenta los turnos programados de aquí a 48 horas. Si la lectura
+    falla lanza en vez de devolver 0, porque un 0 por error dispararía el aviso teniendo la
+    semana llena, y un aviso que miente se deja de leer.</p>
+    <p style="margin-bottom:0"><strong><code>app/api/cron/publicar/route.ts</code></strong> — única
+    excepción a la regla del silencio: si no hubo nada que decir <em>y</em> no viene nada en 48 h,
+    manda un aviso. Solo en la pasada de las 15:00 UTC, y solo si no se dijo nada más — si hay
+    piezas esperando visto bueno el problema no es el calendario, y dos mensajes seguidos del
+    mismo cron se dejan de leer.</p>
+  </div>
+  <p style="margin-top:14px"><strong>Corre <code>npm run verify</code> y <code>npm run build</code>
+  antes de desplegar.</strong> No desplegué nada: los archivos están en disco, el commit es tuyo.</p>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Por qué no salen solas</span>
+  <h2>La cadena entera, <em>eslabón por eslabón</em></h2>
+  <p>Para que el cron publique una pieza tienen que cumplirse siete cosas. Hoy se cumplen dos.</p>
+
+  <div class="cad">
+    <div class="p si"><span class="num">1</span><div><span class="e">Listo</span><h4>El texto existe y está decidido</h4>
+      <p>Las diecisiete, aprobadas por ti. Es el único eslabón que estaba realmente hecho.</p></div></div>
+
+    <div class="p no"><span class="num">2</span><div><span class="e">Falta</span><h4>Las tesis tienen que ser filas, no un documento</h4>
+      <p>Una pieza de criterio apunta a un <code>tesis_id</code>. Las diez viven hoy en un
+      <code>.md</code> que escribí yo — la Consola no las conoce. Sin la fila, <code>permisoDeCriterio()</code>
+      bloquea la pieza y no sale. Hacen falta tres: la 6, la 9 y la 10, en nivel <code>hipotesis</code>.
+      <span class="ref">modules/voz/publicaciones.ts:110</span></p></div></div>
+
+    <div class="p no"><span class="num">3</span><div><span class="e">Falta</span><h4>Cada pieza tiene que crearse en la Consola</h4>
+      <p>Formulario de pieza nueva en <code>/marketing</code>: de dónde sale, formato, tesis o
+      empresa, ángulo. Diecisiete veces — o siete, si solo montas lo automatizable.</p></div></div>
+
+    <div class="p no"><span class="num">4</span><div><span class="e">Falta</span><h4>Cada pieza necesita su imagen</h4>
+      <p>Sin imagen, <code>materialParaPublicar()</code> devuelve que no hay de dónde partir y la
+      pieza se marca como fallida. Son las cuatro tandas del plan de producción.</p></div></div>
+
+    <div class="p no"><span class="num">5</span><div><span class="e">Falta</span><h4>Cada pieza tiene que ir a un turno</h4>
+      <p>Una fila en <code>programaciones</code> por destino, con su fecha y hora. Instagram y
+      Facebook son dos filas de la misma pieza — eso sí lo hace la Consola sola.</p></div></div>
+
+    <div class="p no"><span class="num">6</span><div><span class="e">Falta</span><h4>Alguien tiene que pulsar el visto bueno</h4>
+      <p><code>aprobada_en</code> no se rellena solo, y es a propósito: lo pone quien VIO la pieza
+      montada. <strong>Aprobar en esta página no cuenta.</strong> El publicador se salta todo lo
+      que tenga ese campo vacío y avisa de que espera.
+      <span class="ref">modules/voz/acciones.ts:976</span></p></div></div>
+
+    <div class="p si"><span class="num">7</span><div><span class="e">Listo, si sigue conectado</span><h4>Meta autorizado y el cron corriendo</h4>
+      <p>El cron está en <code>vercel.json</code> a las 15:00 y 16:00 UTC y la conexión con Meta ya
+      se hizo. <strong>Compruébalo abriendo <code>/marketing</code>:</strong> si pide reconectar, el
+      token caducó y ningún eslabón anterior sirve de nada.</p></div></div>
+  </div>
+
+  <div class="no-box">
+    <span class="lbl">Y el techo que no se mueve</span>
+    <p style="margin-bottom:0">Aunque montes los siete eslabones, <strong>solo salen 7 de las 17</strong>:
+    las 3 del feed y las 4 historias sin sticker. Las otras diez llevan encuesta, caja de preguntas
+    o enlace, y la API de Meta no acepta stickers. Esas van desde el celular sí o sí — no es algo
+    que se pueda arreglar programando.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="lbl">Qué hacer</span>
+  <h2>El camino más corto, <em>en orden</em></h2>
+  <p>Este orden no es arbitrario: cada paso desbloquea el siguiente, y si lo haces al revés te
+  toca volver atrás.</p>
+
+  <div class="rec">
+    <div><span class="t">2 min</span><h4>Abre /marketing y mira si Meta sigue conectado</h4>
+      <p>Si pide reconectar, hazlo ahora. Todo lo demás depende de esto y es lo único que puede
+      invalidar el trabajo de una hora.</p></div>
+
+    <div><span class="t">5 min</span><h4>Mete las tres tesis a la Consola</h4>
+      <p>La 6, la 9 y la 10, en nivel <code>hipotesis</code>. Con el texto de
+      <code>LAS-DIEZ-TESIS.md</code>. Sin esto, las tres piezas de feed no pasan la puerta.</p></div>
+
+    <div><span class="t">20 min</span><h4>Las cuatro tandas de producción</h4>
+      <p>Cuatro capturas del portátil, tres del celular, dos renders de plantilla, cinco preguntas
+      en la app. Está todo en <code>semana-1-aprobada.html</code>, agrupado por tipo de trabajo.</p></div>
+
+    <div><span class="t">15 min</span><h4>Monta las siete automatizables en la Consola</h4>
+      <p>P1, P2, P3, H1, H3, H7 y H12. Pieza nueva → pegar el texto → subir la imagen → soltarla en
+      su turno → visto bueno. Los textos ya están listos para copiar en la página de la semana.</p></div>
+
+    <div><span class="t">1 min al día</span><h4>Las diez restantes, desde el celular</h4>
+      <p>En su turno, con su sticker. Son las que producen respuestas — y una respuesta es lo único
+      que esta semana mide.</p></div>
+  </div>
+
+  <div class="regla">
+    <span class="lbl">Cómo sabrás que quedó bien</span>
+    <p style="margin-bottom:0">El <strong>domingo 23 a las 10:00</strong> el cron va a mirar las
+    próximas 48 horas. Si montaste el lunes, no te llega nada. <strong>Si te llega el aviso de
+    «calendario vacío», es que algo del paso 4 no quedó.</strong> Ese mensaje es la única prueba de
+    que el circuito está vivo — y es exactamente lo que no existía hace media hora.</p>
+  </div>
+</section>
+
+<div class="cierre">
+  <div class="wrap">
+    <span class="lbl">Lo que te debo decir aunque no te guste</span>
+    <h2>Nada de esto se automatiza <em>de verdad</em> todavía</h2>
+    <p>Lo que se automatiza hoy es <strong>el envío</strong>: que a las 10:00 del martes la pieza
+    salga sola a Instagram y a Facebook sin que la toques. Eso funciona y vale la pena.</p>
+    <p>Lo que <strong>no</strong> se automatiza es todo lo de antes: escribir, capturar, montar,
+    programar y aprobar. Y no es que falte construirlo — es que <strong>siete de esos ocho pasos
+    son decisiones tuyas</strong>, y la ley 14 dice que las decisiones no se delegan a un sistema.
+    Un canal que publica solo, sin que nadie mire, es exactamente el que un día publica algo que no
+    debía.</p>
+    <p style="margin-bottom:0"><strong>Esta semana el trabajo real son 40 minutos, una vez.</strong>
+    Si a la cuarta semana esos 40 minutos no se están haciendo, no hace falta rediseñar nada:
+    la ley 18 ya dijo qué pasa con lo que necesita disciplina para llenarse.</p>
+  </div>
+</div>
+
+<footer><div class="wrap">Vértice Studio · aviso de estado del canal · 20 de agosto de 2026 · Los dos archivos del parche están en disco; el commit y el despliegue son tuyos.</div></footer>
+
+</body>
+</html>
