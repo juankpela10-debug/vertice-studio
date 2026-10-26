@@ -39,8 +39,11 @@ globalThis.fetch = async (url) => {
       headers: { get: () => null },
     };
   }
+  if (u.includes('/wa_mensajes?') && escenario.waMensajesCae) throw new Error('red caída');
   if (u.includes('/wa_mensajes?') && u.includes('autor=eq.cliente')) return cuenta(escenario.waClientes || 0);
-  if (u.includes('/wa_mensajes?') && u.includes('autor=eq.agente')) return cuenta(escenario.waAgente || 0);
+  if (u.includes('/wa_mensajes?') && u.includes('autor=in.(agente,juan)')) {
+    return cuenta((escenario.waAgente || 0) + (escenario.waJuan || 0));
+  }
   if (u.includes('radiografia_resumen=not.is.null')) return cuenta(escenario.completados);
   if (u.includes('origen=eq.agente-ia')) return cuenta(escenario.maduros);
   return cuenta(escenario.total);
@@ -147,6 +150,17 @@ const comprobar = (n, c, d) => {
   escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waTabla: false };
   r = await correr();
   comprobar('sin tablas no suena', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')));
+
+  console.log('\n8d. JUAN CONTESTA A MANO — se calla');
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waEncendido: true, waClientes: 5, waAgente: 0, waJuan: 3 };
+  r = await correr();
+  comprobar('no suena si respondió Juan', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')), JSON.stringify(r.cuerpo.alarmas));
+
+  console.log('\n8e. LAS TABLAS DE WHATSAPP FALLAN — el resto del informe sigue');
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waEncendido: true, waClientes: 5, waAgente: 0, waMensajesCae: true };
+  r = await correr();
+  comprobar('el resto sigue: responde 200', r.codigo === 200, JSON.stringify(r.cuerpo));
+  comprobar('y no inventa alarma de WhatsApp', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')));
 
   console.log('\n' + (fallos === 0 ? 'TODO EN VERDE' : fallos + ' FALLA(S)'));
   process.exit(fallos === 0 ? 0 : 1);

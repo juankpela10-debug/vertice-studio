@@ -114,26 +114,34 @@ async function contarSesiones(url, key, base, filtro) {
 // ninguno, algo se rompió callado: el webhook, la clave de Anthropic, el token
 // de Meta. Con el agente apagado o sin las tablas todavía no hay nada que
 // vigilar, y no se dice nada.
+// Cuenta como respuesta la del agente y la de Juan a mano (`juan`): lo que
+// importa es que el cliente no haya recibido nada, no quién lo escribió.
+// Es una comprobación opcional: si falla, se registra y no tumba el informe.
 async function lineaCallada(url, key, ahora) {
-  const rCon = await consultar(url, key, 'wa_conexion', 'select=agente_encendido&unica=eq.true');
-  if (rCon.status >= 400) return null;
-  const con = await rCon.json().catch(() => []);
-  if (!Array.isArray(con) || !con[0] || !con[0].agente_encendido) return null;
+  try {
+    const rCon = await consultar(url, key, 'wa_conexion', 'select=agente_encendido&unica=eq.true');
+    if (rCon.status >= 400) return null;
+    const con = await rCon.json().catch(() => []);
+    if (!Array.isArray(con) || !con[0] || !con[0].agente_encendido) return null;
 
-  const desde = encodeURIComponent(new Date(ahora - 86400000).toISOString());
-  const contar = async (autor) => {
-    const r = await consultar(url, key, 'wa_mensajes', 'select=id&autor=eq.' + autor + '&enviado_en=gte.' + desde, {
-      Prefer: 'count=exact',
-      Range: '0-0',
-    });
-    return r.status >= 400 ? null : leerConteo(r.headers.get('content-range'));
-  };
-  const clientes = await contar('cliente');
-  const agente = await contar('agente');
-  if (clientes > 0 && agente === 0) {
-    return clientes + ' mensajes de clientes en WhatsApp en 24 horas y el agente no respondió ninguno: revisa el webhook, la clave de Anthropic y el token de Meta';
+    const desde = encodeURIComponent(new Date(ahora - 86400000).toISOString());
+    const contar = async (filtroAutor) => {
+      const r = await consultar(url, key, 'wa_mensajes', 'select=id&' + filtroAutor + '&enviado_en=gte.' + desde, {
+        Prefer: 'count=exact',
+        Range: '0-0',
+      });
+      return r.status >= 400 ? null : leerConteo(r.headers.get('content-range'));
+    };
+    const clientes = await contar('autor=eq.cliente');
+    const respuestas = await contar('autor=in.(agente,juan)');
+    if (clientes > 0 && respuestas === 0) {
+      return clientes + ' mensajes de clientes en WhatsApp en 24 horas y nadie respondió ninguno (ni el agente ni tú): revisa el webhook, la clave de Anthropic y el token de Meta';
+    }
+    return null;
+  } catch (err) {
+    console.error('[vigilancia_whatsapp_no_responde]', err && err.message);
+    return null;
   }
-  return null;
 }
 
 module.exports = async (req, res) => {
