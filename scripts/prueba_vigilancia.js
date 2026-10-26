@@ -40,9 +40,15 @@ globalThis.fetch = async (url) => {
     };
   }
   if (u.includes('/wa_mensajes?') && escenario.waMensajesCae) throw new Error('red caída');
-  if (u.includes('/wa_mensajes?') && u.includes('autor=eq.cliente')) return cuenta(escenario.waClientes || 0);
+  // Como la base de verdad: los mensajes del simulador solo se cuentan si la
+  // consulta no los excluye, y los envíos fallidos solo si no se pide error nulo.
+  const sinSim = u.includes('wa_conversaciones.telefono=not.like.sim-*');
+  if (u.includes('/wa_mensajes?') && u.includes('autor=eq.cliente')) {
+    return cuenta((escenario.waClientes || 0) + (sinSim ? 0 : escenario.waSimClientes || 0));
+  }
   if (u.includes('/wa_mensajes?') && u.includes('autor=in.(agente,juan)')) {
-    return cuenta((escenario.waAgente || 0) + (escenario.waJuan || 0));
+    const conError = u.includes('error=is.null') ? 0 : escenario.waAgenteFallidos || 0;
+    return cuenta((escenario.waAgente || 0) + (escenario.waJuan || 0) + conError);
   }
   if (u.includes('radiografia_resumen=not.is.null')) return cuenta(escenario.completados);
   if (u.includes('origen=eq.agente-ia')) return cuenta(escenario.maduros);
@@ -161,6 +167,16 @@ const comprobar = (n, c, d) => {
   r = await correr();
   comprobar('el resto sigue: responde 200', r.codigo === 200, JSON.stringify(r.cuerpo));
   comprobar('y no inventa alarma de WhatsApp', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')));
+
+  console.log('\n8f. ENVÍOS QUE WHATSAPP RECHAZÓ — no cuentan como respuesta');
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waEncendido: true, waClientes: 5, waAgente: 0, waAgenteFallidos: 4 };
+  r = await correr();
+  comprobar('suena aunque haya filas del agente con error', r.codigo === 500 && r.cuerpo.alarmas.some((a) => a.includes('WhatsApp')), JSON.stringify(r.cuerpo.alarmas));
+
+  console.log('\n8g. EL SIMULADOR — no es tráfico real');
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waEncendido: true, waClientes: 0, waSimClientes: 6, waAgente: 0 };
+  r = await correr();
+  comprobar('mensajes de prueba sin respuesta no suenan', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')), JSON.stringify(r.cuerpo.alarmas));
 
   console.log('\n' + (fallos === 0 ? 'TODO EN VERDE' : fallos + ' FALLA(S)'));
   process.exit(fallos === 0 ? 0 : 1);

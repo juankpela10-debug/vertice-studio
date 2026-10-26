@@ -116,6 +116,10 @@ async function contarSesiones(url, key, base, filtro) {
 // vigilar, y no se dice nada.
 // Cuenta como respuesta la del agente y la de Juan a mano (`juan`): lo que
 // importa es que el cliente no haya recibido nada, no quién lo escribió.
+// Solo cuenta como respuesta lo que salió (`error=is.null`): un envío que
+// WhatsApp rechazó se guarda con su error y no es una respuesta. Y se dejan
+// fuera las conversaciones del simulador (`sim-…`), que no son tráfico real:
+// el filtro va por la conversación, con un join interno de PostgREST.
 // Es una comprobación opcional: si falla, se registra y no tumba el informe.
 async function lineaCallada(url, key, ahora) {
   try {
@@ -126,14 +130,15 @@ async function lineaCallada(url, key, ahora) {
 
     const desde = encodeURIComponent(new Date(ahora - 86400000).toISOString());
     const contar = async (filtroAutor) => {
-      const r = await consultar(url, key, 'wa_mensajes', 'select=id&' + filtroAutor + '&enviado_en=gte.' + desde, {
+      const sinSimulador = 'select=id,wa_conversaciones!inner(telefono)&wa_conversaciones.telefono=not.like.sim-*';
+      const r = await consultar(url, key, 'wa_mensajes', sinSimulador + '&' + filtroAutor + '&enviado_en=gte.' + desde, {
         Prefer: 'count=exact',
         Range: '0-0',
       });
       return r.status >= 400 ? null : leerConteo(r.headers.get('content-range'));
     };
     const clientes = await contar('autor=eq.cliente');
-    const respuestas = await contar('autor=in.(agente,juan)');
+    const respuestas = await contar('autor=in.(agente,juan)&error=is.null');
     if (clientes > 0 && respuestas === 0) {
       return clientes + ' mensajes de clientes en WhatsApp en 24 horas y nadie respondió ninguno (ni el agente ni tú): revisa el webhook, la clave de Anthropic y el token de Meta';
     }
