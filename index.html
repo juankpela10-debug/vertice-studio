@@ -212,6 +212,8 @@ nav:not(.scrolled) .nav-burger span{background:#fff}
 .f-submit{width:100%;padding:15px;background:var(--ink);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .25s;margin-top:12px}
 .f-submit:hover{background:var(--gold);transform:translateY(-2px)}
 .f-submit:disabled{opacity:.6;transform:none;cursor:not-allowed}
+.f-error{margin-top:12px;padding:12px 14px;border:1px solid rgba(255,180,168,.5);color:#ffb4a8;font-size:13px;line-height:1.5}
+.f-error[hidden]{display:none}
 .f-note{text-align:center;margin-top:10px;font-size:10px;color:var(--muted2);line-height:1.6}
 .f-success{display:none;text-align:center;padding:48px 16px}
 .f-success h3{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:10px;color:var(--ink)}
@@ -1772,24 +1774,24 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
         <h3>Cuéntame tu operación.</h3><p>Recibe un diagnóstico inicial con oportunidades, alcance recomendado e inversión estimada.</p>
         <div id="form-body-cta">
           <div class="form-row">
-            <div class="fg"><label>Nombre *</label><input type="text" id="c-nombre" placeholder="Ana García"></div>
-            <div class="fg"><label>WhatsApp *</label><input type="tel" id="c-tel" placeholder="+57 300 123 4567"></div>
+            <div class="fg"><label for="c-nombre">Nombre *</label><input type="text" id="c-nombre" required aria-required="true" autocomplete="name" placeholder="Ana García"></div>
+            <div class="fg"><label for="c-tel">WhatsApp *</label><input type="tel" id="c-tel" required aria-required="true" autocomplete="tel" placeholder="+57 300 123 4567"></div>
           </div>
-          <div class="fg"><label>Email</label><input type="email" id="c-email" placeholder="ana@tunegocio.com"></div>
-          <div class="fg"><label>Empresa</label><input type="text" id="c-negocio" placeholder="Ej: Distribuidora Andina, Mi Tienda..."></div>
+          <div class="fg"><label for="c-email">Email</label><input type="email" id="c-email" placeholder="ana@tunegocio.com"></div>
+          <div class="fg"><label for="c-negocio">Empresa</label><input type="text" id="c-negocio" placeholder="Ej: Distribuidora Andina, Mi Tienda..."></div>
           <div class="fg">
-            <label>¿Qué quieres mejorar?</label>
-            <div class="form-checks" id="cta-checks">
-              <button class="ck" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-target ck-ico"></i><span class="ck-title">Conseguir más clientes</span></div><span class="ck-desc">Captación y conversión.</span></button>
-              <button class="ck" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-chats-circle ck-ico"></i><span class="ck-title">Responder más rápido</span></div><span class="ck-desc">Atención y ventas 24/7.</span></button>
-              <button class="ck" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-robot ck-ico"></i><span class="ck-title">Automatizar procesos</span></div><span class="ck-desc">Menos tareas manuales.</span></button>
-              <button class="ck" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-squares-four ck-ico"></i><span class="ck-title">Organizar la operación</span></div><span class="ck-desc">Orden e información clara.</span></button>
-              <button class="ck" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-sparkle ck-ico"></i><span class="ck-title">Implementar IA</span></div><span class="ck-desc">Donde genere resultados.</span></button>
-              <button class="ck" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-compass ck-ico"></i><span class="ck-title">No estoy seguro</span></div><span class="ck-desc">El diagnóstico lo revela.</span></button>
+            <label id="cta-checks-lbl">¿Qué quieres mejorar?</label>
+            <div class="form-checks" id="cta-checks" role="group" aria-labelledby="cta-checks-lbl">
+              <button type="button" class="ck" aria-pressed="false" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-target ck-ico"></i><span class="ck-title">Conseguir más clientes</span></div><span class="ck-desc">Captación y conversión.</span></button>
+              <button type="button" class="ck" aria-pressed="false" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-chats-circle ck-ico"></i><span class="ck-title">Responder más rápido</span></div><span class="ck-desc">Atención y ventas 24/7.</span></button>
+              <button type="button" class="ck" aria-pressed="false" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-robot ck-ico"></i><span class="ck-title">Automatizar procesos</span></div><span class="ck-desc">Menos tareas manuales.</span></button>
+              <button type="button" class="ck" aria-pressed="false" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-squares-four ck-ico"></i><span class="ck-title">Organizar la operación</span></div><span class="ck-desc">Orden e información clara.</span></button>
+              <button type="button" class="ck" aria-pressed="false" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-sparkle ck-ico"></i><span class="ck-title">Implementar IA</span></div><span class="ck-desc">Donde genere resultados.</span></button>
+              <button type="button" class="ck" aria-pressed="false" onclick="toggleCk(this)"><div class="ck-hd"><i class="ph ph-compass ck-ico"></i><span class="ck-title">No estoy seguro</span></div><span class="ck-desc">El diagnóstico lo revela.</span></button>
             </div>
           </div>
           <div class="fg">
-            <label>Inversión estimada</label>
+            <label for="c-presupuesto">Inversión estimada</label>
             <select id="c-presupuesto">
               <option value="">— Selecciona —</option>
               <option>Hasta COP $2.5M</option>
@@ -1799,8 +1801,9 @@ nav:not(.scrolled) .nav-links{border:1px solid rgba(255,255,255,.14);background:
               <option>Necesito orientación sobre la inversión</option>
             </select>
           </div>
-          <div class="fg"><label>Cuéntame más (opcional)</label><textarea id="c-desc" placeholder="¿Qué hace tu empresa? ¿Dónde sientes que se pierde tiempo o ventas?"></textarea></div>
-          <button class="f-submit" onclick="submitCtaForm()">Iniciar mi diagnóstico →</button>
+          <div class="fg"><label for="c-desc">Cuéntame más (opcional)</label><textarea id="c-desc" placeholder="¿Qué hace tu empresa? ¿Dónde sientes que se pierde tiempo o ventas?"></textarea></div>
+          <p class="f-error" id="cta-error" role="alert" hidden></p>
+          <button type="button" class="f-submit" onclick="submitCtaForm()">Iniciar mi diagnóstico →</button>
           <p class="f-note">Respuesta en menos de 24h · <a href="/privacidad">Cómo tratamos tus datos</a></p>
         </div>
         <div class="f-success" id="cta-success">
@@ -2066,7 +2069,7 @@ if (window.gsap && window.ScrollTrigger) {
 /* ── FORM HELPERS ───────────────────────────────── */
 /* Los leads ahora van a /api/lead (servidor), que confirma entrega y reenvía a Sheets. */
 
-function toggleCk(b) { b.classList.toggle('on'); }
+function toggleCk(b) { b.setAttribute('aria-pressed', b.classList.toggle('on') ? 'true' : 'false'); }
 
 function getTypes(containerId) {
   return Array.from(document.querySelectorAll('#' + containerId + ' .ck.on'))
@@ -2133,14 +2136,27 @@ function injectWaCta(el, payload, opts) {
 
 async function sendForm(payload, bodyId, successId) {
   const btn = document.querySelector('#' + bodyId).closest('.hero-form, .dark-form').querySelector('.f-submit');
+  const aviso = document.getElementById('cta-error');
+  const textoBtn = btn.textContent;
+  if (aviso) { aviso.hidden = true; aviso.textContent = ''; }
   btn.textContent = 'Enviando...'; btn.disabled = true;
   let saved = false;
   try {
     const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const d = await r.json().catch(() => ({}));
-    saved = !!(d && d.saved);
+    saved = !!(r.ok && d && d.saved);
   } catch (e) {}
   track('lead_capturado', { origen: payload.origen, saved: saved });
+  if (!saved) {
+    /* No se guardó: no se celebra. Lo escrito se queda donde está y el botón
+       vuelve a servir para reintentar. */
+    if (aviso) {
+      aviso.textContent = 'No pudimos guardar tu solicitud. Inténtalo de nuevo o escríbenos por WhatsApp; tus datos siguen aquí.';
+      aviso.hidden = false;
+    }
+    btn.textContent = textoBtn; btn.disabled = false;
+    return;
+  }
   document.getElementById(bodyId).style.display = 'none';
   const successEl = document.getElementById(successId);
   successEl.style.display = 'block';
