@@ -31,6 +31,16 @@ globalThis.fetch = async (url) => {
   // Miraba `empresa_texto` hasta el 12-08-2026. Se cambió a `radiografia_resumen`
   // porque con el flujo nuevo el sector se conoce antes de crear la fila, y
   // `empresa_texto` estaría lleno siempre: la alarma no habría podido sonar.
+  if (u.includes('/wa_conexion?')) {
+    return {
+      status: escenario.waTabla === false ? 404 : 200,
+      json: async () => (escenario.waEncendido ? [{ agente_encendido: true }] : []),
+      text: async () => '',
+      headers: { get: () => null },
+    };
+  }
+  if (u.includes('/wa_mensajes?') && u.includes('autor=eq.cliente')) return cuenta(escenario.waClientes || 0);
+  if (u.includes('/wa_mensajes?') && u.includes('autor=eq.agente')) return cuenta(escenario.waAgente || 0);
   if (u.includes('radiografia_resumen=not.is.null')) return cuenta(escenario.completados);
   if (u.includes('origen=eq.agente-ia')) return cuenta(escenario.maduros);
   return cuenta(escenario.total);
@@ -119,6 +129,24 @@ const comprobar = (n, c, d) => {
   r = await correr({ authorization: 'Bearer abc123' });
   comprobar('con el secreto pasa', r.codigo === 200, JSON.stringify(r.cuerpo));
   delete process.env.CRON_SECRET;
+
+  console.log('\n8. LA LÍNEA NO CONTESTA — entran mensajes y el agente calla');
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waEncendido: true, waClientes: 5, waAgente: 0 };
+  r = await correr();
+  comprobar('suena', r.codigo === 500 && r.cuerpo.alarmas.some((a) => a.includes('WhatsApp')), JSON.stringify(r.cuerpo.alarmas));
+
+  console.log('\n8b. LA LÍNEA CONTESTA — se calla');
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waEncendido: true, waClientes: 5, waAgente: 3 };
+  r = await correr();
+  comprobar('no suena por WhatsApp', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')));
+
+  console.log('\n8c. AGENTE APAGADO O SIN TABLAS — no es asunto de la vigilancia');
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waEncendido: false, waClientes: 5, waAgente: 0 };
+  r = await correr();
+  comprobar('apagado no suena', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')));
+  escenario = { ultimoHaceDias: 0, maduros: 10, completados: 4, total: 10, tablaCae: false, waTabla: false };
+  r = await correr();
+  comprobar('sin tablas no suena', !(r.cuerpo.alarmas || []).some((a) => a.includes('WhatsApp')));
 
   console.log('\n' + (fallos === 0 ? 'TODO EN VERDE' : fallos + ' FALLA(S)'));
   process.exit(fallos === 0 ? 0 : 1);

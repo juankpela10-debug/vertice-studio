@@ -109,6 +109,33 @@ async function contarSesiones(url, key, base, filtro) {
   return { n: n };
 }
 
+// LA LÍNEA DE WHATSAPP (26-10-2026). Si el agente está encendido, entraron
+// mensajes de clientes en las últimas 24 horas y el agente no respondió
+// ninguno, algo se rompió callado: el webhook, la clave de Anthropic, el token
+// de Meta. Con el agente apagado o sin las tablas todavía no hay nada que
+// vigilar, y no se dice nada.
+async function lineaCallada(url, key, ahora) {
+  const rCon = await consultar(url, key, 'wa_conexion', 'select=agente_encendido&unica=eq.true');
+  if (rCon.status >= 400) return null;
+  const con = await rCon.json().catch(() => []);
+  if (!Array.isArray(con) || !con[0] || !con[0].agente_encendido) return null;
+
+  const desde = encodeURIComponent(new Date(ahora - 86400000).toISOString());
+  const contar = async (autor) => {
+    const r = await consultar(url, key, 'wa_mensajes', 'select=id&autor=eq.' + autor + '&enviado_en=gte.' + desde, {
+      Prefer: 'count=exact',
+      Range: '0-0',
+    });
+    return r.status >= 400 ? null : leerConteo(r.headers.get('content-range'));
+  };
+  const clientes = await contar('cliente');
+  const agente = await contar('agente');
+  if (clientes > 0 && agente === 0) {
+    return clientes + ' mensajes de clientes en WhatsApp en 24 horas y el agente no respondió ninguno: revisa el webhook, la clave de Anthropic y el token de Meta';
+  }
+  return null;
+}
+
 module.exports = async (req, res) => {
   if (!autorizado(req)) {
     res.status(401).json({ error: 'no_autorizado' });
@@ -254,6 +281,9 @@ module.exports = async (req, res) => {
         );
       }
     }
+
+    const linea = await lineaCallada(url, key, ahora);
+    if (linea) alarmas.push(linea);
 
     const informe = {
       estado: alarmas.length ? 'rojo' : 'verde',
