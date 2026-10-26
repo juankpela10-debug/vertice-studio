@@ -2824,7 +2824,14 @@ function dxFallo(causa) {
 function dxMostrarFallo() {
   if (!dxFallos.length) return;
   dxFallos = [];
-  dxAviso('El diagnóstico sigue, pero no pude preparar esta observación ahora. Puedes continuar y te la explico por WhatsApp.');
+  // Se AÑADE a la nota que ya hay (en el paso de contacto, el consentimiento
+  // con el enlace a /privacidad); nunca la reemplaza.
+  const n = $dx('dx-nota');
+  const s = document.createElement('span');
+  s.className = 'dx-fallo';
+  s.style.cssText = 'display:block;margin-top:8px;color:var(--champagne)';
+  s.textContent = 'El diagnóstico sigue, pero no pude preparar esta observación ahora. Puedes continuar y te la explico por WhatsApp.';
+  n.appendChild(s);
 }
 
 /* Parte la respuesta del consultor en «lo que observa» y «lo que pregunta».
